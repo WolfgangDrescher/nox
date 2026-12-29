@@ -60,6 +60,17 @@ describe('Stimme', () => {
     expect(heard).toEqual(['browser: Eine Reihe tiefer. 4 Tasten weiter rechts.'])
   })
 
+  it('benennt Clips lesbar nach dem Anfang ihres Textes', () => {
+    expect(clipKey(null, 'f')).toMatch(/^nox-f-[0-9a-f]{8}$/)
+    expect(clipKey(null, 'ölfass')).toMatch(/^nox-oelfass-[0-9a-f]{8}$/)
+    expect(clipKey(null, 'j, ö')).toMatch(/^nox-j-oe-[0-9a-f]{8}$/)
+    expect(clipKey('erebos', 'Klopf, klopf.')).toMatch(/^erebos-klopf-klopf-[0-9a-f]{8}$/)
+    const long = clipKey(null, 'Du bist Wachposten auf der Raumstation Kepler. Sie kreist weit draußen.')
+    expect(long).toMatch(/^nox-du-bist-wachposten-auf-der-raumstation-[a-z-]*-[0-9a-f]{8}$/)
+    expect(long.length).toBeLessThan(60)
+    expect(clipKey(null, 'a')).not.toBe(clipKey(null, 'ä'))
+  })
+
   it('hält die Clips der Figuren auseinander', () => {
     expect(clipKey('erebos', 'Hallo.')).not.toBe(key)
     expect(clipKey('nox', 'Hallo.')).toBe(key)

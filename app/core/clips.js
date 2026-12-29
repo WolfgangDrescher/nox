@@ -19,7 +19,21 @@ export function hashText(text) {
   return (4294967296 * (2097151 & low) + (high >>> 0)).toString(16).padStart(14, '0')
 }
 
-export const clipKey = (speaker, text) => `${speaker ?? NARRATOR}-${hashText(text)}`
+const NAME_LENGTH = 40
+const HASH_LENGTH = 8
+const PLAIN = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' }
+
+// Anfang des Textes als lesbarer Dateiname: klein, ohne Umlaute, mit Bindestrichen
+function readableName(text) {
+  const plain = text.toLowerCase().replace(/[äöüß]/g, (char) => PLAIN[char]).replace(/[^a-z0-9]+/g, '-')
+  return plain.slice(0, NAME_LENGTH).replace(/^-+|-+$/g, '')
+}
+
+// Lesbarer Anfang plus Hash, weil lange Texte gleich beginnen können
+export function clipKey(speaker, text) {
+  const parts = [speaker ?? NARRATOR, readableName(text), hashText(text).slice(-HASH_LENGTH)]
+  return parts.filter(Boolean).join('-')
+}
 
 // Sätze, die sich aus wenigen Teilen kombinieren, liegen als ein Clip je Teil vor
 export const splitSentences = (text) => text.match(/[^.!?]+[.!?]+/g)?.map((sentence) => sentence.trim()) ?? [text]

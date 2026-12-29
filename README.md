@@ -12,7 +12,7 @@ Die Oberfläche (Menü, Einstellungen, Hilfe, Elternanzeige) ist mit Nuxt UI geb
 
 Sätze, Wörter und Buchstaben können als aufgenommene Clips abgespielt werden. Fehlt ein Clip, lädt er nicht oder enthält ein Satz Zahlen aus dem Spielverlauf (Punkte, Rekorde, Status), spricht die Stimme des Browsers. In den Einstellungen lässt sich die aufgenommene Stimme abschalten.
 
-Die Clips werden einmal mit ElevenLabs gebaut und eingecheckt (`public/voice/`, Verzeichnis in `app/data/voice.json`). Build und GitHub Action rendern nichts.
+Die Clips werden einmal mit ElevenLabs gebaut und eingecheckt (`public/voice/`, Verzeichnis in `app/data/voice.json`). Die Dateien heissen nach Figur und Textanfang, etwa `nox-f-….mp3` oder `nox-kontakt-links-zwei-tasten-….mp3`; der kurze Hash am Ende hält gleich beginnende Texte auseinander. Build und GitHub Action rendern nichts.
 
 ```sh
 echo "ELEVENLABS_API_KEY=..." > .env   # wird nicht eingecheckt
