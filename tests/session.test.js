@@ -107,7 +107,7 @@ describe('Durchlauf nur nach Gehör', () => {
     const erebosLines = game.heard.filter((entry) => entry.character)
     expect(erebosLines.map((entry) => entry.text)).toEqual(['finale', 'after'].flatMap((part) =>
       story.scene('s1l1', part).filter((line) => line.by === 'erebos').map((line) => line.text)))
-    expect(erebosLines[0].character).toEqual(texts.voices.erebos)
+    expect(erebosLines[0].character).toEqual({ name: 'erebos', ...texts.voices.erebos })
     expect(said.at(-1)).toMatch(/^Enter: .+ Escape: Menü\.$/)
     expect(said.some((text) => text.includes('ö'))).toBe(true)
 

@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest'
+import { createVoice } from '../app/core/voice.js'
+import { clipKey, listClips } from '../app/core/clips.js'
+import layoutData from '../app/data/layout.json'
+import { content } from './helpers.js'
+
+function setup({ available = [], fails = false } = {}) {
+  const heard = []
+  const synth = {
+    getVoices: () => [{ localService: true, lang: 'de-DE', voiceURI: 'anna' }],
+    speak: (utterance) => { heard.push(`browser: ${utterance.text}`); queueMicrotask(() => utterance.onend()) },
+    cancel() {},
+  }
+  class Utterance { constructor(text) { this.text = text } }
+  const clips = {
+    has: (key) => available.includes(key),
+    play: (key) => { heard.push(`clip: ${key}`); return { done: Promise.resolve(fails ? 'failed' : 'end'), stop() {} } },
+  }
+  return { heard, voice: createVoice({ synth, Utterance, clips, clock: () => 0 }) }
+}
+
+describe('Stimme', () => {
+  const key = clipKey(null, 'Hallo.')
+
+  it('spielt den Clip, wenn es einen gibt', async () => {
+    const { heard, voice } = setup({ available: [key] })
+    expect(await voice.speak('Hallo.')).toBe('end')
+    expect(heard).toEqual([`clip: ${key}`])
+  })
+
+  it('fällt ohne Clip auf die Browser-Stimme zurück', async () => {
+    const { heard, voice } = setup()
+    expect(await voice.speak('Hallo.')).toBe('end')
+    expect(heard).toEqual(['browser: Hallo.'])
+  })
+
+  it('fällt auf die Browser-Stimme zurück, wenn der Clip nicht lädt', async () => {
+    const { heard, voice } = setup({ available: [key], fails: true })
+    expect(await voice.speak('Hallo.')).toBe('end')
+    expect(heard).toEqual([`clip: ${key}`, 'browser: Hallo.'])
+  })
+
+  it('nimmt immer die Browser-Stimme, wenn das so eingestellt ist', async () => {
+    const { heard, voice } = setup({ available: [key] })
+    voice.configure({ voiceSource: 'system' })
+    await voice.speak('Hallo.')
+    expect(heard).toEqual(['browser: Hallo.'])
+  })
+
+  it('hält die Clips der Figuren auseinander', () => {
+    expect(clipKey('erebos', 'Hallo.')).not.toBe(key)
+    expect(clipKey('nox', 'Hallo.')).toBe(key)
+  })
+})
+
+describe('Liste der Sprachclips', () => {
+  const clips = listClips({ texts: content.texts, curriculum: content.curriculum, layout: layoutData })
+  const speakerOf = (text) => clips.find((clip) => clip.text === text)?.speaker
+
+  it('enthält nur feste Texte, jeden einmal', () => {
+    expect(clips.every((clip) => !clip.text.includes('{'))).toBe(true)
+    expect(new Set(clips.map((clip) => clip.key)).size).toBe(clips.length)
+  })
+
+  it('gibt Erebos seine Zeilen und Nox den Rest', () => {
+    expect(speakerOf(content.texts.lines.chatter[0])).toBe('erebos')
+    expect(speakerOf(content.texts.lines.checkIntro)).toBe('nox')
+    const spoken = content.texts.levels.s1l1.finale.find((entry) => entry.by === 'erebos')
+    expect(speakerOf(spoken.text)).toBe('erebos')
+  })
+
+  it('enthält Wörter, einzelne Buchstaben und buchstabierte Folgen', () => {
+    expect(speakerOf('see')).toBe('nox')
+    expect(speakerOf('f')).toBe('nox')
+    expect(speakerOf('j, ö')).toBe('nox')
+  })
+})

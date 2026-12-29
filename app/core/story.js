@@ -66,7 +66,7 @@ export function createStory(texts, layout) {
     level: (id) => texts.levels[id],
     scene: (level, part) => texts.levels[level][part].map((_, index) => sceneLine(level, part, index)),
     speaker,
-    voiceOf: (name) => (name ? texts.voices[name] : null),
+    voiceOf: (name) => (name ? { name, ...texts.voices[name] } : null),
     rank: (xp) => texts.ranks.filter((rank) => xp >= rank.xp).at(-1).name,
     path,
     direction,

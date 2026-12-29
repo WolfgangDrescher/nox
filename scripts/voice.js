@@ -1,0 +1,90 @@
+// Baut die Sprachclips mit ElevenLabs. Aufruf: npm run voice [-- --check | --voices | --redo "Textteil"]
+// Der Schlüssel steht als ELEVENLABS_API_KEY in der Umgebung oder in .env.
+
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { CLIP_DIR, MANIFEST_FILE, clipFile, clipStatus, readConfig, statusMessage } from './voiceClips.js'
+
+const API = process.env.ELEVENLABS_URL ?? 'https://api.elevenlabs.io'
+const RETRIES = 4
+const RETRY_MS = 5000
+
+if (existsSync('.env')) process.loadEnvFile('.env')
+const [command, argument] = process.argv.slice(2)
+const config = readConfig()
+
+function fail(message) {
+  console.error(message)
+  process.exit(1)
+}
+
+async function request(path, options = {}) {
+  const apiKey = process.env.ELEVENLABS_API_KEY
+  if (!apiKey) fail('ELEVENLABS_API_KEY fehlt. In .env eintragen: ELEVENLABS_API_KEY=...')
+  for (let attempt = 1; ; attempt += 1) {
+    const response = await fetch(`${API}${path}`, { ...options, headers: { 'xi-api-key': apiKey, ...options.headers } })
+    if (response.ok) return response
+    const isBusy = response.status === 429 || response.status >= 500
+    if (!isBusy || attempt === RETRIES) fail(`ElevenLabs antwortet mit ${response.status}: ${await response.text()}`)
+    await new Promise((resolve) => setTimeout(resolve, RETRY_MS * attempt))
+  }
+}
+
+async function listVoices() {
+  const { voices } = await (await request('/v1/voices')).json()
+  for (const voice of voices) console.log(`${voice.voice_id}  ${voice.name}  (${voice.labels?.language ?? '?'}, ${voice.category})`)
+}
+
+async function renderClip(clip) {
+  const voice = config.voices[clip.speaker]
+  const response = await request(`/v1/text-to-speech/${voice.id}?output_format=${config.format}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      text: clip.text,
+      model_id: config.model,
+      voice_settings: voice.settings,
+      ...(config.language ? { language_code: config.language } : {}),
+    }),
+  })
+  writeFileSync(clipFile(clip.key), Buffer.from(await response.arrayBuffer()))
+}
+
+function writeManifest(clips) {
+  const sorted = Object.fromEntries(clips.map((clip) => [clip.key, clip.source]).sort(([a], [b]) => a.localeCompare(b)))
+  writeFileSync(MANIFEST_FILE, `${JSON.stringify({ clips: sorted }, null, 2)}\n`)
+}
+
+async function render(redo) {
+  for (const [speaker, voice] of Object.entries(config.voices)) {
+    if (!voice.id) fail(`In scripts/voice.config.json fehlt die Stimme für «${speaker}». Stimmen auflisten: npm run voice -- --voices`)
+  }
+  const status = clipStatus(config)
+  const again = redo ? status.current.filter((clip) => clip.text.includes(redo)) : []
+  const done = status.current.filter((clip) => !again.includes(clip))
+  const todo = [...status.open, ...again]
+  mkdirSync(CLIP_DIR, { recursive: true })
+
+  for (const [index, clip] of todo.entries()) {
+    console.log(`${index + 1}/${todo.length} ${clip.speaker}: ${clip.text.slice(0, 70)}`)
+    await renderClip(clip)
+    done.push(clip)
+    writeManifest(done)
+  }
+  for (const key of status.orphans) rmSync(clipFile(key))
+  writeManifest(done)
+  console.log(`${todo.length} gebaut, ${status.orphans.length} überflüssige gelöscht, ${done.length} Clips insgesamt.`)
+}
+
+// Halb gebaute Clips sind ein Fehler; ganz ohne Clips läuft das Spiel mit der Browser-Stimme
+function check() {
+  const status = clipStatus(config)
+  const message = statusMessage(status)
+  if (!message) return console.log(`Sprachclips: alle ${status.wanted.length} aktuell.`)
+  if (status.current.length) fail(message)
+  console.warn(message)
+}
+
+if (command === '--check') check()
+else if (command === '--voices') await listVoices()
+else if (command === '--redo' && !argument) fail('Nach --redo fehlt der Textteil.')
+else await render(command === '--redo' ? argument : null)

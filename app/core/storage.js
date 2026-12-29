@@ -12,7 +12,7 @@ const migrations = {}
 export function createDefaultSave() {
   return {
     version: SAVE_VERSION,
-    settings: { voiceURI: null, speechRate: 1.2, speechVolume: 1, soundVolume: 0.8, referencePitch: null, toneMap: null, swapSides: false },
+    settings: { voiceURI: null, speechRate: 1.2, speechVolume: 1, soundVolume: 0.8, referencePitch: null, toneMap: null, swapSides: false, voiceSource: null },
     flags: {},
     progress: { done: {} },
     records: {},

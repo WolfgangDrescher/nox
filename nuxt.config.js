@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { clipStatus, statusMessage } from './scripts/voiceClips.js'
 
 const story = JSON.parse(readFileSync(new URL('./app/data/story.json', import.meta.url), 'utf8'))
 
@@ -12,6 +13,12 @@ export default defineNuxtConfig({
   ui: { fonts: false, colorMode: false },
   icon: { provider: 'none', clientBundle: { scan: true } },
   css: ['~/assets/main.css'],
+  hooks: {
+    ready() {
+      const message = statusMessage(clipStatus())
+      if (message) console.warn(`\n${message}\n`)
+    },
+  },
   experimental: { payloadExtraction: false, appManifest: false },
   app: {
     head: {
@@ -48,7 +55,7 @@ export default defineNuxtConfig({
       ],
     },
     generateSW: {
-      globPatterns: ['**/*.{js,css,html,png,svg}'],
+      globPatterns: ['**/*.{js,css,html,png,svg,mp3}'],
       // Dateien unter ihrem echten Pfad cachen, damit jeder statische Hoster sie ausliefert
       manifestTransforms: [],
       navigateFallback: '200.html',

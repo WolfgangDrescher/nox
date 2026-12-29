@@ -7,6 +7,8 @@
     "generate": "nuxt generate",
     "preview": "npx serve .output/public",
     "test": "vitest run",
+    "voice": "node scripts/voice.js",
+    "voice:check": "node scripts/voice.js --check",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {

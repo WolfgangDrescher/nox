@@ -11,6 +11,8 @@ import { createLayout } from '~/core/layout.js'
 import { createStory } from '~/core/story.js'
 import { createStorage, createDefaultSave } from '~/core/storage.js'
 import { createVoice } from '~/core/voice.js'
+import { createClipPlayer } from '~/core/clipPlayer.js'
+import voiceClips from '~/data/voice.json'
 import { createAudio } from '~/core/audio.js'
 import { createSession } from '~/core/session.js'
 
@@ -37,7 +39,12 @@ function createGame() {
   const story = createStory(texts, layout)
   const storage = createStorage()
   const loaded = storage.load()
-  const voice = createVoice({ synth: window.speechSynthesis, Utterance: window.SpeechSynthesisUtterance })
+  const clips = createClipPlayer({
+    available: voiceClips.clips,
+    urlOf: (key) => `${useRuntimeConfig().app.baseURL}voice/${key}.mp3`,
+    Audio: window.Audio,
+  })
+  const voice = createVoice({ synth: window.speechSynthesis, Utterance: window.SpeechSynthesisUtterance, clips })
   logCalls('voice', voice, ['speak', 'cancel'])
 
   const created = {

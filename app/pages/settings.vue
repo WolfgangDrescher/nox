@@ -15,10 +15,15 @@ const isConfirmingReset = ref(false)
 const confirmWord = ref('')
 const RESET_WORD = 'löschen'
 const toneMaps = Object.entries(sound.tuning.maps).map(([value, map]) => ({ value, label: map.label }))
+const voiceSources = [
+  { value: 'recorded', label: 'Aufgenommene Stimme, wo es Aufnahmen gibt' },
+  { value: 'system', label: 'Immer die Stimme dieses Geräts' },
+]
 const referencePitches = sound.tuning.referencePitches.map((value) => ({ value, label: `${value} Hertz` }))
 const voiceItems = computed(() => voices.value.map((voice) => ({ value: voice.id, label: voice.name })))
 const settings = reactive({
   voiceURI: undefined,
+  voiceSource: 'recorded',
   speechRate: 1.2,
   speechVolume: 1,
   soundVolume: 0.8,
@@ -33,6 +38,7 @@ function readSettings() {
   Object.assign(settings, game.save.settings)
   settings.referencePitch ??= sound.tuning.defaultReference
   settings.toneMap ??= sound.tuning.defaultMap
+  settings.voiceSource ??= 'recorded'
   settings.voiceURI = game.voice.chosenVoice()?.voiceURI
 }
 
@@ -133,7 +139,8 @@ onBeforeUnmount(() => {
     <UCard>
       <template #header><h2>Stimme</h2></template>
       <div class="space-y-5">
-        <UFormField label="Stimme im Spiel">
+        <URadioGroup v-model="settings.voiceSource" legend="Sprecher" :items="voiceSources" @change="store" />
+        <UFormField label="Stimme dieses Geräts">
           <USelect
             v-model="settings.voiceURI"
             :items="voiceItems"

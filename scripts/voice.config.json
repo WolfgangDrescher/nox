@@ -1,0 +1,10 @@
+{
+  "provider": "elevenlabs",
+  "model": "eleven_multilingual_v2",
+  "format": "mp3_44100_128",
+  "language": null,
+  "voices": {
+    "nox": { "id": "6IEvIqBOPOMUc5HwR9sQ", "settings": { "stability": 0.5, "similarity_boost": 0.75 } },
+    "erebos": { "id": "BDqe1qZiwPi7xspRxTgh", "settings": { "stability": 0.4, "similarity_boost": 0.75 } }
+  }
+}

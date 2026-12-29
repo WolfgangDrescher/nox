@@ -1,11 +1,14 @@
-// Spielstimme über die Sprachausgabe des Browsers, nur lokal installierte deutsche Stimmen.
+// Spielstimme: aufgenommene Clips, wo es sie gibt, sonst die Sprachausgabe des Browsers
+// (nur lokal installierte deutsche Stimmen).
 // speak() löst mit 'end' (ausgesprochen) oder 'cut' (abgeschnitten) auf.
+
+import { clipKey } from './clips.js'
 
 const SILENT_MS = 250
 const LATENCY_SMOOTHING = 0.3
 
-export function createVoice({ synth, Utterance, clock = () => performance.now() }) {
-  const settings = { voiceURI: null, speechRate: 1.2, speechVolume: 1 }
+export function createVoice({ synth, Utterance, clips = null, clock = () => performance.now() }) {
+  const settings = { voiceURI: null, speechRate: 1.2, speechVolume: 1, voiceSource: null }
   let current = null
   let latencyMs = null
 
@@ -23,49 +26,63 @@ export function createVoice({ synth, Utterance, clock = () => performance.now() 
     if (!current) return
     const cut = current
     current = null
-    cut.finish('cut')
+    cut.finish?.('cut')
+    cut.clip?.stop()
     synth?.cancel()
   }
 
-  // character: { pitch, rate } verstellt die Stimme für eine andere Figur
+  function speakWithBrowser(text, character, entry) {
+    const voice = chosenVoice()
+    // Ohne Stimme läuft das Spiel stumm weiter, statt an einer Ansage hängen zu bleiben
+    if (!voice) {
+      entry.timer = setTimeout(() => entry.finish?.('end'), SILENT_MS)
+      return
+    }
+    const utterance = new Utterance(text)
+    const spokenAt = clock()
+    utterance.voice = voice
+    utterance.lang = voice.lang
+    utterance.rate = settings.speechRate * (character?.rate ?? 1)
+    utterance.pitch = character?.pitch ?? 1
+    utterance.volume = settings.speechVolume
+    utterance.onstart = () => {
+      const delay = clock() - spokenAt
+      latencyMs = latencyMs === null ? delay : latencyMs + LATENCY_SMOOTHING * (delay - latencyMs)
+    }
+    utterance.onend = () => entry.finish?.('end')
+    utterance.onerror = () => entry.finish?.('cut')
+    // Falls der Browser kein Ende meldet
+    entry.timer = setTimeout(() => entry.finish?.('end'), 5000 + (text.length * 250) / settings.speechRate)
+    entry.utterance = utterance
+    synth.speak(utterance)
+  }
+
+  // Ein Clip, der nicht lädt, wird von der Browser-Stimme gesprochen
+  function playClip(key, text, character, entry) {
+    entry.clip = clips.play(key, { rate: settings.speechRate, volume: settings.speechVolume })
+    entry.clip.done.then((reason) => {
+      if (reason !== 'failed') return entry.finish?.(reason)
+      entry.clip = null
+      if (entry.finish) speakWithBrowser(text, character, entry)
+    })
+  }
+
+  // character: { name, pitch, rate } ist eine andere Figur; pitch und rate verstellen nur die Browser-Stimme
   function speak(text, character = null) {
     cancel()
     return new Promise((resolve) => {
-      const voice = chosenVoice()
-      const entry = { finish: null, utterance: null }
-      let timer = null
+      const entry = { finish: null, utterance: null, clip: null, timer: null }
       entry.finish = (reason) => {
-        if (!entry.finish) return
         entry.finish = null
-        clearTimeout(timer)
+        clearTimeout(entry.timer)
         if (current === entry) current = null
         resolve(reason)
       }
       current = entry
-      const finish = (reason) => entry.finish?.(reason)
 
-      // Ohne Stimme läuft das Spiel stumm weiter, statt an einer Ansage hängen zu bleiben
-      if (!voice) {
-        timer = setTimeout(() => finish('end'), SILENT_MS)
-        return
-      }
-      const utterance = new Utterance(text)
-      const spokenAt = clock()
-      utterance.voice = voice
-      utterance.lang = voice.lang
-      utterance.rate = settings.speechRate * (character?.rate ?? 1)
-      utterance.pitch = character?.pitch ?? 1
-      utterance.volume = settings.speechVolume
-      utterance.onstart = () => {
-        const delay = clock() - spokenAt
-        latencyMs = latencyMs === null ? delay : latencyMs + LATENCY_SMOOTHING * (delay - latencyMs)
-      }
-      utterance.onend = () => finish('end')
-      utterance.onerror = () => finish('cut')
-      // Falls der Browser kein Ende meldet
-      timer = setTimeout(() => finish('end'), 5000 + (text.length * 250) / settings.speechRate)
-      entry.utterance = utterance
-      synth.speak(utterance)
+      const key = clipKey(character?.name, text)
+      if (settings.voiceSource !== 'system' && clips?.has(key)) playClip(key, text, character, entry)
+      else speakWithBrowser(text, character, entry)
     })
   }
 

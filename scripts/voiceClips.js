@@ -1,0 +1,46 @@
+// Vergleicht die festen Texte des Spiels mit den vorhandenen Sprachclips.
+
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { hashText, listClips } from '../app/core/clips.js'
+
+const fromRoot = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url))
+const readJson = (path) => JSON.parse(readFileSync(fromRoot(path), 'utf8'))
+
+export const CLIP_DIR = fromRoot('public/voice')
+export const MANIFEST_FILE = fromRoot('app/data/voice.json')
+export const clipFile = (key) => `${CLIP_DIR}/${key}.mp3`
+export const readConfig = () => readJson('scripts/voice.config.json')
+
+// source ändert sich, sobald Stimme, Modell oder Einstellungen wechseln: dann ist der Clip veraltet
+export function wantedClips(config = readConfig()) {
+  const content = {
+    texts: readJson('app/data/story.json'),
+    curriculum: readJson('app/data/curriculum.json'),
+    layout: readJson('app/data/layout.json'),
+  }
+  return listClips(content).map((clip) => ({
+    ...clip,
+    source: hashText(JSON.stringify([config.provider, config.model, config.format, config.language, config.voices[clip.speaker]])),
+  }))
+}
+
+export function clipStatus(config = readConfig()) {
+  const rendered = readJson('app/data/voice.json').clips
+  const wanted = wantedClips(config)
+  const isCurrent = (clip) => rendered[clip.key] === clip.source && existsSync(clipFile(clip.key))
+  const wantedKeys = new Set(wanted.map((clip) => clip.key))
+  const files = existsSync(CLIP_DIR) ? readdirSync(CLIP_DIR).filter((name) => name.endsWith('.mp3')) : []
+  return {
+    wanted,
+    current: wanted.filter(isCurrent),
+    open: wanted.filter((clip) => !isCurrent(clip)),
+    orphans: files.map((name) => name.slice(0, -4)).filter((key) => !wantedKeys.has(key)),
+  }
+}
+
+export function statusMessage({ wanted, open, current }) {
+  if (!open.length) return null
+  if (!current.length) return `Sprachclips: noch keine gebaut (${wanted.length} Texte). Das Spiel nutzt die Browser-Stimme. Bauen mit: npm run voice`
+  return `Sprachclips: ${open.length} von ${wanted.length} fehlen oder sind veraltet, dort spricht die Browser-Stimme. Bauen mit: npm run voice`
+}

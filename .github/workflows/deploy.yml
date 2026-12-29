@@ -26,6 +26,9 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Check voice clips
+        run: npm run voice:check
+
       - name: Generate
         run: npm run generate
 

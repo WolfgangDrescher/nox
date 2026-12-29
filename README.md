@@ -8,6 +8,23 @@ Spielprinzip: Gegner fliegen hörbar an und pulsen mit dem Ton ihrer nächsten T
 
 Die Oberfläche (Menü, Einstellungen, Hilfe, Elternanzeige) ist mit Nuxt UI gebaut, ohne Webfonts und mit fest eingebauten Icons, damit alles offline läuft. Die Spielfläche selbst bleibt ein schlichtes Element mit `role="application"`.
 
+## Sprachclips
+
+Feste Sätze, Wörter und Buchstaben können als aufgenommene Clips abgespielt werden. Fehlt ein Clip, lädt er nicht oder ist ein Satz zusammengesetzt (Punkte, Rekorde, Status), spricht die Stimme des Browsers. In den Einstellungen lässt sich die aufgenommene Stimme abschalten.
+
+Die Clips werden einmal mit ElevenLabs gebaut und eingecheckt (`public/voice/`, Verzeichnis in `app/data/voice.json`). Build und GitHub Action rendern nichts.
+
+```sh
+echo "ELEVENLABS_API_KEY=..." > .env   # wird nicht eingecheckt
+npm run voice -- --voices              # Stimmen des Kontos mit ihrer ID auflisten
+# IDs für nox und erebos in scripts/voice.config.json eintragen
+npm run voice                          # baut nur fehlende und veraltete Clips, löscht überflüssige
+npm run voice -- --redo "Erebos"       # baut alle Clips neu, deren Text «Erebos» enthält
+npm run voice:check                    # prüft, ob alle Clips aktuell sind
+```
+
+Ein Clip gilt als veraltet, wenn sich sein Text, die Stimme, das Modell oder die Einstellungen der Stimme geändert haben. `npm run dev` und der Build melden im Terminal, wenn Clips fehlen. Die Action bricht ab, wenn nur ein Teil gebaut ist; ganz ohne Clips läuft sie durch.
+
 ## Befehle
 
 ```sh
@@ -30,6 +47,7 @@ app/core/         Spielkern als frameworkfreie ES-Module, ohne Browser testbar
   session.js      verbindet Run, Klang, Stimme, Spielstand; Pause, Status, Abspann
   planner.js      baut den Ablauf aus Lehrplan, Mechanik und Spielstand
   learner.js      Lernmodell pro Taste und Übergang
+  clips.js        Liste der festen Texte und Schlüssel der Sprachclips
   explorer.js     Tonlabor: Tasten frei anhören, Ratespiel nach Tonhöhe
   input.js        Tastatureingabe nach physischer Position
   audio.js        Web Audio          voice.js    Sprachausgabe
@@ -41,6 +59,7 @@ app/data/         Inhalte als Daten
   story.json      sämtliche Texte, Szenen, Figuren mit Stimmlage, Namen, Ränge
   layout.json     deutsche ISO-Tastatur mit Fingerzuordnung
 app/pages/        Menü, Spiel, Tonlabor, Einstellungen, Hilfe für Eltern (Vue als Hülle)
+scripts/          Sprachclips bauen und prüfen
 tests/            Vitest
 ```
 
