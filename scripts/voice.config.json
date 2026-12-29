@@ -5,7 +5,14 @@
   "language": null,
   "preview": ["see", "kaffee", "ölfass", "f", "ö", "j"],
   "voices": {
-    "nox": { "id": "6IEvIqBOPOMUc5HwR9sQ", "settings": { "stability": 0.5, "similarity_boost": 0.75 } },
-    "erebos": { "id": "BDqe1qZiwPi7xspRxTgh", "settings": { "stability": 0.4, "similarity_boost": 0.75 } }
+    "nox": {"id": "6IEvIqBOPOMUc5HwR9sQ", "settings": {"stability": 0.5, "similarity_boost": 0.75}},
+    "erebos": {"id": "BDqe1qZiwPi7xspRxTgh", "settings": {"stability": 0.4, "similarity_boost": 0.75}}
+  },
+  "say": {
+    "a": "Ah", "b": "Beh", "c": "Zeh", "d": "Deh", "e": "Eh", "f": "Eff",
+    "g": "Geh", "h": "Hah", "i": "Ih", "j": "Jott", "k": "Kah", "l": "Ell",
+    "m": "Emm", "n": "Enn", "o": "Oh", "p": "Peh", "q": "Kuh", "r": "Err",
+    "s": "Ess", "t": "Teh", "u": "Uh", "v": "Vau", "w": "Weh", "x": "Iks",
+    "y": "Ypsilon", "z": "Zett", "ä": "Äh", "ö": "Öh", "ü": "Üh"
   }
 }

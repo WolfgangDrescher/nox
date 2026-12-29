@@ -10,7 +10,7 @@ Die Oberfläche (Menü, Einstellungen, Hilfe, Elternanzeige) ist mit Nuxt UI geb
 
 ## Sprachclips
 
-Feste Sätze, Wörter und Buchstaben können als aufgenommene Clips abgespielt werden. Fehlt ein Clip, lädt er nicht oder ist ein Satz zusammengesetzt (Punkte, Rekorde, Status), spricht die Stimme des Browsers. In den Einstellungen lässt sich die aufgenommene Stimme abschalten.
+Sätze, Wörter und Buchstaben können als aufgenommene Clips abgespielt werden. Fehlt ein Clip, lädt er nicht oder enthält ein Satz Zahlen aus dem Spielverlauf (Punkte, Rekorde, Status), spricht die Stimme des Browsers. In den Einstellungen lässt sich die aufgenommene Stimme abschalten.
 
 Die Clips werden einmal mit ElevenLabs gebaut und eingecheckt (`public/voice/`, Verzeichnis in `app/data/voice.json`). Build und GitHub Action rendern nichts.
 
@@ -23,7 +23,10 @@ npm run voice -- --preview             # baut nur zehn typische Clips zum Probeh
 npm run voice                          # baut nur fehlende und veraltete Clips, löscht überflüssige
 npm run voice -- --redo "Erebos"       # baut alle Clips neu, deren Text «Erebos» enthält
 npm run voice:check                    # prüft, ob alle Clips aktuell sind
+npm run voice -- --adopt               # übernimmt vorhandene Dateien, falls app/data/voice.json verloren ging
 ```
+
+Spricht der Dienst einen Text schlecht aus, steht unter `say` in `scripts/voice.config.json`, was er stattdessen lesen soll. Der Eintrag gilt für den ganzen Text oder für einen Teil einer mit Komma getrennten Folge; so werden einzelne Buchstaben als «Eff» oder «Jott» gelesen. Der Text im Spiel bleibt dabei gleich.
 
 Ein Clip gilt als veraltet, wenn sich sein Text, die Stimme, das Modell oder die Einstellungen der Stimme geändert haben. `npm run dev` und der Build melden im Terminal, wenn Clips fehlen. Die Action bricht ab, wenn nur ein Teil gebaut ist; ganz ohne Clips läuft sie durch.
 

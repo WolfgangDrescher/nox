@@ -1,4 +1,7 @@
-// Aufgenommene Sprachclips: welche festen Texte es gibt und unter welchem Schlüssel sie liegen.
+// Aufgenommene Sprachclips: welche Texte im Spiel vorkommen und unter welchem Schlüssel sie liegen.
+
+import { createLayout } from './layout.js'
+import { createStory } from './story.js'
 
 export const NARRATOR = 'nox'
 
@@ -20,8 +23,10 @@ export const clipKey = (speaker, text) => `${speaker ?? NARRATOR}-${hashText(tex
 
 const isFixed = (text) => !text.includes('{')
 
-// Alle Texte, die immer gleich lauten: [{ key, speaker, text }]
-export function listClips({ texts, curriculum, layout }) {
+// Alle Texte ohne Zahlen aus dem Spielverlauf: [{ key, speaker, text }]
+export function listClips({ texts, curriculum, mechanics, layout: layoutData }) {
+  const layout = createLayout(layoutData)
+  const story = createStory(texts, layout)
   const clips = new Map()
   const add = (speaker, text) => {
     if (isFixed(text)) clips.set(clipKey(speaker, text), { key: clipKey(speaker, text), speaker, text })
@@ -42,8 +47,23 @@ export function listClips({ texts, curriculum, layout }) {
     }
   }
   const letter = (char) => texts.letters[char] ?? char
-  for (const row of layout.rows) {
-    for (const [, char] of row.keys) add(NARRATOR, letter(char))
+  const allChars = layoutData.rows.flatMap((row) => row.keys.map(([, char]) => char))
+  for (const char of allChars) add(NARRATOR, letter(char))
+
+  // Zusammengesetzte Sätze, deren Varianten sich aufzählen lassen
+  const gameLevels = mechanics.stages.flatMap((stage) => stage.levels)
+  const pressCounts = new Set(gameLevels.map((level) => level.firstRun?.pressesPerNewKey).filter(Boolean))
+  const taughtChars = Object.values(curriculum.levels).flatMap((level) => level.keyGroups.flat())
+  for (const char of taughtChars) {
+    for (const presses of pressCounts) add(NARRATOR, story.line('teach', { char, presses }))
+    for (const slot of ['hintLetter', 'resumeAt', 'exploreReveal']) add(NARRATOR, story.line(slot, { char }))
+    for (const from of allChars) {
+      if (from !== char) add(NARRATOR, story.line('hintDirection', { from, to: char }))
+    }
+  }
+  for (const rank of texts.ranks) add(NARRATOR, story.line('rankUp', { rank: rank.name }))
+  for (const level of Object.values(texts.levels)) {
+    for (const slot of ['unlocked', 'nextPrompt']) add(NARRATOR, story.line(slot, { name: level.name }))
   }
   for (const level of Object.values(curriculum.levels)) {
     for (const word of level.words) add(NARRATOR, word)

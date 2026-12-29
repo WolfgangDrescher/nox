@@ -1,5 +1,5 @@
 // Baut die Sprachclips mit ElevenLabs.
-// Aufruf: npm run voice [-- --dry-run | --preview | --redo "Textteil" | --check | --voices]
+// Aufruf: npm run voice [-- --dry-run | --preview | --redo "Textteil" | --adopt | --check | --voices]
 // Der Schlüssel steht als ELEVENLABS_API_KEY in der Umgebung oder in .env.
 
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -41,7 +41,7 @@ async function renderClip(clip) {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
-      text: clip.text,
+      text: clip.say,
       model_id: config.model,
       voice_settings: voice.settings,
       ...(config.language ? { language_code: config.language } : {}),
@@ -68,12 +68,13 @@ function plan({ redo = null, preview = false } = {}) {
   }
 }
 
-const describe = (clip, index, all) => `${index + 1}/${all.length} ${clip.speaker}: ${clip.text.slice(0, 70)}`
+const describe = (clip, index, all) =>
+  `${index + 1}/${all.length} ${clip.speaker}: ${clip.text.slice(0, 70)}${clip.say === clip.text ? '' : ` (gelesen als: ${clip.say})`}`
 
 function dryRun() {
   const { todo, orphans } = plan()
   todo.forEach((clip, index) => console.log(describe(clip, index, todo)))
-  const characters = todo.reduce((sum, clip) => sum + clip.text.length, 0)
+  const characters = todo.reduce((sum, clip) => sum + clip.say.length, 0)
   console.log(`Würde ${todo.length} Clips bauen (${characters} Zeichen) und ${orphans.length} überflüssige löschen. Nichts geändert.`)
 }
 
@@ -95,6 +96,15 @@ async function render(options) {
   console.log(`${todo.length} gebaut, ${orphans.length} überflüssige gelöscht, ${done.length} Clips insgesamt.`)
 }
 
+// Trägt vorhandene Dateien als aktuell ein, wenn das Verzeichnis verloren ging.
+// Texte mit Lesehilfe bleiben offen, weil unklar ist, womit ihre Datei gebaut wurde.
+function adopt() {
+  const status = clipStatus(config)
+  const found = status.open.filter((clip) => clip.say === clip.text && existsSync(clipFile(clip.key)))
+  writeManifest([...status.current, ...found])
+  console.log(`${found.length} vorhandene Dateien übernommen, ${status.open.length - found.length} Clips bleiben offen.`)
+}
+
 // Halb gebaute Clips sind ein Fehler; ganz ohne Clips läuft das Spiel mit der Browser-Stimme
 function check() {
   const status = clipStatus(config)
@@ -107,6 +117,7 @@ function check() {
 if (command === '--check') check()
 else if (command === '--voices') await listVoices()
 else if (command === '--dry-run') dryRun()
+else if (command === '--adopt') adopt()
 else if (command === '--preview') await render({ preview: true })
 else if (command === '--redo' && !argument) fail('Nach --redo fehlt der Textteil.')
 else if (command === '--redo') await render({ redo: argument })

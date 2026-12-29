@@ -17,12 +17,16 @@ export function wantedClips(config = readConfig()) {
   const content = {
     texts: readJson('app/data/story.json'),
     curriculum: readJson('app/data/curriculum.json'),
+    mechanics: readJson('app/data/mechanics.json'),
     layout: readJson('app/data/layout.json'),
   }
-  return listClips(content).map((clip) => ({
-    ...clip,
-    source: hashText(JSON.stringify([config.provider, config.model, config.format, config.language, config.voices[clip.speaker]])),
-  }))
+  // say: was der Sprachdienst liest, falls er den Text selbst schlecht ausspricht
+  const sayPart = (part) => config.say[part] ?? part
+  return listClips(content).map((clip) => {
+    const say = config.say[clip.text] ?? clip.text.split(', ').map(sayPart).join(', ')
+    const voice = [config.provider, config.model, config.format, config.language, config.voices[clip.speaker]]
+    return { ...clip, say, source: hashText(JSON.stringify([voice, say])) }
+  })
 }
 
 export function clipStatus(config = readConfig()) {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createVoice } from '../app/core/voice.js'
 import { clipKey, listClips } from '../app/core/clips.js'
 import layoutData from '../app/data/layout.json'
-import { content } from './helpers.js'
+import { content, story } from './helpers.js'
 
 function setup({ available = [], fails = false } = {}) {
   const heard = []
@@ -54,10 +54,10 @@ describe('Stimme', () => {
 })
 
 describe('Liste der Sprachclips', () => {
-  const clips = listClips({ texts: content.texts, curriculum: content.curriculum, layout: layoutData })
+  const clips = listClips({ ...content, layout: layoutData })
   const speakerOf = (text) => clips.find((clip) => clip.text === text)?.speaker
 
-  it('enthält nur feste Texte, jeden einmal', () => {
+  it('enthält keine offenen Platzhalter und jeden Text einmal', () => {
     expect(clips.every((clip) => !clip.text.includes('{'))).toBe(true)
     expect(new Set(clips.map((clip) => clip.key)).size).toBe(clips.length)
   })
@@ -67,6 +67,16 @@ describe('Liste der Sprachclips', () => {
     expect(speakerOf(content.texts.lines.checkIntro)).toBe('nox')
     const spoken = content.texts.levels.s1l1.finale.find((entry) => entry.by === 'erebos')
     expect(speakerOf(spoken.text)).toBe('erebos')
+  })
+
+  it('enthält die aufzählbaren zusammengesetzten Sätze', () => {
+    const texts = clips.map((clip) => clip.text)
+    expect(texts).toContain(story.line('teach', { char: 'f', presses: 2 }))
+    expect(texts).toContain(story.line('teach', { char: 's', presses: 2 }))
+    expect(texts).toContain(story.line('resumeAt', { char: 'e' }))
+    expect(texts).toContain(story.line('hintLetter', { char: 'k' }))
+    expect(texts).toContain(story.line('hintDirection', { from: 'd', to: 'f' }))
+    expect(texts).toContain('Enter: Mission 2: Notstrom. Escape: Menü.')
   })
 
   it('enthält Wörter, einzelne Buchstaben und buchstabierte Folgen', () => {
