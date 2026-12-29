@@ -1,6 +1,7 @@
 // Verbindet einen Run mit Klang, Stimme und Spielstand. Hier liegen Pause, Statusansage,
 // Wiederholung und der Abspann nach dem Run.
 
+import { recordRun } from './stats.js'
 import { createRun } from './run.js'
 import { planRun, availableLevels, allLevels } from './planner.js'
 import { adjustDifficulty, weakestKeys } from './learner.js'
@@ -124,6 +125,7 @@ export function createSession({ content, layout, story, save, persist, audio, vo
     if (isRecord) save.records[id] = { score: result.score, grade: result.grade, date: today() }
     save.progress.done[id] = true
     save.xp += result.score
+    recordRun(save, id, result, today())
     if (type === 'mission') adjustDifficulty(save.learner, result)
     countPlaytime()
     persist()

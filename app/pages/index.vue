@@ -104,6 +104,7 @@ onBeforeUnmount(() => window.speechSynthesis?.removeEventListener('voiceschanged
       <h2>Mehr</h2>
       <ul class="space-y-2">
         <li><UButton to="/keys" color="neutral" variant="outline">Tonlabor: Tasten anhören und ausprobieren</UButton></li>
+        <li><UButton to="/stats" color="neutral" variant="outline">Statistik</UButton></li>
         <li><UButton to="/settings" color="neutral" variant="outline">Einstellungen</UButton></li>
         <li><UButton to="/help" color="neutral" variant="outline">Hilfe für Eltern</UButton></li>
         <li v-if="canInstall"><UButton color="neutral" variant="outline" @click="install">Als App installieren</UButton></li>

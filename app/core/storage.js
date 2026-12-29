@@ -1,6 +1,7 @@
 // Spielstand in localStorage: ein Schlüssel, ein JSON-Objekt mit Versionsnummer.
 // Tut ohne Browser nichts und fängt alle Speicherfehler ab.
 
+import { createStats } from './stats.js'
 import { createLearnerState } from './learner.js'
 
 export const SAVE_KEY = 'nox.save'
@@ -12,12 +13,14 @@ const migrations = {}
 export function createDefaultSave() {
   return {
     version: SAVE_VERSION,
-    settings: { voiceURI: null, speechRate: 1.2, speechVolume: 1, soundVolume: 0.8, referencePitch: null, toneMap: null, swapSides: false, voiceSource: null },
+    settings: { voiceURI: null, speechRate: 1.2, clipRate: 1, speechVolume: 1, soundVolume: 0.8, referencePitch: null, toneMap: null, swapSides: false, voiceSource: null },
     flags: {},
     progress: { done: {} },
     records: {},
     xp: 0,
     playtime: {},
+    stats: createStats(),
+    history: [],
     learner: createLearnerState(),
   }
 }
@@ -34,6 +37,7 @@ export function migrateSave(data) {
     ...save,
     settings: { ...defaults.settings, ...save.settings },
     progress: { ...defaults.progress, ...save.progress },
+    stats: { ...defaults.stats, ...save.stats },
     learner: { ...defaults.learner, ...save.learner },
   }
 }

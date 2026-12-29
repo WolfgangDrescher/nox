@@ -55,6 +55,7 @@ function createGame() {
     storage,
     voice,
     save: loaded.save,
+    today: localDate,
     saveProblem: ref(loaded.problem),
     // Zählt bei jeder Speicherung hoch, damit Anzeigen den Spielstand neu lesen
     revision: ref(0),
