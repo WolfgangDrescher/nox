@@ -43,7 +43,7 @@ Beim Abspielen blendet das Spiel jeden Clip kurz ein und aus, auch beim Abbreche
 
 ## Klänge
 
-Die Seite «Klänge» im Hauptmenü spielt jedes Geräusch des Spiels einzeln ab und erklärt, wann es kommt. Die Liste steht in `app/data/soundGuide.json`; ein Test stellt sicher, dass kein Geräusch des Spiels darin fehlt.
+Die Seite «Klänge» im Hauptmenü spielt jedes Geräusch des Spiels einzeln ab und erklärt, wann es kommt. Ein Wort erklingt im Spiel als schnelle Tonfolge seiner Tasten; erst nach einem Fehler hilft der einzelne Ton der nächsten Taste. Die Liste steht in `app/data/soundGuide.json`; ein Test stellt sicher, dass kein Geräusch des Spiels darin fehlt.
 
 ## Statistik
 

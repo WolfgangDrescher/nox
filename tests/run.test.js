@@ -183,6 +183,20 @@ describe('Anflug', () => {
     expect(game.run.snapshot().enemies[0].distance).toBeLessThan(50)
   })
 
+  it('lässt ein Wort als schnelle Tonfolge erklingen und hilft erst nach einem Fehler mit einzelnen Tönen', () => {
+    const game = startRun([word('das')])
+    const first = pulses([...game.effects, ...game.wait(700)])
+    expect(first.slice(0, 3).map((pulse) => pulse.char)).toEqual(['d', 'a', 's'])
+    expect(first[1].delay).toBeGreaterThan(first[0].delay)
+    game.press('d')
+    const rest = pulses(game.wait(mechanics.enemies.melodyAfterHitMs + 100))
+    expect(rest.slice(0, 2).map((pulse) => pulse.char)).toEqual(['a', 's'])
+    game.press('k')
+    const guided = pulses(game.wait(3000))
+    expect(guided.length).toBeGreaterThan(1)
+    expect(guided.every((pulse) => pulse.char === 'a' && pulse.delay === 0)).toBe(true)
+  })
+
   it('kostet Schild, wenn ein Gegner ankommt, und wirft ihn dann zurück', () => {
     const game = startRun([drones(['f'], 1)])
     const effects = game.wait(mechanics.enemies.droneApproachMs + 200)

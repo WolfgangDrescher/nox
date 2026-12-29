@@ -195,6 +195,7 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
       wrongHere: 0,
       intervals: [],
       announced: false,
+      guided: false,
     }
   }
 
@@ -236,10 +237,17 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
     return local.enemies.length < (onlyDrones ? step.maxActive ?? 1 : 1)
   }
 
+  // Ein Wort erklingt als schnelle Tonfolge seiner noch fehlenden Tasten.
+  // Erst nach einem Fehler führt wie bei Sonden der einzelne Ton der nächsten Taste.
+  const playsMelody = (enemy) => enemy.kind === 'word' && !enemy.guided
+
   function pulse(enemy, now) {
     const near = proximity(enemy)
-    tone(nextChar(enemy), 'target', 0, enemyRules.pulseGainFar + (1 - enemyRules.pulseGainFar) * near)
-    enemy.nextPulseAt = now + enemyRules.pulseFarMs - (enemyRules.pulseFarMs - enemyRules.pulseNearMs) * near
+    const gain = enemyRules.pulseGainFar + (1 - enemyRules.pulseGainFar) * near
+    const chars = playsMelody(enemy) ? enemy.chars.slice(enemy.position) : [nextChar(enemy)]
+    chars.forEach((char, index) => tone(char, 'target', (index * enemyRules.melodyStepMs) / 1000, gain))
+    const interval = enemyRules.pulseFarMs - (enemyRules.pulseFarMs - enemyRules.pulseNearMs) * near
+    enemy.nextPulseAt = now + Math.max(interval, chars.length * enemyRules.melodyStepMs + (chars.length > 1 ? enemyRules.melodyGapMs : 0))
   }
 
   function arrive(enemy) {
@@ -306,7 +314,7 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
       waits: false,
       position: enemy.position + 1,
       distance: Math.min(1, enemy.distance + enemyRules.knockback),
-      nextPulseAt: now + enemyRules.pulseAfterHitMs,
+      nextPulseAt: now + (playsMelody(enemy) ? enemyRules.melodyAfterHitMs : enemyRules.pulseAfterHitMs),
     })
     local.stumbleUntil = null
     if (enemy.position === enemy.chars.length) destroy(enemy, now)
@@ -320,7 +328,7 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
     state.errors += 1
     state.errorsInARow += 1
     if (enemy.firstTry) learn.recordKey(learner, expected, { correct: false })
-    Object.assign(enemy, { firstTry: false, flawless: false, wrongHere: enemy.wrongHere + 1 })
+    Object.assign(enemy, { firstTry: false, flawless: false, guided: true, wrongHere: enemy.wrongHere + 1 })
     breakCombo()
     if (!enemy.waits && damage(shieldRules.errorDamage)) return
     Object.assign(local, { stumbleUntil: now + timing.stumbleQuietMs, swallowed: 0 })
