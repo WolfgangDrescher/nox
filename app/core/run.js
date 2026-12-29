@@ -30,6 +30,9 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
     arrivals: 0,
     errorsInARow: 0,
     charge: 0,
+    remindAt: null,
+    chargedUnused: false,
+    impulsesFired: 0,
     needsRestart: false,
     done: false,
   }
@@ -341,11 +344,27 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
   function fireImpulse(now) {
     if (state.charge < impulseRules.killsToCharge) return sfx('dry')
     state.charge = 0
+    state.remindAt = null
+    state.impulsesFired += 1
     sfx('impulse')
     for (const enemy of local.enemies.filter((candidate) => candidate.kind !== 'teach')) {
       state.score += scoreRules.hit * (enemy.chars.length - enemy.position) * state.multiplier
       removeEnemy(enemy, now)
     }
+  }
+
+  // Geladener Impuls: leises Aufladegeräusch in Abständen, dringlicher, sobald etwas nah ist
+  function remindOfImpulse(now) {
+    if (state.charge < impulseRules.killsToCharge) return
+    state.chargedUnused = true
+    state.remindAt ??= now + impulseRules.remindEveryMs
+    const targets = local.enemies.filter((enemy) => enemy.kind !== 'teach')
+    const close = targets.filter((enemy) => enemy.distance < impulseRules.urgentDistance)
+    const newlyClose = close.filter((enemy) => !enemy.impulseWarned)
+    for (const enemy of newlyClose) enemy.impulseWarned = true
+    if (!newlyClose.length && (now < state.remindAt || !targets.length)) return
+    state.remindAt = now + impulseRules.remindEveryMs
+    sfx(close.length ? 'chargedUrgent' : 'chargedIdle')
   }
 
   function showEnemies() {
@@ -532,6 +551,7 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
           if (now >= enemy.nextPulseAt) pulse(enemy, now)
         }
         if (!state.needsRestart && maySpawn(now)) spawnEnemy(now)
+        remindOfImpulse(now)
         showEnemies()
       },
     },
@@ -643,6 +663,7 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
             collapses: state.collapses,
             arrivals: state.arrivals,
             bestMultiplier: state.bestMultiplier,
+            impulseUnused: state.chargedUnused && state.impulsesFired === 0,
             shieldLeft: state.shield / shieldRules.max,
           },
         })

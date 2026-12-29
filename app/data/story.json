@@ -121,6 +121,7 @@
     "foreign": "Das kam nicht von der Tastatur. Hier zählen nur ihre Tasten.",
     "missionEnd": "Mission beendet. Wertung {grade}. {score} Punkte.",
     "collapses": "Der Schild ist dabei {collapses} mal gefallen.",
+    "impulseUnused": "Der Impuls war geladen und blieb liegen. Die Leertaste feuert ihn ab.",
     "blitzStart": "Blitzrunde. Los.",
     "blitzEnd": "Zeit um. {hits} von {targets} getroffen. Wertung {grade}. {score} Punkte.",
     "recordNew": "Neuer Rekord.",

@@ -269,6 +269,19 @@ describe('Anflug', () => {
     expect(game.result()).toBeDefined()
   })
 
+  it('erinnert mit einem Geräusch an den geladenen Impuls, dringlicher, wenn etwas nah ist', () => {
+    const kills = mechanics.impulse.killsToCharge
+    const game = startRun([drones(['f'], kills), drones(['f', 'j'], 2, 2)], { said: ['twoAtOnce', 'impulseReady'] })
+    for (let i = 0; i < kills; i++) { game.press('f'); game.wait(900) }
+    expect(game.run.snapshot().charged).toBe(true)
+    const heard = []
+    for (let i = 0; i < 400 && !heard.includes('chargedUrgent'); i++) heard.push(...names(game.wait(100), 'sfx'))
+    expect(heard).toContain('chargedIdle')
+    expect(heard).toContain('chargedUrgent')
+    game.press(SPACE)
+    expect(names(game.wait(mechanics.impulse.remindEveryMs * 2), 'sfx')).not.toContain('chargedIdle')
+  })
+
   it('lässt Jäger schneller anfliegen und kündigt sie beim ersten Mal an', () => {
     const slow = startRun([word('kajak')])
     const fast = startRun([{ kind: 'wave', spawns: [{ ...wordSpawn('kajak'), fast: true }] }])

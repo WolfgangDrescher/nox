@@ -439,6 +439,13 @@
         "level": 0.25
       }
     ],
+    "chargedIdle": [
+      {"noise": "bandpass", "freq": [700, 2600], "q": 3, "attack": 0.18, "decay": 0.1, "level": 0.14}
+    ],
+    "chargedUrgent": [
+      {"noise": "bandpass", "freq": [700, 4200], "q": 3, "attack": 0.09, "decay": 0.05, "level": 0.3},
+      {"noise": "bandpass", "freq": [700, 4200], "q": 3, "at": 0.16, "attack": 0.09, "decay": 0.05, "level": 0.3}
+    ],
     "charged": [
       {
         "noise": "bandpass",

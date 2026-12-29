@@ -134,10 +134,12 @@ export function createSession({ content, layout, story, save, persist, audio, vo
     const nextId = unlocked[0]?.id ?? id
     const summary = [story.line(type === 'blitz' ? 'blitzEnd' : 'missionEnd', result)]
     if (result.collapses) summary.push(story.line('collapses', result))
+    if (result.impulseUnused) summary.push(story.line('impulseUnused'))
     summary.push(isRecord ? story.line('recordNew') : story.line('recordOld', { record: record.score }))
 
     const narrated = (text) => ({ text, by: null })
-    const lines = [narrated(summary.join(' '))]
+    // Jeder Satz einzeln, damit die mit Aufnahme auch als Aufnahme kommen
+    const lines = summary.map(narrated)
     if (firstTime) lines.push(...story.scene(id, 'after'))
     if (story.rank(save.xp) !== rankBefore) lines.push(narrated(story.line('rankUp', { rank: story.rank(save.xp) })))
     for (const level of unlocked) lines.push(narrated(story.line('unlocked', story.level(level.id))))
