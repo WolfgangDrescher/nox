@@ -8,7 +8,7 @@ const SILENT_MS = 250
 const LATENCY_SMOOTHING = 0.3
 
 export function createVoice({ synth, Utterance, clips = null, clock = () => performance.now() }) {
-  const settings = { voiceURI: null, speechRate: 1.2, speechVolume: 1, voiceSource: null }
+  const settings = { voiceURI: null, speechRate: 1.2, clipRate: 1, speechVolume: 1, voiceSource: null }
   let current = null
   let latencyMs = null
 
@@ -67,7 +67,7 @@ export function createVoice({ synth, Utterance, clips = null, clock = () => perf
   // Lädt ein Clip nicht, spricht die Browser-Stimme den Rest
   function playClips(parts, character, entry) {
     const [part, ...rest] = parts
-    entry.clip = clips.play(clipKey(character?.name, part), { rate: settings.speechRate, volume: settings.speechVolume })
+    entry.clip = clips.play(clipKey(character?.name, part), { rate: settings.clipRate, volume: settings.speechVolume })
     entry.clip.done.then((reason) => {
       if (!entry.finish) return
       entry.clip = null

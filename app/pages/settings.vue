@@ -25,6 +25,7 @@ const settings = reactive({
   voiceURI: undefined,
   voiceSource: 'recorded',
   speechRate: 1.2,
+  clipRate: 1,
   speechVolume: 1,
   soundVolume: 0.8,
   referencePitch: sound.tuning.defaultReference,
@@ -150,8 +151,11 @@ onBeforeUnmount(() => {
             @change="store"
           />
         </UFormField>
-        <UFormField :label="`Sprechtempo: ${settings.speechRate.toFixed(1)}-fach`">
-          <USlider v-model="settings.speechRate" :min="0.8" :max="3" :step="0.1" aria-label="Sprechtempo" @change="store" />
+        <UFormField :label="`Tempo der aufgenommenen Stimmen: ${Math.round(settings.clipRate * 100)} Prozent`">
+          <USlider v-model="settings.clipRate" :min="0.8" :max="2" :step="0.1" aria-label="Tempo der aufgenommenen Stimmen" @change="store" />
+        </UFormField>
+        <UFormField :label="`Sprechtempo der Stimme dieses Geräts: ${settings.speechRate.toFixed(1)}-fach`">
+          <USlider v-model="settings.speechRate" :min="0.8" :max="3" :step="0.1" aria-label="Sprechtempo der Stimme dieses Geräts" @change="store" />
         </UFormField>
         <UFormField :label="`Lautstärke der Stimme: ${Math.round(settings.speechVolume * 100)} Prozent`">
           <USlider v-model="settings.speechVolume" :min="0.1" :max="1" :step="0.1" aria-label="Lautstärke der Stimme" @change="store" />
