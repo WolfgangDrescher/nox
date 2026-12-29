@@ -60,7 +60,7 @@ export function listClips({ texts, curriculum, mechanics, layout: layoutData }) 
     for (const part of ['before', 'finale', 'after']) {
       for (const entry of level[part] ?? []) {
         if (typeof entry === 'string') add(NARRATOR, entry)
-        else add(entry.by ?? NARRATOR, entry.text, entry.mood ?? null)
+        else add(entry.voice ?? NARRATOR, entry.text, entry.mood ?? null)
       }
     }
   }

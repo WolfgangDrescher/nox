@@ -18,7 +18,7 @@ export function createSession({ content, layout, story, save, persist, audio, vo
   let pausedTotalMs = 0
   let countedUntil = 0
   let pendingSay = null
-  let lastSaid = { text: '', by: null }
+  let lastSaid = { text: '', voice: null }
   let speechStays = false
   let lastNoticeAt = -Infinity
   let outro = null
@@ -46,7 +46,7 @@ export function createSession({ content, layout, story, save, persist, audio, vo
     save.playtime[today()] = Math.round((save.playtime[today()] ?? 0) + seconds)
   }
 
-  const speak = ({ text, by }) => voice.speak(text, story.voiceOf(by))
+  const speak = (line) => voice.speak(line.text, story.voiceOf(line.voice))
 
   function speakPending() {
     const { id } = pendingSay
@@ -81,7 +81,7 @@ export function createSession({ content, layout, story, save, persist, audio, vo
       else if (effect.type === 'sfx') audio.sfx(effect.name, effect.char, effect.delay)
       else if (effect.type === 'signal') audio.signal(effect.side)
       else if (effect.type === 'say') {
-        lastSaid = { text: story.line(effect.slot, effect.vars), by: story.speaker(effect.slot, effect.vars) }
+        lastSaid = { text: story.line(effect.slot, effect.vars), voice: story.speaker(effect.slot, effect.vars) }
         speechStays = effect.keep
         if (effect.id === null) interrupt(lastSaid)
         else {
@@ -137,7 +137,7 @@ export function createSession({ content, layout, story, save, persist, audio, vo
     if (result.impulseUnused) summary.push(story.line('impulseUnused'))
     summary.push(isRecord ? story.line('recordNew') : story.line('recordOld', { record: record.score }))
 
-    const narrated = (text) => ({ text, by: null })
+    const narrated = (text) => ({ text, voice: null })
     // Jeder Satz einzeln, damit die mit Aufnahme auch als Aufnahme kommen
     const lines = summary.map(narrated)
     if (firstTime) lines.push(...story.scene(id, 'after'))
@@ -192,7 +192,7 @@ export function createSession({ content, layout, story, save, persist, audio, vo
     if (now() - lastNoticeAt < NOTICE_PAUSE_MS) return
     lastNoticeAt = now()
     audio.sfx('dry')
-    interject({ text: story.line(slot), by: null })
+    interject({ text: story.line(slot), voice: null })
   }
 
   function keyDown(input) {
@@ -206,7 +206,7 @@ export function createSession({ content, layout, story, save, persist, audio, vo
       }
     } else if (input.kind === 'control') {
       if (input.action === 'pause') onPauseRequest()
-      else interject(input.action === 'status' ? { text: statusText(), by: null } : lastSaid)
+      else interject(input.action === 'status' ? { text: statusText(), voice: null } : lastSaid)
     } else if (input.kind === 'numpad' || input.kind === 'foreign') notice(input.kind)
     else if (mode === 'outro') {
       if (input.code === 'Enter') start(outro.nextId)

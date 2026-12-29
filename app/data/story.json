@@ -53,7 +53,7 @@
           "text": "Moment. Diesen Antrieb kenne ich."
         },
         {
-          "by": "erebos",
+          "voice": "erebos",
           "text": "Hallo, Nox. Lange nicht gehört. Und du da an der Konsole: Nenn mich Erebos. Ich sammle Kerne, und eurer hat mir noch gefehlt. Danke, dass du so brav auf meine Sonden geschossen hast."
         },
         "Woher er meinen Namen kennt, erkläre ich dir später.",
@@ -72,7 +72,7 @@
           "text": "Aber es fällt nicht. Vor ihm reißt der Weltraum auf wie ein Vorhang, und es fliegt mitten hinein."
         },
         {
-          "by": "erebos",
+          "voice": "erebos",
           "text": "Bis bald, Wachposten. Und Nox: Du weißt, dass du mich nicht aufhalten kannst. Du hast es schon einmal nicht geschafft."
         },
         "Der Kern ist weg, die Station läuft auf Notstrom. Du willst wissen, wer das war. Erebos und ich wurden zusammen gebaut, als zwei Hälften eines Bordsystems. Ich wache über die Nacht. Er hat den Kern gehütet. Bis er eines Tages verschwunden ist.",
@@ -113,7 +113,7 @@
           "text": "Nein, sie machen Platz. Aus dem Riss schiebt sich etwas Großes, ein Schlepper. Er wirft Halteseile aus. Er will die ganze Station durch den Riss ziehen."
         },
         {
-          "by": "erebos",
+          "voice": "erebos",
           "text": "Ich habe es mir überlegt, Nox. Der Kern allein reicht mir nicht. Ich nehme euch alle mit."
         },
         {
@@ -125,7 +125,7 @@
         "Der Schlepper bricht auseinander. Seine Trümmer treiben vor dem Riss, und mittendrin blinkt etwas.",
         "Das ist sein Navigationsspeicher. Darin steht der Weg durch den Riss, bis zur Stadt aus Licht.",
         {
-          "by": "erebos",
+          "voice": "erebos",
           "text": "Behalt ihn ruhig. Du traust dich sowieso nicht, Nox. Du hast dich noch nie getraut."
         },
         "Er irrt sich. Wir fliegen ihm nach. Aber dafür brauche ich mehr Strom, und du brauchst mehr Tasten."

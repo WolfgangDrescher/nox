@@ -33,14 +33,14 @@ export function createStory(texts, layout) {
 
   const oneOf = (list, pick) => list[Math.min(list.length - 1, Math.floor(pick * list.length))]
 
-  // Szenenzeilen sind Text oder { by, mood, text }: by für eine andere Figur, mood für die Stimmung der Aufnahme
+  // Szenenzeilen sind Text oder { voice, mood, text }: voice für eine andere Figur, mood für die Stimmung der Aufnahme
   function sceneLine(level, part, index) {
     const entry = texts.levels[level][part][index]
-    return typeof entry === 'string' ? { text: entry, by: null } : { by: null, ...entry }
+    return typeof entry === 'string' ? { text: entry, voice: null } : { voice: null, ...entry }
   }
 
   function speaker(slot, vars = {}) {
-    if (vars.level && texts.levels[vars.level][slot]) return sceneLine(vars.level, slot, vars.index).by
+    if (vars.level && texts.levels[vars.level][slot]) return sceneLine(vars.level, slot, vars.index).voice
     return Object.keys(texts.spokenBy).find((name) => texts.spokenBy[name].includes(slot)) ?? null
   }
 

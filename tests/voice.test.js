@@ -90,7 +90,7 @@ describe('Liste der Sprachclips', () => {
   it('gibt Erebos seine Zeilen und Nox den Rest', () => {
     expect(speakerOf(content.texts.lines.chatter[0])).toBe('erebos')
     expect(speakerOf(content.texts.lines.checkIntro)).toBe('nox')
-    const spoken = content.texts.levels.s1l1.finale.find((entry) => entry.by === 'erebos')
+    const spoken = content.texts.levels.s1l1.finale.find((entry) => entry.voice === 'erebos')
     expect(speakerOf(spoken.text)).toBe('erebos')
   })
 
