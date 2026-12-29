@@ -79,7 +79,7 @@ scripts/          Sprachclips bauen und prüfen
 tests/            Vitest
 ```
 
-Der Spielstand liegt unter dem einzigen localStorage-Schlüssel `nox.save` als JSON mit Versionsnummer. Migrationen stehen in `app/core/storage.js`.
+Der Spielstand liegt unter dem einzigen localStorage-Schlüssel `nox.save` als JSON mit Versionsnummer. Beim Laden und beim Einlesen einer Datei wird jeder Stand so vollständig wie möglich gelesen (`app/core/storage.js`): Fehlende Felder kommen aus dem frischen Stand dazu, ein kaputter Teil fällt einzeln weg (ein beschädigter Rekord kostet nur diesen Rekord), ältere Versionen laufen durch die Migrationen, und ein Stand aus einer neueren Version behält seine unbekannten Felder. Ist der Stand gar nicht lesbar, beginnt das Spiel neu und bewahrt den alten Text im Feld `unreadable` auf.
 
 Für automatisierte Durchläufe schreibt das Spiel ein Hörprotokoll, sobald `window.noxLog` vor dem Laden ein Array ist.
 

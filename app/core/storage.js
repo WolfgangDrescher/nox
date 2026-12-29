@@ -7,8 +7,12 @@ import { createLearnerState } from './learner.js'
 export const SAVE_KEY = 'nox.save'
 export const SAVE_VERSION = 1
 
-// Je Versionssprung eine Funktion: migrations[1] hebt einen Stand von Version 1 auf 2
+// Je Versionssprung eine Funktion: migrations[1] hebt einen Stand von Version 1 auf 2.
+// Neue Felder brauchen keinen Sprung, sie kommen beim Lesen aus dem frischen Stand dazu.
 const migrations = {}
+
+// Unlesbarer Stand wird bis zu dieser Länge im neuen Stand aufbewahrt
+const UNREADABLE_LIMIT = 200_000
 
 export function createDefaultSave() {
   return {
@@ -25,21 +29,70 @@ export function createDefaultSave() {
   }
 }
 
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
+
+// Leser geben den Wert zurück, oder undefined, wenn er nicht passt
+const amount = (value) => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined)
+const text = (value) => (typeof value === 'string' ? value : undefined)
+const flag = (value) => (typeof value === 'boolean' ? value : undefined)
+const plain = (value) => (['boolean', 'number', 'string'].includes(typeof value) ? value : undefined)
+const orNull = (read) => (value) => (value === null ? null : read(value))
+const isKept = ([, value]) => value !== undefined
+const mapOf = (read) => (value) =>
+  isRecord(value) ? Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, read(entry)]).filter(isKept)) : undefined
+const listOf = (read) => (value) => (Array.isArray(value) ? value.map(read).filter((entry) => entry !== undefined) : undefined)
+
+// Unpassende Felder nehmen den Wert aus fallback; fehlt er dort, fällt der ganze Eintrag weg.
+// Unbekannte Felder bleiben erhalten.
+const record = (fields, fallback = {}) => (value) => {
+  if (!isRecord(value) && !Object.keys(fields).every((name) => name in fallback)) return undefined
+  const result = { ...(isRecord(value) ? value : {}) }
+  for (const [name, read] of Object.entries(fields)) {
+    const field = read(result[name])
+    if (field === undefined && !(name in fallback)) return undefined
+    result[name] = field === undefined ? fallback[name] : field
+  }
+  return result
+}
+
+function saveReader() {
+  const fresh = createDefaultSave()
+  return record({
+    settings: record({
+      voiceURI: orNull(text),
+      speechRate: amount,
+      clipRate: amount,
+      speechVolume: amount,
+      soundVolume: amount,
+      referencePitch: orNull(amount),
+      toneMap: orNull(text),
+      swapSides: flag,
+      voiceSource: orNull(text),
+    }, fresh.settings),
+    flags: mapOf(plain),
+    progress: record({ done: mapOf(flag) }, fresh.progress),
+    records: mapOf(record({ score: amount, grade: text, date: text })),
+    xp: amount,
+    playtime: mapOf(amount),
+    stats: record(Object.fromEntries(Object.keys(fresh.stats).map((name) => [name, amount])), fresh.stats),
+    history: listOf(record({ date: text, level: text, score: amount, grade: text, accuracy: orNull(amount) }, { accuracy: null })),
+    learner: record({
+      keys: mapOf(record({ samples: amount, accuracy: amount, reactionMs: orNull(amount), introduced: flag }, { reactionMs: null, introduced: false })),
+      pairs: mapOf(record({ samples: amount, intervalMs: amount })),
+      difficulty: amount,
+      blitzWindowMs: orNull(amount),
+    }, fresh.learner),
+  }, fresh)
+}
+
+// Liest einen Stand jeder Version so vollständig wie möglich: Kaputte Teile fallen einzeln weg, der Rest bleibt
 export function migrateSave(data) {
-  if (!data || typeof data !== 'object' || !Number.isInteger(data.version) || data.version < 1) {
-    throw new Error('Kein gültiger Spielstand')
-  }
-  let save = data
-  while (save.version < SAVE_VERSION) save = migrations[save.version](save)
-  const defaults = createDefaultSave()
-  return {
-    ...defaults,
-    ...save,
-    settings: { ...defaults.settings, ...save.settings },
-    progress: { ...defaults.progress, ...save.progress },
-    stats: { ...defaults.stats, ...save.stats },
-    learner: { ...defaults.learner, ...save.learner },
-  }
+  const known = Object.keys(createDefaultSave())
+  if (!isRecord(data) || !known.some((name) => name !== 'version' && name in data)) throw new Error('Kein Spielstand')
+  let save = { ...data, version: Number.isInteger(data.version) && data.version >= 1 ? data.version : 1 }
+  while (save.version < SAVE_VERSION && migrations[save.version]) save = migrations[save.version](save)
+  // Ein Stand aus einer neueren Version behält seine Nummer und seine unbekannten Felder
+  return { ...saveReader()(save), version: Math.max(save.version, SAVE_VERSION) }
 }
 
 function browserStorage() {
@@ -62,7 +115,8 @@ export function createStorage(backend = browserStorage()) {
     try {
       return { save: migrateSave(JSON.parse(text)), problem: null }
     } catch {
-      return { save: createDefaultSave(), problem: 'corrupt' }
+      // Der unlesbare Stand reist im neuen mit, damit ihn das erste Speichern nicht vernichtet
+      return { save: { ...createDefaultSave(), unreadable: text.slice(0, UNREADABLE_LIMIT) }, problem: 'corrupt' }
     }
   }
 

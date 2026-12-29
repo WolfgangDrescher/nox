@@ -74,7 +74,8 @@ onBeforeUnmount(() => window.speechSynthesis?.removeEventListener('voiceschanged
         v-if="saveProblem === 'corrupt'"
         color="warning"
         variant="subtle"
-        title="Der gespeicherte Spielstand war beschädigt. Das Spiel beginnt mit einem neuen."
+        title="Der gespeicherte Spielstand war nicht lesbar. Das Spiel beginnt mit einem neuen."
+        description="Die alten Daten sind nicht gelöscht: Sie stecken im neuen Spielstand und lassen sich in den Einstellungen als Datei speichern."
       />
       <UAlert
         v-if="saveProblem === 'unavailable'"
