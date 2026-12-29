@@ -1,0 +1,179 @@
+{
+  "stages": [
+    {
+      "id": "s1",
+      "world": "station",
+      "levels": [
+        {
+          "id": "s1l1",
+          "type": "mission",
+          "curriculum": "s1l1",
+          "firstRun": {
+            "pressesPerNewKey": 2,
+            "dronesPerGroup": 4,
+            "wordsPerGroup": 3,
+            "doubleFromGroup": 4
+          },
+          "replay": {
+            "drones": 6,
+            "waves": [
+              6,
+              6
+            ],
+            "maxActive": 2
+          },
+          "finale": {
+            "words": 2,
+            "drones": 4,
+            "maxActive": 2,
+            "speed": 1.2
+          }
+        },
+        {
+          "id": "s1l1b",
+          "type": "blitz",
+          "curriculum": "s1l1",
+          "requires": "s1l1",
+          "seconds": 50
+        },
+        {
+          "id": "s1l2",
+          "type": "mission",
+          "curriculum": "s1l2",
+          "requires": "s1l1",
+          "fastEvery": 3,
+          "firstRun": {
+            "pressesPerNewKey": 2,
+            "dronesPerGroup": 5,
+            "wordsPerGroup": 5,
+            "doubleFromGroup": 1,
+            "mixedWaves": [
+              5,
+              5
+            ]
+          },
+          "replay": {
+            "drones": 6,
+            "waves": [
+              6,
+              6
+            ],
+            "maxActive": 2
+          },
+          "finale": {
+            "words": 4,
+            "drones": 4,
+            "maxActive": 2,
+            "speed": 1.25
+          }
+        }
+      ]
+    }
+  ],
+  "shield": {
+    "max": 100,
+    "errorDamage": 6,
+    "arrivalDamage": 15,
+    "flawlessRegen": 4,
+    "reloadRegen": 20,
+    "restart": 40,
+    "timeoutDamage": 10
+  },
+  "combo": {
+    "maxMultiplier": 6,
+    "pointsPerStepMission": 2,
+    "pointsPerStepBlitz": 4,
+    "flowVariation": 0.3
+  },
+  "score": {
+    "hit": 10,
+    "killPerLetter": 5
+  },
+  "grades": {
+    "mission": [
+      [
+        "S",
+        1.1
+      ],
+      [
+        "A",
+        0.85
+      ],
+      [
+        "B",
+        0.6
+      ],
+      [
+        "C",
+        0.35
+      ],
+      [
+        "D",
+        0
+      ]
+    ],
+    "blitz": [
+      [
+        "S",
+        0.95
+      ],
+      [
+        "A",
+        0.85
+      ],
+      [
+        "B",
+        0.7
+      ],
+      [
+        "C",
+        0.5
+      ],
+      [
+        "D",
+        0
+      ]
+    ]
+  },
+  "blitz": {
+    "startWindowMs": 2600,
+    "minWindowMs": 550,
+    "maxWindowMs": 4000,
+    "onHit": 0.95,
+    "onTimeout": 1.15,
+    "pulses": [
+      0.5,
+      0.78
+    ]
+  },
+  "timing": {
+    "afterWordMs": 450,
+    "afterTargetMs": 250,
+    "idleRepeatMs": 8000,
+    "stumbleQuietMs": 600,
+    "hintDelay": 0.2
+  },
+  "hints": {
+    "directionAfterErrors": 2,
+    "letterAfterErrors": 3,
+    "anchorAfterErrors": 5
+  },
+  "enemies": {
+    "droneApproachMs": 12000,
+    "wordApproachMs": 7000,
+    "wordApproachPerLetterMs": 3500,
+    "knockback": 0.15,
+    "bounceTo": 0.6,
+    "spawnGapMs": 700,
+    "pulseFarMs": 1500,
+    "pulseNearMs": 380,
+    "pulseAfterHitMs": 450,
+    "pulseGainFar": 0.35,
+    "tauntChance": 0.4,
+    "chatterMs": 12000,
+    "fastFactor": 1.6
+  },
+  "impulse": {
+    "killsToCharge": 8
+  }
+}

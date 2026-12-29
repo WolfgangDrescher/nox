@@ -1,0 +1,120 @@
+{
+  "levels": {
+    "s1l1": {
+      "keyGroups": [
+        [
+          "f",
+          "j"
+        ],
+        [
+          "d",
+          "k"
+        ],
+        [
+          "a"
+        ],
+        [
+          "s"
+        ],
+        [
+          "l"
+        ],
+        [
+          "ö"
+        ]
+      ],
+      "words": [
+        "da",
+        "ja",
+        "fad",
+        "kaff",
+        "kajak",
+        "das",
+        "ass",
+        "fass",
+        "als",
+        "lass",
+        "fall",
+        "falls",
+        "aal",
+        "saal",
+        "kalk",
+        "skala",
+        "salsa",
+        "alaska",
+        "dallas",
+        "öl",
+        "all",
+        "dass",
+        "sass",
+        "jass",
+        "dada",
+        "lada",
+        "kassa",
+        "kafka",
+        "alaaf",
+        "ölfass"
+      ],
+      "bursts": [
+        "jö",
+        "ölö",
+        "jöj",
+        "köl",
+        "ljö"
+      ]
+    },
+    "s1l2": {
+      "keyGroups": [
+        [
+          "e"
+        ]
+      ],
+      "words": [
+        "see",
+        "elf",
+        "esel",
+        "edel",
+        "ekel",
+        "alle",
+        "lese",
+        "jede",
+        "feld",
+        "fels",
+        "adel",
+        "öse",
+        "esse",
+        "seele",
+        "falle",
+        "kelle",
+        "delle",
+        "kasse",
+        "lasse",
+        "fasse",
+        "klasse",
+        "sessel",
+        "kessel",
+        "fessel",
+        "fee",
+        "klee",
+        "fell",
+        "elfe",
+        "elle",
+        "edle",
+        "aale",
+        "lade",
+        "öde",
+        "safe",
+        "falke",
+        "jedes",
+        "alles",
+        "kassel",
+        "kaffee",
+        "dekade",
+        "seeaal",
+        "fassade",
+        "eselfell"
+      ],
+      "bursts": []
+    }
+  }
+}

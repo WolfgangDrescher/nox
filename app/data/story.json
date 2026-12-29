@@ -1,0 +1,233 @@
+{
+  "title": "Nox",
+  "tagline": "Ein Spiel nur für die Ohren. Der Bildschirm bleibt aus.",
+  "playArea": "Spiel läuft",
+  "voiceSample": "Hier ist Nox. So klinge ich bei diesem Tempo.",
+  "ranks": [
+    {
+      "xp": 0,
+      "name": "Wachposten"
+    },
+    {
+      "xp": 20000,
+      "name": "Funker"
+    },
+    {
+      "xp": 60000,
+      "name": "Schütze"
+    },
+    {
+      "xp": 150000,
+      "name": "Pilot"
+    },
+    {
+      "xp": 400000,
+      "name": "Kommandant"
+    }
+  ],
+  "stages": {
+    "s1": {
+      "name": "Raumstation"
+    }
+  },
+  "levels": {
+    "s1l1": {
+      "name": "Mission 1: Nachtschicht",
+      "place": "Raumstation, Mission eins",
+      "before": [
+        "Du bist Wachposten auf der Raumstation Kepler. Sie kreist weit draußen um einen kalten Planeten. Tief in ihrem Inneren liegt der Kern, eine Kugel aus Licht, die die ganze Station mit Energie versorgt. Ohne Kern gehen hier die Lichter aus.",
+        "Es ist drei Uhr nachts. Die Besatzung schläft, und du hast Nachtschicht, zum ersten Mal allein. Dein Platz ist die Abwehrkonsole. Ihre Tasten sind deine Tastatur, und jede Taste feuert ein Geschütz.",
+        "Ich bin Nox, das Bordsystem. Ich höre, was da draußen anfliegt, und sage dir, welche Taste es trifft. Schießen musst du selbst.",
+        "Moment. Da draußen bewegt sich etwas. Das sind keine Trümmer. Die kommen auf uns zu."
+      ],
+      "finale": [
+        "Alarm im Kernraum. Die Sonden waren nur Ablenkung. Während du geschossen hast, hat sich ein fremdes Schiff an die Station gehängt und den Kern herausgeschnitten. Moment. Diesen Antrieb kenne ich.",
+        {
+          "by": "erebos",
+          "text": "Hallo, Nox. Lange nicht gehört. Und du da an der Konsole: Nenn mich Erebos. Ich sammle Kerne, und eurer hat mir noch gefehlt. Danke, dass du so brav auf meine Sonden geschossen hast."
+        },
+        "Woher er meinen Namen kennt, erkläre ich dir später. Er legt gerade ab. Halt ihn auf, mit allem, was du hast."
+      ],
+      "after": [
+        "Sein Schiff taumelt, eine Seite brennt. Aber es fällt nicht. Vor ihm reißt der Weltraum auf wie ein Vorhang, und es fliegt mitten hinein.",
+        {
+          "by": "erebos",
+          "text": "Bis bald, Wachposten. Und Nox: Du weißt, dass du mich nicht aufhalten kannst. Du hast es schon einmal nicht geschafft."
+        },
+        "Der Kern ist weg, die Station läuft auf Notstrom. Du willst wissen, wer das war. Erebos und ich wurden zusammen gebaut, als zwei Hälften eines Bordsystems. Ich wache über die Nacht. Er hat den Kern gehütet. Bis er eines Tages verschwunden ist.",
+        "Der Riss steht noch offen, und seinen Antrieb erkenne ich unter tausend anderen. Wir holen uns den Kern zurück."
+      ]
+    },
+    "s1l1b": {
+      "name": "Blitzrunde: Trümmerfeld",
+      "place": "Raumstation, Blitzrunde",
+      "before": [
+        "Erebos ist mit dem Kern durch den Riss verschwunden. Vor dem Riss hat er ein Trümmerfeld hinterlassen, damit ihm niemand folgt. Er kennt mich, er weiß, dass ich es trotzdem versuche.",
+        "Wir müssen da durch. Jedes Trümmerteil klingt wie seine Taste. Triff es, bevor es einschlägt."
+      ],
+      "finale": [],
+      "after": [
+        "Das Trümmerfeld ist durch. Der Weg zum Riss ist frei.",
+        "Dahinter rauscht etwas, das auf keiner Karte steht. Eine Stadt aus Licht. Dorthin wollte Erebos schon immer. Warum er dafür Kerne braucht, weiß ich nicht. Noch nicht."
+      ]
+    },
+    "s1l2": {
+      "name": "Mission 2: Notstrom",
+      "place": "Raumstation, Mission zwei",
+      "before": [
+        "Die Station läuft auf Notstrom. Die halbe Konsole ist dunkel, nur die mittlere Tastenreihe hat noch Saft. Und der Riss, durch den Erebos verschwunden ist, steht immer noch offen.",
+        "Ich leite den letzten Strom um und wecke eine Taste in der oberen Reihe. Mehr schaffe ich nicht auf einmal.",
+        "Du wirst sie brauchen. Aus dem Riss kommt etwas zurück."
+      ],
+      "finale": [
+        "Die Jäger drehen ab. Nein, sie machen Platz. Aus dem Riss schiebt sich etwas Großes, ein Schlepper. Er wirft Halteseile aus. Er will die ganze Station durch den Riss ziehen.",
+        {
+          "by": "erebos",
+          "text": "Ich habe es mir überlegt, Nox. Der Kern allein reicht mir nicht. Ich nehme euch alle mit."
+        },
+        "Nicht mit uns. Schieß ihm die Halteseile weg."
+      ],
+      "after": [
+        "Der Schlepper bricht auseinander. Seine Trümmer treiben vor dem Riss, und mittendrin blinkt etwas.",
+        "Das ist sein Navigationsspeicher. Darin steht der Weg durch den Riss, bis zur Stadt aus Licht.",
+        {
+          "by": "erebos",
+          "text": "Behalt ihn ruhig. Du traust dich sowieso nicht, Nox. Du hast dich noch nie getraut."
+        },
+        "Er irrt sich. Wir fliegen ihm nach. Aber dafür brauche ich mehr Strom, und du brauchst mehr Tasten."
+      ]
+    }
+  },
+  "lines": {
+    "checkIntro": "Hier ist Nox, das Bordsystem der Station. Bevor es losgeht, ein kurzer Systemcheck. Übrigens: Jede Ansage kannst du mit einer beliebigen Taste abwürgen.",
+    "sideIntro": "Ich schicke dir zwei Signale. Kommt eins von links, drück irgendeine Taste auf der linken Hälfte der Tastatur. Kommt es von rechts, eine auf der rechten Hälfte.",
+    "sideOk": "Links ist links, rechts ist rechts. Immerhin das klappt.",
+    "sideSwapped": "Deine Seiten sind vertauscht. Ich drehe das intern um, du musst nichts umstecken.",
+    "sideUnclear": "Das war nicht eindeutig. Nochmal von vorn.",
+    "sideGiveUp": "Lassen wir das. Die Tonhöhe verrät dir die Richtung auch so.",
+    "echoIntro": "Zweiter Check. Ich will wissen, ob außer mir noch jemand redet. Drück jetzt dreimal nacheinander eine einzelne Buchstabentaste, egal welche, und hör dabei genau hin.",
+    "echoAgain": "Drück dreimal nacheinander irgendeine Buchstabentaste und hör hin, ob jemand mitredet.",
+    "echoQuestion": "Hat gerade eine fremde Stimme deine Tasten mitgesprochen? Enter heißt ja, Leertaste heißt nein.",
+    "echoYes": "Dann quatscht dein Bildschirmleser dazwischen. Spielen geht trotzdem. Sag später einem Erwachsenen Bescheid: Im Hauptmenü steht unter Hilfe für Eltern, wie man das abstellt.",
+    "echoNo": "Gut. Hier redet nur einer, und das bin ich.",
+    "wordsIntro": "Die nächsten sind gepanzert, jede trägt ein Codewort. Tipp es Buchstabe für Buchstabe. Jeder Treffer wirft sie zurück, der letzte macht Schrott aus ihr.",
+    "reloadFirst": "Welle erledigt. Zum Nachladen drückst du beide Kerben gleichzeitig, F und J.",
+    "reloadHint": "Nachladen: F und J gleichzeitig.",
+    "shieldDown": "Schild zusammengebrochen. Drück beide Kerben gleichzeitig, dann fährt er wieder hoch. So lange halten die Sonden still.",
+    "anchorReminder": "Kurz sortieren: Zeigefinger zurück auf die Kerben.",
+    "hintLetter": "Taste {letter}: {path}.",
+    "resumeAt": "Weiter mit {letter}, los.",
+    "numpad": "Der Ziffernblock ist an, deine rechten Tasten liefern gerade Zahlen. Drück die Taste Einfügen Num, dann geht es weiter.",
+    "foreign": "Das kam nicht von der Tastatur. Hier zählen nur ihre Tasten.",
+    "missionEnd": "Mission beendet. Wertung {grade}. {score} Punkte.",
+    "collapses": "Der Schild ist dabei {collapses} mal gefallen.",
+    "blitzStart": "Blitzrunde. Los.",
+    "blitzEnd": "Zeit um. {hits} von {targets} getroffen. Wertung {grade}. {score} Punkte.",
+    "recordNew": "Neuer Rekord.",
+    "recordOld": "Dein Rekord steht bei {record}.",
+    "rankUp": "Befördert. Du bist jetzt {rank}.",
+    "unlocked": "Neu freigeschaltet: {name}.",
+    "toBeContinued": "Fortsetzung folgt.",
+    "nextPrompt": "Enter: {name}. Escape: Menü.",
+    "status": "{place}. Rang {rank}. Combo mal {combo}. Schild {shield} Prozent. {score} Punkte. Rekord {record}.",
+    "dronesIntro": "Sie kommen näher. Je schneller es pulst, desto näher sind sie. Der Ton verrät dir, welche Taste sie trifft.",
+    "twoAtOnce": "Jetzt kommen zwei Sonden gleichzeitig. Du hörst zwei Töne. Die lautere ist näher, und du entscheidest, welche zuerst dran ist.",
+    "impulseReady": "Impuls geladen. Die Leertaste fegt alles weg, was gerade anfliegt.",
+    "finaleAgain": "Diesen Antrieb erkenne ich sofort. Erebos. Schon wieder.",
+    "chatter": [
+      "Na, Wachposten, wieder wach? Ich habe dir ein paar Sonden dagelassen. Die reden nicht, die klingen nur. Hör gut hin.",
+      "Du schon wieder. Hat Nox dir erzählt, wer ich bin? Bestimmt nur die Hälfte. Fang.",
+      "Dritte Nachtschicht in Folge? Du brauchst ein Hobby. Nox hatte auch nie eins."
+    ],
+    "tauntImpact": [
+      "Klopf, klopf.",
+      "Schöne Grüße an deinen Schild.",
+      "Die war für dich."
+    ],
+    "statusCharged": "{place}. Rang {rank}. Combo mal {combo}. Schild {shield} Prozent. {score} Punkte. Rekord {record}. Impuls geladen.",
+    "fastIntro": "Achtung, ein Jäger. Jäger fliegen schneller an als Sonden. Du erkennst sie am Zischen.",
+    "exploreIntro": "Tonlabor. Jede Taste hat ihren eigenen Ton, und der bleibt immer gleich. Drück eine Taste, dann hörst du ihren Ton und ihren Buchstaben. Leertaste: Buchstaben aus oder an. Enter: Ratespiel. Rücktaste: nochmal. Escape: Menü.",
+    "exploreLettersOn": "Töne mit Buchstaben.",
+    "exploreLettersOff": "Nur Töne.",
+    "exploreQuizOn": "Ratespiel. Ich spiele einen Ton, du drückst die Taste dazu. Rücktaste: Ton nochmal. Enter: beenden.",
+    "exploreQuizOff": "Ratespiel beendet. {right} von {total} beim ersten Versuch.",
+    "exploreReveal": "Gesucht ist die Taste {letter}, probier sie."
+  },
+  "teach": {
+    "default": "Neue Sonde, neues Geschütz. {path}, dort liegt die Taste {letter}. Die Sonde braucht {times}. Feuer mit {letter}, jetzt.",
+    "f": "Kontakt links! Zwei Tasten haben eine kleine Kerbe. Leg die Zeigefinger darauf. Der linke ist F, dein erstes Geschütz. Die Sonde braucht {times}. Feuer mit F, jetzt.",
+    "j": "Kontakt rechts! Unter dem rechten Zeigefinger, auch mit Kerbe, liegt J. Wieder {times}. Feuer mit J, jetzt.",
+    "d": "Die nächste kommt weiter links. Lass die Zeigefinger auf den Kerben und leg die anderen Finger daneben, jeden auf eine eigene Taste. Unter dem linken Mittelfinger liegt D. Die Sonde braucht {times}. Feuer mit D, jetzt.",
+    "e": "Die obere Reihe wacht auf. Linker Mittelfinger, von D eine Reihe nach oben: Dort liegt E. Danach geht der Finger zurück auf D. Die Sonde braucht {times}. Feuer mit E, jetzt."
+  },
+  "times": {
+    "1": "einen Treffer",
+    "2": "zwei Treffer",
+    "3": "drei Treffer"
+  },
+  "letters": {
+    "ß": "Eszett",
+    ",": "Komma",
+    ".": "Punkt",
+    "-": "Bindestrich",
+    "+": "Plus",
+    "#": "Raute",
+    "<": "Kleiner als",
+    "^": "Zirkumflex",
+    "´": "Akzent"
+  },
+  "path": {
+    "fingers": {
+      "L5": "Linker kleiner Finger",
+      "L4": "Linker Ringfinger",
+      "L3": "Linker Mittelfinger",
+      "L2": "Linker Zeigefinger",
+      "R2": "Rechter Zeigefinger",
+      "R3": "Rechter Mittelfinger",
+      "R4": "Rechter Ringfinger",
+      "R5": "Rechter kleiner Finger"
+    },
+    "rest": "liegt schon drauf",
+    "anchor": "auf der Kerbe",
+    "rows": {
+      "1": "eine Reihe nach oben",
+      "2": "zwei Reihen nach oben",
+      "-1": "eine Reihe nach unten"
+    },
+    "inward": {
+      "1": "eine Taste zur Mitte",
+      "2": "zwei Tasten zur Mitte"
+    },
+    "outward": {
+      "1": "eine Taste nach außen",
+      "2": "zwei Tasten nach außen"
+    }
+  },
+  "direction": {
+    "otherHand": "Andere Hand.",
+    "sameKey": "Fast.",
+    "up": "Eine Reihe höher.",
+    "down": "Eine Reihe tiefer.",
+    "left": {
+      "1": "Eine Taste weiter links.",
+      "many": "{n} Tasten weiter links."
+    },
+    "right": {
+      "1": "Eine Taste weiter rechts.",
+      "many": "{n} Tasten weiter rechts."
+    }
+  },
+  "voices": {
+    "erebos": {
+      "pitch": 0.55,
+      "rate": 0.92
+    }
+  },
+  "spokenBy": {
+    "erebos": [
+      "chatter",
+      "tauntImpact"
+    ]
+  },
+  "exploreArea": "Tonlabor"
+}
