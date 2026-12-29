@@ -47,6 +47,19 @@ describe('Stimme', () => {
     expect(heard).toEqual(['browser: Hallo.'])
   })
 
+  it('setzt einen Text aus den Clips seiner Sätze zusammen', async () => {
+    const parts = [clipKey(null, 'Eine Reihe tiefer.'), clipKey(null, '4 Tasten weiter rechts.')]
+    const { heard, voice } = setup({ available: parts })
+    expect(await voice.speak('Eine Reihe tiefer. 4 Tasten weiter rechts.')).toBe('end')
+    expect(heard).toEqual(parts.map((part) => `clip: ${part}`))
+  })
+
+  it('nimmt die Browser-Stimme, wenn der Clip eines Satzes fehlt', async () => {
+    const { heard, voice } = setup({ available: [clipKey(null, 'Eine Reihe tiefer.')] })
+    await voice.speak('Eine Reihe tiefer. 4 Tasten weiter rechts.')
+    expect(heard).toEqual(['browser: Eine Reihe tiefer. 4 Tasten weiter rechts.'])
+  })
+
   it('hält die Clips der Figuren auseinander', () => {
     expect(clipKey('erebos', 'Hallo.')).not.toBe(key)
     expect(clipKey('nox', 'Hallo.')).toBe(key)
@@ -75,7 +88,10 @@ describe('Liste der Sprachclips', () => {
     expect(texts).toContain(story.line('teach', { char: 's', presses: 2 }))
     expect(texts).toContain(story.line('resumeAt', { char: 'e' }))
     expect(texts).toContain(story.line('hintLetter', { char: 'k' }))
-    expect(texts).toContain(story.line('hintDirection', { from: 'd', to: 'f' }))
+    expect(texts).toContain('Eine Reihe tiefer.')
+    expect(texts).toContain('4 Tasten weiter rechts.')
+    expect(texts).not.toContain('Eine Reihe tiefer. 4 Tasten weiter rechts.')
+    expect(texts).not.toContain('Befördert. Du bist jetzt Wachposten.')
     expect(texts).toContain('Enter: Mission 2: Notstrom. Escape: Menü.')
   })
 

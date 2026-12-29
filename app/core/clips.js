@@ -21,6 +21,9 @@ export function hashText(text) {
 
 export const clipKey = (speaker, text) => `${speaker ?? NARRATOR}-${hashText(text)}`
 
+// Sätze, die sich aus wenigen Teilen kombinieren, liegen als ein Clip je Teil vor
+export const splitSentences = (text) => text.match(/[^.!?]+[.!?]+/g)?.map((sentence) => sentence.trim()) ?? [text]
+
 const isFixed = (text) => !text.includes('{')
 
 // Alle Texte ohne Zahlen aus dem Spielverlauf: [{ key, speaker, text }]
@@ -58,12 +61,16 @@ export function listClips({ texts, curriculum, mechanics, layout: layoutData }) 
     for (const presses of pressCounts) add(NARRATOR, story.line('teach', { char, presses }))
     for (const slot of ['hintLetter', 'resumeAt', 'exploreReveal']) add(NARRATOR, story.line(slot, { char }))
     for (const from of allChars) {
-      if (from !== char) add(NARRATOR, story.line('hintDirection', { from, to: char }))
+      if (from === char) continue
+      for (const sentence of splitSentences(story.line('hintDirection', { from, to: char }))) add(NARRATOR, sentence)
     }
   }
-  for (const rank of texts.ranks) add(NARRATOR, story.line('rankUp', { rank: rank.name }))
-  for (const level of Object.values(texts.levels)) {
-    for (const slot of ['unlocked', 'nextPrompt']) add(NARRATOR, story.line(slot, { name: level.name }))
+  // Den Startrang und von Anfang an offene Missionen sagt das Spiel nie an
+  for (const rank of texts.ranks.slice(1)) add(NARRATOR, story.line('rankUp', { rank: rank.name }))
+  for (const level of gameLevels) {
+    const { name } = texts.levels[level.id]
+    add(NARRATOR, story.line('nextPrompt', { name }))
+    if (level.requires) add(NARRATOR, story.line('unlocked', { name }))
   }
   for (const level of Object.values(curriculum.levels)) {
     for (const word of level.words) add(NARRATOR, word)

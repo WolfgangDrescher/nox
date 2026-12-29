@@ -2,7 +2,7 @@
 // (nur lokal installierte deutsche Stimmen).
 // speak() löst mit 'end' (ausgesprochen) oder 'cut' (abgeschnitten) auf.
 
-import { clipKey } from './clips.js'
+import { clipKey, splitSentences } from './clips.js'
 
 const SILENT_MS = 250
 const LATENCY_SMOOTHING = 0.3
@@ -57,13 +57,23 @@ export function createVoice({ synth, Utterance, clips = null, clock = () => perf
     synth.speak(utterance)
   }
 
-  // Ein Clip, der nicht lädt, wird von der Browser-Stimme gesprochen
-  function playClip(key, text, character, entry) {
-    entry.clip = clips.play(key, { rate: settings.speechRate, volume: settings.speechVolume })
+  // Ein Clip für den ganzen Text, sonst einer je Satz; null, wenn einer fehlt
+  function clipsFor(text, character) {
+    if (settings.voiceSource === 'system' || !clips) return null
+    const candidates = [[text], splitSentences(text)]
+    return candidates.find((parts) => parts.every((part) => clips.has(clipKey(character?.name, part)))) ?? null
+  }
+
+  // Lädt ein Clip nicht, spricht die Browser-Stimme den Rest
+  function playClips(parts, character, entry) {
+    const [part, ...rest] = parts
+    entry.clip = clips.play(clipKey(character?.name, part), { rate: settings.speechRate, volume: settings.speechVolume })
     entry.clip.done.then((reason) => {
-      if (reason !== 'failed') return entry.finish?.(reason)
+      if (!entry.finish) return
       entry.clip = null
-      if (entry.finish) speakWithBrowser(text, character, entry)
+      if (reason === 'failed') return speakWithBrowser(parts.join(' '), character, entry)
+      if (reason === 'end' && rest.length) return playClips(rest, character, entry)
+      entry.finish(reason)
     })
   }
 
@@ -80,8 +90,8 @@ export function createVoice({ synth, Utterance, clips = null, clock = () => perf
       }
       current = entry
 
-      const key = clipKey(character?.name, text)
-      if (settings.voiceSource !== 'system' && clips?.has(key)) playClip(key, text, character, entry)
+      const parts = clipsFor(text, character)
+      if (parts) playClips(parts, character, entry)
       else speakWithBrowser(text, character, entry)
     })
   }
