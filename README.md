@@ -33,6 +33,8 @@ Der Dienst bekommt nicht immer den Text aus dem Spiel, sondern eine Fassung, die
 
 Wörter und Buchstaben bekommen zusätzlich einen Vorspann und einen Nachspann aus `context` mit. Der Dienst spricht beide nicht, liest den Clip damit aber deutsch.
 
+Zum Prüfen gibt es die Seite `/voices`: Sie listet jeden Clip mit Stimme, Stimmung, dem Text für den Sprachdienst, Vor- und Nachspann, Dateiname und Stand, mit Suche, Filtern und einem Knopf zum Abspielen. Verlinkt ist sie unauffällig am Ende der Seite «Klänge».
+
 Die Stimmung steuern drei Dinge in `scripts/voice.config.json`. Erstens `settings` je Figur: höhere `stability` klingt gleichmässiger und nüchterner, niedrigere lebhafter; ein zusätzliches `style` übertreibt den Charakter der Stimme. Zweitens die Stimmung: Jede Figur hat eine Vorgabe (`mood`), und einzelne Zeilen nennen ihre eigene direkt in `app/data/story.json`, Szenenzeilen als `{ "mood": "uneasy", "text": … }`, feste Ansagen über die Liste `moods`. Jede Stimmung aus `moods` in der Konfiguration gibt Sätzen einen Vor- und Nachspann mit, den der Dienst nicht spricht, der aber den Ton färbt. Der Vorspann endet mit einem öffnenden, der Nachspann beginnt mit einem schliessenden Anführungszeichen, damit der Satz als wörtliche Rede dazwischen steht. Drittens das Modell: Mit `eleven_v3` als `model` schickt das Skript statt des Vorspanns die Marke `tag` der Stimmung im Text mit, zum Beispiel `[calm, deadpan]`. Ein Modellwechsel baut alle Clips neu.
 
 Ein Clip gilt als veraltet, wenn sich sein Text, die Stimme, das Modell oder die Einstellungen der Stimme geändert haben. `npm run dev` und der Build melden im Terminal, wenn Clips fehlen. Die Action bricht ab, wenn nur ein Teil gebaut ist; ganz ohne Clips läuft sie durch.
@@ -70,6 +72,7 @@ app/core/         Spielkern als frameworkfreie ES-Module, ohne Browser testbar
   planner.js      baut den Ablauf aus Lehrplan, Mechanik und Spielstand
   learner.js      Lernmodell pro Taste und Übergang
   stats.js        Zählt Durchgänge und fasst den Spielstand für die Statistik zusammen
+  clipRequest.js  Was das Bauskript je Clip an den Sprachdienst schickt
   clips.js        Liste der festen Texte und Schlüssel der Sprachclips
   explorer.js     Tonlabor: Tasten frei anhören, Ratespiel nach Tonhöhe
   input.js        Tastatureingabe nach physischer Position

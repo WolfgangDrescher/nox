@@ -38,5 +38,11 @@ function play(sound) {
         </li>
       </ul>
     </section>
+
+    <section class="space-y-3">
+      <h2>Stimmen</h2>
+      <p class="text-muted">Zum Prüfen der Aufnahmen: jeder gesprochene Text mit Stimme, Stimmung und Stand.</p>
+      <p><UButton to="/voices" color="neutral" variant="link" class="px-0">Sprachclips prüfen</UButton></p>
+    </section>
   </UContainer>
 </template>
