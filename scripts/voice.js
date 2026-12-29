@@ -1,8 +1,9 @@
-// Baut die Sprachclips mit ElevenLabs. Aufruf: npm run voice [-- --check | --voices | --redo "Textteil"]
+// Baut die Sprachclips mit ElevenLabs.
+// Aufruf: npm run voice [-- --dry-run | --preview | --redo "Textteil" | --check | --voices]
 // Der Schlüssel steht als ELEVENLABS_API_KEY in der Umgebung oder in .env.
 
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { CLIP_DIR, MANIFEST_FILE, clipFile, clipStatus, readConfig, statusMessage } from './voiceClips.js'
+import { CLIP_DIR, MANIFEST_FILE, clipFile, clipStatus, previewClips, readConfig, statusMessage } from './voiceClips.js'
 
 const API = process.env.ELEVENLABS_URL ?? 'https://api.elevenlabs.io'
 const RETRIES = 4
@@ -54,25 +55,44 @@ function writeManifest(clips) {
   writeFileSync(MANIFEST_FILE, `${JSON.stringify({ clips: sorted }, null, 2)}\n`)
 }
 
-async function render(redo) {
+// redo: Textteil, dessen Clips neu gebaut werden; preview: nur die Auswahl zum Probehören
+function plan({ redo = null, preview = false } = {}) {
+  const status = clipStatus(config)
+  const again = redo ? status.current.filter((clip) => clip.text.includes(redo)) : []
+  const open = preview ? previewClips(status.wanted, config).filter((clip) => status.open.includes(clip)) : status.open
+  return {
+    todo: [...open, ...again],
+    done: status.current.filter((clip) => !again.includes(clip)),
+    // Beim Probehören bleibt alles andere unberührt
+    orphans: preview ? [] : status.orphans,
+  }
+}
+
+const describe = (clip, index, all) => `${index + 1}/${all.length} ${clip.speaker}: ${clip.text.slice(0, 70)}`
+
+function dryRun() {
+  const { todo, orphans } = plan()
+  todo.forEach((clip, index) => console.log(describe(clip, index, todo)))
+  const characters = todo.reduce((sum, clip) => sum + clip.text.length, 0)
+  console.log(`Würde ${todo.length} Clips bauen (${characters} Zeichen) und ${orphans.length} überflüssige löschen. Nichts geändert.`)
+}
+
+async function render(options) {
   for (const [speaker, voice] of Object.entries(config.voices)) {
     if (!voice.id) fail(`In scripts/voice.config.json fehlt die Stimme für «${speaker}». Stimmen auflisten: npm run voice -- --voices`)
   }
-  const status = clipStatus(config)
-  const again = redo ? status.current.filter((clip) => clip.text.includes(redo)) : []
-  const done = status.current.filter((clip) => !again.includes(clip))
-  const todo = [...status.open, ...again]
+  const { todo, done, orphans } = plan(options)
   mkdirSync(CLIP_DIR, { recursive: true })
 
   for (const [index, clip] of todo.entries()) {
-    console.log(`${index + 1}/${todo.length} ${clip.speaker}: ${clip.text.slice(0, 70)}`)
+    console.log(describe(clip, index, todo))
     await renderClip(clip)
     done.push(clip)
     writeManifest(done)
   }
-  for (const key of status.orphans) rmSync(clipFile(key))
+  for (const key of orphans) rmSync(clipFile(key))
   writeManifest(done)
-  console.log(`${todo.length} gebaut, ${status.orphans.length} überflüssige gelöscht, ${done.length} Clips insgesamt.`)
+  console.log(`${todo.length} gebaut, ${orphans.length} überflüssige gelöscht, ${done.length} Clips insgesamt.`)
 }
 
 // Halb gebaute Clips sind ein Fehler; ganz ohne Clips läuft das Spiel mit der Browser-Stimme
@@ -86,5 +106,9 @@ function check() {
 
 if (command === '--check') check()
 else if (command === '--voices') await listVoices()
+else if (command === '--dry-run') dryRun()
+else if (command === '--preview') await render({ preview: true })
 else if (command === '--redo' && !argument) fail('Nach --redo fehlt der Textteil.')
-else await render(command === '--redo' ? argument : null)
+else if (command === '--redo') await render({ redo: argument })
+else if (command) fail(`Unbekannte Option ${command}`)
+else await render()

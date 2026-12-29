@@ -2,7 +2,7 @@
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { hashText, listClips } from '../app/core/clips.js'
+import { NARRATOR, hashText, listClips } from '../app/core/clips.js'
 
 const fromRoot = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url))
 const readJson = (path) => JSON.parse(readFileSync(fromRoot(path), 'utf8'))
@@ -37,6 +37,19 @@ export function clipStatus(config = readConfig()) {
     open: wanted.filter((clip) => !isCurrent(clip)),
     orphans: files.map((name) => name.slice(0, -4)).filter((key) => !wantedKeys.has(key)),
   }
+}
+
+const PREVIEW_LINES_PER_SPEAKER = 2
+
+// Kleine Auswahl zum Probehören: je Figur zwei kurze Sätze, dazu die Wörter und Buchstaben aus der Konfiguration
+export function previewClips(wanted, config = readConfig()) {
+  const isSentence = (clip) => /[.!?]$/.test(clip.text)
+  const shortest = (speaker) =>
+    wanted.filter((clip) => clip.speaker === speaker && isSentence(clip))
+      .sort((a, b) => a.text.length - b.text.length)
+      .slice(0, PREVIEW_LINES_PER_SPEAKER)
+  const named = wanted.filter((clip) => clip.speaker === NARRATOR && config.preview.includes(clip.text))
+  return [...Object.keys(config.voices).flatMap(shortest), ...named]
 }
 
 export function statusMessage({ wanted, open, current }) {

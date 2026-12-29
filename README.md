@@ -18,6 +18,8 @@ Die Clips werden einmal mit ElevenLabs gebaut und eingecheckt (`public/voice/`, 
 echo "ELEVENLABS_API_KEY=..." > .env   # wird nicht eingecheckt
 npm run voice -- --voices              # Stimmen des Kontos mit ihrer ID auflisten
 # IDs für nox und erebos in scripts/voice.config.json eintragen
+npm run voice -- --dry-run             # zeigt, was gebaut würde und wie viele Zeichen das kostet
+npm run voice -- --preview             # baut nur zehn typische Clips zum Probehören
 npm run voice                          # baut nur fehlende und veraltete Clips, löscht überflüssige
 npm run voice -- --redo "Erebos"       # baut alle Clips neu, deren Text «Erebos» enthält
 npm run voice:check                    # prüft, ob alle Clips aktuell sind
