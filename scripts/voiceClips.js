@@ -26,8 +26,10 @@ export function wantedClips(config = readConfig()) {
   const sayNumbers = (text) => text.replace(/\d+/g, (number) => config.say[number] ?? number)
   return listClips(content).map((clip) => {
     const say = config.say[clip.text] ?? sayNumbers(clip.text.split(', ').map(sayPart).join(', '))
+    // Wörter und Buchstaben bekommen einen stillen Vorspann, damit der Dienst sie deutsch liest
+    const context = /[.!?]$/.test(clip.text) ? null : config.context
     const voice = [config.provider, config.model, config.format, config.language, config.voices[clip.speaker]]
-    return { ...clip, say, source: hashText(JSON.stringify([voice, say])) }
+    return { ...clip, say, context, source: hashText(JSON.stringify(context ? [voice, say, context] : [voice, say])) }
   })
 }
 
