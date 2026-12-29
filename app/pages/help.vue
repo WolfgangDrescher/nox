@@ -1,0 +1,78 @@
+<script setup>
+import { onMounted, ref } from 'vue'
+import texts from '~/data/story.json'
+
+useHead({ title: `Hilfe für Eltern – ${texts.title}` })
+
+const heading = ref(null)
+onMounted(() => heading.value.focus())
+</script>
+
+<template>
+  <UContainer as="main" class="prose max-w-5xl py-8">
+    <h1 ref="heading" tabindex="-1">Hilfe für Eltern</h1>
+    <p><UButton to="/" color="neutral" variant="outline">Zurück zum Hauptmenü</UButton></p>
+
+    <h2>Tastenecho von JAWS ausschalten</h2>
+    <p>
+      JAWS spricht normalerweise jede getippte Taste mit. Im Spiel stört das, weil dort nur die Spielstimme
+      reden soll. Eine Webseite kann das Echo nicht selbst abschalten, deshalb ist dieser Schritt einmalig nötig.
+      Die JAWS-Taste ist Einfügen, im Laptop-Layout die Feststelltaste.
+    </p>
+    <h3>Schnell, bis zum nächsten Start von JAWS</h3>
+    <ol>
+      <li>Das Spiel im Browser öffnen.</li>
+      <li>JAWS-Taste und 2 so oft drücken, bis JAWS meldet, dass das Schreibecho aus ist.</li>
+    </ol>
+    <h3>Dauerhaft für diesen Browser</h3>
+    <ol>
+      <li>Das Spiel im Browser öffnen, am besten in Google Chrome oder Microsoft Edge.</li>
+      <li>JAWS-Taste und 6 drücken. Die Einstellungsverwaltung öffnet sich für diesen Browser.</li>
+      <li>Im Suchfeld «Schreibecho» eingeben (englisch: Typing Echo).</li>
+      <li>Den Eintrag auf «Aus» stellen und mit OK bestätigen.</li>
+    </ol>
+    <p>
+      Die Einstellung gilt dann für alle Seiten in diesem Browser. Wer das nicht möchte, benutzt für das Spiel
+      einen eigenen Browser oder installiert es als App. Das Spiel bleibt auch mit eingeschaltetem Echo
+      bedienbar, es redet dann nur jemand dazwischen.
+    </p>
+
+    <h2>Tasten im Spiel</h2>
+    <ul>
+      <li>Escape: Pause mit Menü</li>
+      <li>Tabulator: Ansage von Ort, Rang, Combo, Schild und Rekord</li>
+      <li>Rücktaste: letzte Ansage wiederholen</li>
+      <li>Strg: laufende Ansage abschneiden</li>
+      <li>Enter nach einem Run: sofort der nächste</li>
+      <li>F und J gleichzeitig: nachladen</li>
+    </ul>
+
+    <h2>Wenn etwas nicht klappt</h2>
+    <ul>
+      <li>
+        Das Spiel meldet, der Ziffernblock sei an: die Taste Einfg/Num drücken. Dann liefern J, K, L, U, I, O und M
+        wieder Buchstaben.
+      </li>
+      <li>
+        JAWS liest im Spiel Seiteninhalte vor oder fängt Tasten ab: mit JAWS-Taste und Z den virtuellen Cursor
+        ausschalten.
+      </li>
+      <li>
+        Es ist keine Stimme zu hören: In den Windows-Einstellungen unter Zeit und Sprache eine deutsche
+        Sprachausgabe installieren, dann in den Einstellungen des Spiels auswählen.
+      </li>
+      <li>Links und rechts sind vertauscht: in den Einstellungen umdrehen.</li>
+      <li>
+        Nach dem Drücken der Windows-Taste oder der Copilot-Taste pausiert das Spiel. Zurück im Browser steht der
+        Fokus auf «Weiterspielen».
+      </li>
+    </ul>
+
+    <h2>Was der Bildschirm zeigt</h2>
+    <p>
+      Unter dem Menü und während des Spiels steht eine Anzeige für sehende Mitspieler: aktuelles Wort,
+      Trefferquote und Reaktionszeit pro Taste, Rekorde und Spielzeit. Für Screenreader und Braillezeile ist sie
+      ausgeblendet.
+    </p>
+  </UContainer>
+</template>
