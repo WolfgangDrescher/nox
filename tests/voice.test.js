@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createVoice } from '../app/core/voice.js'
 import { clipKey, listClips } from '../app/core/clips.js'
+import voiceConfig from '../scripts/voice.config.json'
 import layoutData from '../app/data/layout.json'
 import { content, story } from './helpers.js'
 
@@ -110,5 +111,15 @@ describe('Liste der Sprachclips', () => {
     expect(speakerOf('see')).toBe('nox')
     expect(speakerOf('f')).toBe('nox')
     expect(speakerOf('j, ö')).toBe('nox')
+  })
+})
+
+describe('Stimmungen', () => {
+  it('nennt in den Spieltexten nur Stimmungen, die das Bauskript kennt', () => {
+    const known = Object.keys(voiceConfig.moods)
+    const used = listClips({ ...content, layout: layoutData }).map((clip) => clip.mood).filter(Boolean)
+    expect(used.length).toBeGreaterThan(0)
+    for (const mood of used) expect(known).toContain(mood)
+    for (const voice of Object.values(voiceConfig.voices)) expect(known).toContain(voice.mood)
   })
 })

@@ -40,26 +40,27 @@ export const splitSentences = (text) => text.match(/[^.!?]+[.!?]+/g)?.map((sente
 
 const isFixed = (text) => !text.includes('{')
 
-// Alle Texte ohne Zahlen aus dem Spielverlauf: [{ key, speaker, text }]
+// Alle Texte ohne Zahlen aus dem Spielverlauf: [{ key, speaker, text, mood }]; mood nur, wo die Daten eine nennen
 export function listClips({ texts, curriculum, mechanics, layout: layoutData }) {
   const layout = createLayout(layoutData)
   const story = createStory(texts, layout)
   const clips = new Map()
-  const add = (speaker, text) => {
-    if (isFixed(text)) clips.set(clipKey(speaker, text), { key: clipKey(speaker, text), speaker, text })
+  const add = (speaker, text, mood = null) => {
+    if (isFixed(text)) clips.set(clipKey(speaker, text), { key: clipKey(speaker, text), speaker, text, mood })
   }
+  const moodOfSlot = (slot) => Object.keys(texts.moods).find((name) => texts.moods[name].includes(slot)) ?? null
   const speakerOfSlot = (slot) =>
     Object.keys(texts.spokenBy).find((name) => texts.spokenBy[name].includes(slot)) ?? NARRATOR
 
   add(NARRATOR, texts.voiceSample)
   for (const [slot, line] of Object.entries(texts.lines)) {
-    for (const text of [line].flat()) add(speakerOfSlot(slot), text)
+    for (const text of [line].flat()) add(speakerOfSlot(slot), text, moodOfSlot(slot))
   }
   for (const level of Object.values(texts.levels)) {
     for (const part of ['before', 'finale', 'after']) {
       for (const entry of level[part] ?? []) {
         if (typeof entry === 'string') add(NARRATOR, entry)
-        else add(entry.by ?? NARRATOR, entry.text)
+        else add(entry.by ?? NARRATOR, entry.text, entry.mood ?? null)
       }
     }
   }

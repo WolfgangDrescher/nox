@@ -1,5 +1,5 @@
 // Baut die Sprachclips mit ElevenLabs.
-// Aufruf: npm run voice [-- --dry-run | --preview | --redo "Textteil" | --adopt | --check | --voices]
+// Aufruf: npm run voice [-- --dry-run | --preview ["Textteil"] | --redo "Textteil" | --adopt | --check | --voices]
 // Der Schlüssel steht als ELEVENLABS_API_KEY in der Umgebung oder in .env.
 
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -56,11 +56,13 @@ function writeManifest(clips) {
   writeFileSync(MANIFEST_FILE, `${JSON.stringify({ clips: sorted }, null, 2)}\n`)
 }
 
-// redo: Textteil, dessen Clips neu gebaut werden; preview: nur die Auswahl zum Probehören
-function plan({ redo = null, preview = false } = {}) {
+// redo: Textteil, dessen Clips neu gebaut werden; preview: nur die Auswahl zum Probehören,
+// mit pick alle Clips mit diesem Textteil, auch aktuelle
+function plan({ redo = null, preview = false, pick = null } = {}) {
   const status = clipStatus(config)
   const again = redo ? status.current.filter((clip) => clip.text.includes(redo)) : []
-  const open = preview ? previewClips(status.wanted, config).filter((clip) => status.open.includes(clip)) : status.open
+  const chosen = preview ? previewClips(status.wanted, config, pick) : []
+  const open = preview ? chosen.filter((clip) => pick || status.open.includes(clip)) : status.open
   return {
     todo: [...open, ...again],
     done: status.current.filter((clip) => !again.includes(clip)),
@@ -70,7 +72,7 @@ function plan({ redo = null, preview = false } = {}) {
 }
 
 const describe = (clip, index, all) =>
-  `${index + 1}/${all.length} ${clip.speaker}: ${clip.text.slice(0, 70)}${clip.say === clip.text ? '' : ` (gelesen als: ${clip.say})`}`
+  `${index + 1}/${all.length} ${clip.speaker}: ${clip.text.slice(0, 70)}${clip.say === clip.text ? '' : ` (gelesen als: ${clip.say})`}${clip.mood ? ` [${clip.mood}]` : ''}`
 
 function dryRun() {
   const { todo, orphans } = plan()
@@ -119,7 +121,7 @@ if (command === '--check') check()
 else if (command === '--voices') await listVoices()
 else if (command === '--dry-run') dryRun()
 else if (command === '--adopt') adopt()
-else if (command === '--preview') await render({ preview: true })
+else if (command === '--preview') await render({ preview: true, pick: argument ?? null })
 else if (command === '--redo' && !argument) fail('Nach --redo fehlt der Textteil.')
 else if (command === '--redo') await render({ redo: argument })
 else if (command) fail(`Unbekannte Option ${command}`)

@@ -19,7 +19,8 @@ echo "ELEVENLABS_API_KEY=..." > .env   # wird nicht eingecheckt
 npm run voice -- --voices              # Stimmen des Kontos mit ihrer ID auflisten
 # IDs für nox und erebos in scripts/voice.config.json eintragen
 npm run voice -- --dry-run             # zeigt, was gebaut würde und wie viele Zeichen das kostet
-npm run voice -- --preview             # baut nur zehn typische Clips zum Probehören
+npm run voice -- --preview             # Probehören: je Figur und Stimmung der längste Satz, dazu ein paar Wörter
+npm run voice -- --preview "Alarm"     # Probehören: nur die Clips mit diesem Textteil, auch schon gebaute
 npm run voice                          # baut nur fehlende und veraltete Clips, löscht überflüssige
 npm run voice -- --redo "Erebos"       # baut alle Clips neu, deren Text «Erebos» enthält
 npm run voice:check                    # prüft, ob alle Clips aktuell sind
@@ -31,6 +32,8 @@ Gibt es für einen Text keinen eigenen Clip, aber für jeden seiner Sätze, spie
 Der Dienst bekommt nicht immer den Text aus dem Spiel, sondern eine Fassung, die er sauber deutsch liest. Das Skript bildet sie selbst: Buchstaben als Namen («f» als «Eff.»), Ziffern als Zahlwort, Übungswörter gross und mit Punkt («aal» als «Aal.»), und ein einzelner Buchstabe im Satz als Name mit Pause danach («Weiter mit J, los.» als «Weiter mit Jott. Los.»). Die Namen stehen unter `say` in `scripts/voice.config.json`. Dort lässt sich auch für einen ganzen Text festlegen, was der Dienst lesen soll, etwa `"fad": "Fahd."`. Der Text im Spiel bleibt gleich.
 
 Wörter und Buchstaben bekommen zusätzlich einen Vorspann und einen Nachspann aus `context` mit. Der Dienst spricht beide nicht, liest den Clip damit aber deutsch.
+
+Die Stimmung steuern drei Dinge in `scripts/voice.config.json`. Erstens `settings` je Figur: höhere `stability` klingt gleichmässiger und nüchterner, niedrigere lebhafter; ein zusätzliches `style` übertreibt den Charakter der Stimme. Zweitens die Stimmung: Jede Figur hat eine Vorgabe (`mood`), und einzelne Zeilen nennen ihre eigene direkt in `app/data/story.json`, Szenenzeilen als `{ "mood": "uneasy", "text": … }`, feste Ansagen über die Liste `moods`. Jede Stimmung aus `moods` in der Konfiguration gibt Sätzen einen Vor- und Nachspann mit, den der Dienst nicht spricht, der aber den Ton färbt. Der Vorspann endet mit einem öffnenden, der Nachspann beginnt mit einem schliessenden Anführungszeichen, damit der Satz als wörtliche Rede dazwischen steht. Drittens das Modell: Mit `eleven_v3` als `model` schickt das Skript statt des Vorspanns die Marke `tag` der Stimmung im Text mit, zum Beispiel `[calm, deadpan]`. Ein Modellwechsel baut alle Clips neu.
 
 Ein Clip gilt als veraltet, wenn sich sein Text, die Stimme, das Modell oder die Einstellungen der Stimme geändert haben. `npm run dev` und der Build melden im Terminal, wenn Clips fehlen. Die Action bricht ab, wenn nur ein Teil gebaut ist; ganz ohne Clips läuft sie durch.
 

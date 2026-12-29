@@ -21,11 +21,24 @@ export function wantedClips(config = readConfig()) {
     layout: readJson('app/data/layout.json'),
   }
   return listClips(content).map((clip) => {
-    const say = spokenText(clip.text, config.say)
-    const context = contextOf(clip.text, config)
-    const voice = [config.provider, config.model, config.format, config.language, config.voices[clip.speaker]]
-    return { ...clip, say, context, source: hashText(JSON.stringify(context ? [voice, say, context] : [voice, say])) }
+    const mood = moodOf(clip, config)
+    const tagged = usesTags(config) && mood
+    const say = `${tagged ? `${mood.tag} ` : ''}${spokenText(clip.text, config.say)}`
+    const context = usesTags(config) ? null : contextOf(clip.text, config) ?? mood?.context ?? null
+    const { id, settings } = config.voices[clip.speaker]
+    const voice = [config.provider, config.model, config.format, config.language, { id, settings }]
+    return { ...clip, say, context, mood: mood?.name ?? null, source: hashText(JSON.stringify(context ? [voice, say, context] : [voice, say])) }
   })
+}
+
+// eleven_v3 nimmt die Stimmung als Marke im Text, ältere Modelle lesen sie aus Vor- und Nachspann
+const usesTags = (config) => config.model.includes('v3')
+
+// Stimmung eines Satzes: die aus den Spieltexten, sonst die Vorgabe der Figur
+function moodOf(clip, config) {
+  if (!isSentence(clip.text)) return null
+  const name = clip.mood ?? config.voices[clip.speaker].mood
+  return config.moods[name] ? { name, ...config.moods[name] } : null
 }
 
 const isSentence = (text) => /[.!?]$/.test(text)
@@ -67,17 +80,17 @@ export function clipStatus(config = readConfig()) {
   }
 }
 
-const PREVIEW_LINES_PER_SPEAKER = 2
-
-// Kleine Auswahl zum Probehören: je Figur zwei kurze Sätze, dazu die Wörter und Buchstaben aus der Konfiguration
-export function previewClips(wanted, config = readConfig()) {
-  const isSentence = (clip) => /[.!?]$/.test(clip.text)
-  const shortest = (speaker) =>
-    wanted.filter((clip) => clip.speaker === speaker && isSentence(clip))
-      .sort((a, b) => a.text.length - b.text.length)
-      .slice(0, PREVIEW_LINES_PER_SPEAKER)
+// Auswahl zum Probehören: mit pick alle Clips mit diesem Textteil, sonst je Figur und Stimmung
+// der längste Satz, dazu die Wörter und Buchstaben aus der Konfiguration
+export function previewClips(wanted, config = readConfig(), pick = null) {
+  if (pick) return wanted.filter((clip) => clip.text.includes(pick))
+  const longest = new Map()
+  for (const clip of wanted.filter((candidate) => candidate.mood)) {
+    const group = `${clip.speaker} ${clip.mood}`
+    if (clip.text.length > (longest.get(group)?.text.length ?? 0)) longest.set(group, clip)
+  }
   const named = wanted.filter((clip) => clip.speaker === NARRATOR && config.preview.includes(clip.text))
-  return [...Object.keys(config.voices).flatMap(shortest), ...named]
+  return [...longest.values(), ...named]
 }
 
 export function statusMessage({ wanted, open, current }) {

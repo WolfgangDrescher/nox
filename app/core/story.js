@@ -33,10 +33,10 @@ export function createStory(texts, layout) {
 
   const oneOf = (list, pick) => list[Math.min(list.length - 1, Math.floor(pick * list.length))]
 
-  // Szenenzeilen sind Text oder { by, text }, wenn eine andere Figur spricht
+  // Szenenzeilen sind Text oder { by, mood, text }: by für eine andere Figur, mood für die Stimmung der Aufnahme
   function sceneLine(level, part, index) {
     const entry = texts.levels[level][part][index]
-    return typeof entry === 'string' ? { text: entry, by: null } : entry
+    return typeof entry === 'string' ? { text: entry, by: null } : { by: null, ...entry }
   }
 
   function speaker(slot, vars = {}) {

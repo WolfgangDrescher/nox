@@ -9,8 +9,30 @@
   },
   "preview": ["see", "kaffee", "ölfass", "f", "ö", "j"],
   "voices": {
-    "nox": {"id": "6IEvIqBOPOMUc5HwR9sQ", "settings": {"stability": 0.5, "similarity_boost": 0.75}},
-    "erebos": {"id": "BDqe1qZiwPi7xspRxTgh", "settings": {"stability": 0.4, "similarity_boost": 0.75}}
+    "nox": {"id": "6IEvIqBOPOMUc5HwR9sQ", "mood": "dry", "settings": {"stability": 0.5, "similarity_boost": 0.75}},
+    "erebos": {"id": "BDqe1qZiwPi7xspRxTgh", "mood": "mocking", "settings": {"stability": 0.4, "similarity_boost": 0.75}}
+  },
+  "moods": {
+    "dry": {
+      "context": ["Die Bordstimme der Raumstation meldete sich, ruhig, trocken und nüchtern wie immer: „", "“, sagte die Bordstimme sachlich, ohne jede Begeisterung."],
+      "tag": "[calm, deadpan]"
+    },
+    "urgent": {
+      "context": ["Die Bordstimme der Raumstation klang plötzlich angespannt: „", "“, meldete die Bordstimme knapp und dringend."],
+      "tag": "[tense, urgent]"
+    },
+    "uneasy": {
+      "context": ["Die Bordstimme stockte und wurde leise, als hätte sie etwas Unheimliches bemerkt: „", "“, sagte sie langsam, tief und tonlos."],
+      "tag": "[quiet, uneasy]"
+    },
+    "taunt": {
+      "context": ["Aus dem Funk kam ein kurzer, schneller Zwischenruf, spöttisch und beiläufig: „", "“, warf er knapp und flink ein."],
+      "tag": "[quick, mocking]"
+    },
+    "mocking": {
+      "context": ["Aus dem Funk kam eine kalte, spöttische Stimme: „", "“, sagte er höhnisch und überlegen."],
+      "tag": "[mocking, cold]"
+    }
   },
   "say": {
     "a": "Ah", "b": "Be", "c": "Zeh", "d": "Deh", "e": "Eh", "f": "Eff",

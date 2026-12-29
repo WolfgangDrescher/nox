@@ -38,18 +38,39 @@
         "Du bist Wachposten auf der Raumstation Kepler. Sie kreist weit draußen um einen kalten Planeten. Tief in ihrem Inneren liegt der Kern, eine Kugel aus Licht, die die ganze Station mit Energie versorgt. Ohne Kern gehen hier die Lichter aus.",
         "Es ist drei Uhr nachts. Die Besatzung schläft, und du hast Nachtschicht, zum ersten Mal allein. Dein Platz ist die Abwehrkonsole. Ihre Tasten sind deine Tastatur, und jede Taste feuert ein Geschütz.",
         "Ich bin Nox, das Bordsystem. Ich höre, was da draußen anfliegt, und sage dir, welche Taste es trifft. Schießen musst du selbst.",
-        "Moment. Da draußen bewegt sich etwas. Das sind keine Trümmer. Die kommen auf uns zu."
+        {
+          "mood": "uneasy",
+          "text": "Moment. Da draußen bewegt sich etwas. Das sind keine Trümmer. Die kommen auf uns zu."
+        }
       ],
       "finale": [
-        "Alarm im Kernraum. Die Sonden waren nur Ablenkung. Während du geschossen hast, hat sich ein fremdes Schiff an die Station gehängt und den Kern herausgeschnitten. Moment. Diesen Antrieb kenne ich.",
+        {
+          "mood": "urgent",
+          "text": "Alarm im Kernraum. Die Sonden waren nur Ablenkung. Während du geschossen hast, hat sich ein fremdes Schiff an die Station gehängt und den Kern herausgeschnitten."
+        },
+        {
+          "mood": "uneasy",
+          "text": "Moment. Diesen Antrieb kenne ich."
+        },
         {
           "by": "erebos",
           "text": "Hallo, Nox. Lange nicht gehört. Und du da an der Konsole: Nenn mich Erebos. Ich sammle Kerne, und eurer hat mir noch gefehlt. Danke, dass du so brav auf meine Sonden geschossen hast."
         },
-        "Woher er meinen Namen kennt, erkläre ich dir später. Er legt gerade ab. Halt ihn auf, mit allem, was du hast."
+        "Woher er meinen Namen kennt, erkläre ich dir später.",
+        {
+          "mood": "urgent",
+          "text": "Er legt gerade ab. Halt ihn auf, mit allem, was du hast."
+        }
       ],
       "after": [
-        "Sein Schiff taumelt, eine Seite brennt. Aber es fällt nicht. Vor ihm reißt der Weltraum auf wie ein Vorhang, und es fliegt mitten hinein.",
+        {
+          "mood": "urgent",
+          "text": "Sein Schiff taumelt, eine Seite brennt."
+        },
+        {
+          "mood": "uneasy",
+          "text": "Aber es fällt nicht. Vor ihm reißt der Weltraum auf wie ein Vorhang, und es fliegt mitten hinein."
+        },
         {
           "by": "erebos",
           "text": "Bis bald, Wachposten. Und Nox: Du weißt, dass du mich nicht aufhalten kannst. Du hast es schon einmal nicht geschafft."
@@ -68,7 +89,10 @@
       "finale": [],
       "after": [
         "Das Trümmerfeld ist durch. Der Weg zum Riss ist frei.",
-        "Dahinter rauscht etwas, das auf keiner Karte steht. Eine Stadt aus Licht. Dorthin wollte Erebos schon immer. Warum er dafür Kerne braucht, weiß ich nicht. Noch nicht."
+        {
+          "mood": "uneasy",
+          "text": "Dahinter rauscht etwas, das auf keiner Karte steht. Eine Stadt aus Licht. Dorthin wollte Erebos schon immer. Warum er dafür Kerne braucht, weiß ich nicht. Noch nicht."
+        }
       ]
     },
     "s1l2": {
@@ -77,15 +101,25 @@
       "before": [
         "Die Station läuft auf Notstrom. Die halbe Konsole ist dunkel, nur die mittlere Tastenreihe hat noch Saft. Und der Riss, durch den Erebos verschwunden ist, steht immer noch offen.",
         "Ich leite den letzten Strom um und wecke eine Taste in der oberen Reihe. Mehr schaffe ich nicht auf einmal.",
-        "Du wirst sie brauchen. Aus dem Riss kommt etwas zurück."
+        {
+          "mood": "uneasy",
+          "text": "Du wirst sie brauchen. Aus dem Riss kommt etwas zurück."
+        }
       ],
       "finale": [
-        "Die Jäger drehen ab. Nein, sie machen Platz. Aus dem Riss schiebt sich etwas Großes, ein Schlepper. Er wirft Halteseile aus. Er will die ganze Station durch den Riss ziehen.",
+        "Die Jäger drehen ab.",
+        {
+          "mood": "uneasy",
+          "text": "Nein, sie machen Platz. Aus dem Riss schiebt sich etwas Großes, ein Schlepper. Er wirft Halteseile aus. Er will die ganze Station durch den Riss ziehen."
+        },
         {
           "by": "erebos",
           "text": "Ich habe es mir überlegt, Nox. Der Kern allein reicht mir nicht. Ich nehme euch alle mit."
         },
-        "Nicht mit uns. Schieß ihm die Halteseile weg."
+        {
+          "mood": "urgent",
+          "text": "Nicht mit uns. Schieß ihm die Halteseile weg."
+        }
       ],
       "after": [
         "Der Schlepper bricht auseinander. Seine Trümmer treiben vor dem Riss, und mittendrin blinkt etwas.",
@@ -223,6 +257,15 @@
       "pitch": 0.55,
       "rate": 0.92
     }
+  },
+  "moods": {
+    "urgent": [
+      "shieldDown",
+      "fastIntro"
+    ],
+    "taunt": [
+      "tauntImpact"
+    ]
   },
   "spokenBy": {
     "erebos": [
