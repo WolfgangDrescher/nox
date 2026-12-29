@@ -115,7 +115,7 @@
     "reloadHint": "Nachladen: F und J gleichzeitig.",
     "shieldDown": "Schild zusammengebrochen. Drück beide Kerben gleichzeitig, dann fährt er wieder hoch. So lange halten die Sonden still.",
     "anchorReminder": "Kurz sortieren: Zeigefinger zurück auf die Kerben.",
-    "hintLetter": "Taste {letter}: {path}.",
+    "hintLetter": "Die Taste {letter}: {path}.",
     "resumeAt": "Weiter mit {letter}, los.",
     "numpad": "Der Ziffernblock ist an, deine rechten Tasten liefern gerade Zahlen. Drück die Taste Einfügen Num, dann geht es weiter.",
     "foreign": "Das kam nicht von der Tastatur. Hier zählen nur ihre Tasten.",

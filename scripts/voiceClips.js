@@ -20,19 +20,37 @@ export function wantedClips(config = readConfig()) {
     mechanics: readJson('app/data/mechanics.json'),
     layout: readJson('app/data/layout.json'),
   }
-  // say: was der Sprachdienst liest, falls er den Text selbst schlecht ausspricht
-  const sayPart = (part) => config.say[part] ?? part
-  // Ziffern liest der Dienst sonst englisch
-  // Übungswörter stehen klein in den Daten; gross und mit Punkt liest der Dienst sie als deutsches Wort
-  const sayWord = (text) => (/^[a-zäöüß]{2,}$/.test(text) ? `${text[0].toUpperCase()}${text.slice(1)}.` : text)
-  const sayNumbers = (text) => text.replace(/\d+/g, (number) => config.say[number] ?? number)
   return listClips(content).map((clip) => {
-    const say = config.say[clip.text] ?? sayWord(sayNumbers(clip.text.split(', ').map(sayPart).join(', ')))
-    // Wörter und Buchstaben bekommen einen stillen Vorspann, damit der Dienst sie deutsch liest
-    const context = /[.!?]$/.test(clip.text) ? null : config.context
+    const say = spokenText(clip.text, config.say)
+    const context = contextOf(clip.text, config)
     const voice = [config.provider, config.model, config.format, config.language, config.voices[clip.speaker]]
     return { ...clip, say, context, source: hashText(JSON.stringify(context ? [voice, say, context] : [voice, say])) }
   })
+}
+
+const isSentence = (text) => /[.!?]$/.test(text)
+const isLetters = (text) => text.split(', ').every((part) => /^\p{L}$/u.test(part))
+
+// Stiller Vorspann und Nachspann, damit der Dienst kurze Clips deutsch liest: [davor, danach]
+function contextOf(text, config) {
+  if (isSentence(text)) return null
+  return isLetters(text) ? config.context.letter : config.context.word
+}
+
+// Was der Sprachdienst liest. names: Lesehilfen für Buchstaben und Ziffern
+function spokenText(text, names) {
+  const name = (char) => names[char.toLowerCase()] ?? char
+  if (isLetters(text)) return `${text.split(', ').map(name).join(', ')}.`
+  if (/^\d+$/.test(text)) return `${name(text)}.`
+  // Für einen ganzen Text festgelegt
+  if (text in names) return names[text]
+  // Übungswörter stehen klein in den Daten; gross und mit Punkt liest der Dienst sie als deutsches Wort
+  if (/^[\p{Ll}]{2,}$/u.test(text)) return `${text[0].toUpperCase()}${text.slice(1)}.`
+  return text
+    // Ziffern liest der Dienst sonst englisch
+    .replace(/\d+/g, (number) => names[number] ?? number)
+    // Ein einzelner Buchstabe im Satz wird als Name gelesen, danach folgt eine Pause: «Weiter mit Jott. Los.»
+    .replace(/(?<!\p{L})(\p{Lu})(?!\p{L})(, (\p{L}))?/gu, (_, char, pause, next) => (pause ? `${name(char)}. ${next.toUpperCase()}` : name(char)))
 }
 
 export function clipStatus(config = readConfig()) {

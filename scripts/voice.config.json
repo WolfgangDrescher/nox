@@ -3,19 +3,23 @@
   "model": "eleven_multilingual_v2",
   "format": "mp3_44100_128",
   "language": null,
-  "context": "Das nächste deutsche Wort lautet:",
+  "context": {
+    "word": ["Das nächste Wort ist deutsch und lautet:", "Das war das deutsche Wort."],
+    "letter": ["Der nächste Buchstabe des deutschen Alphabets heißt:", "Das war der Buchstabe."]
+  },
   "preview": ["see", "kaffee", "ölfass", "f", "ö", "j"],
   "voices": {
     "nox": {"id": "6IEvIqBOPOMUc5HwR9sQ", "settings": {"stability": 0.5, "similarity_boost": 0.75}},
     "erebos": {"id": "BDqe1qZiwPi7xspRxTgh", "settings": {"stability": 0.4, "similarity_boost": 0.75}}
   },
   "say": {
-    "a": "Ah", "b": "Beh", "c": "Zeh", "d": "Deh", "e": "Eh", "f": "Eff",
-    "g": "Geh", "h": "Hah", "i": "Ih", "j": "Jott", "k": "Kah", "l": "Ell",
-    "m": "Emm", "n": "Enn", "o": "Oh", "p": "Peh", "q": "Kuh", "r": "Err",
+    "a": "Ah", "b": "Be", "c": "Zeh", "d": "Deh", "e": "Eh", "f": "Eff",
+    "g": "Geh", "h": "Ha", "i": "Ih", "j": "Jott", "k": "Kah", "l": "Ell",
+    "m": "Emm", "n": "Enn", "o": "O", "p": "Peh", "q": "Kuh", "r": "Err",
     "s": "Ess", "t": "Teh", "u": "Uh", "v": "Vau", "w": "Weh", "x": "Iks",
-    "y": "Ypsilon", "z": "Zett", "ä": "Äh", "ö": "Öh", "ü": "Üh",
+    "y": "Ypsilon", "z": "Zett", "ä": "Ä", "ö": "Ö", "ü": "Ü",
     "0": "Null", "1": "Eins", "2": "Zwei", "3": "Drei", "4": "Vier", "5": "Fünf",
-    "6": "Sechs", "7": "Sieben", "8": "Acht", "9": "Neun", "10": "Zehn", "11": "Elf"
+    "6": "Sechs", "7": "Sieben", "8": "Acht", "9": "Neun", "10": "Zehn", "11": "Elf",
+    "fad": "Fahd.", "falls": "Fals."
   }
 }

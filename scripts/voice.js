@@ -45,7 +45,7 @@ async function renderClip(clip) {
       model_id: config.model,
       voice_settings: voice.settings,
       ...(config.language ? { language_code: config.language } : {}),
-      ...(clip.context ? { previous_text: clip.context } : {}),
+      ...(clip.context ? { previous_text: clip.context[0], next_text: clip.context[1] } : {}),
     }),
   })
   writeFileSync(clipFile(clip.key), Buffer.from(await response.arrayBuffer()))
