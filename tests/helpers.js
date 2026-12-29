@@ -38,7 +38,7 @@ export function createTestGame({ save = createDefaultSave(), seed = 1 } = {}) {
     keyTone: (char, role, delay = 0) => heard.push({ type: 'tone', char, role, delay }),
     sfx: (name) => heard.push({ type: 'sfx', name }),
     signal: (side) => heard.push({ type: 'signal', side: save.settings.swapSides ? (side === 'left' ? 'right' : 'left') : side }),
-    setWorld() {}, startAmbience() {}, stopAmbience() {}, configure() {}, suspend() {}, resume() {},
+    silence() {}, setWorld() {}, startAmbience() {}, stopAmbience() {}, configure() {}, suspend() {}, resume() {},
   }
   const voice = {
     speak(text, character = null) {

@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import soundGuide from '../app/data/soundGuide.json'
+import soundData from '../app/data/sound.json'
 import { describe, it, expect } from 'vitest'
 import { content, curriculum, mechanics, sound, texts, layout, story } from './helpers.js'
 import { allLevels, keysUpTo, keysBefore, isTypeable, wordPool } from '../app/core/planner.js'
@@ -118,5 +121,23 @@ describe('Tonbelegung', () => {
     for (const layers of Object.values(sound.sfx)) {
       for (const layer of layers) expect(layer.noise ? layer.q : layer.partials).toBeDefined()
     }
+  })
+})
+
+describe('Klangseite', () => {
+  const steps = soundGuide.groups.flatMap((group) => group.sounds.flatMap((sound) => sound.play))
+
+  it('spielt nur Klänge und Tasten, die es gibt', () => {
+    for (const step of steps) {
+      if (step.sfx) expect(Object.keys(soundData.sfx)).toContain(step.sfx)
+      else expect(Object.keys(soundData.worlds.station.roles)).toContain(step.role)
+    }
+  })
+
+  it('erklärt jedes Geräusch, das im Spiel vorkommt', () => {
+    const source = ['run.js', 'session.js'].map((file) => readFileSync(new URL(`../app/core/${file}`, import.meta.url), 'utf8')).join('')
+    const used = [...source.matchAll(/'([a-zA-Z]+)'/g)].map((match) => match[1]).filter((name) => name in soundData.sfx)
+    const explained = steps.map((step) => step.sfx)
+    for (const name of new Set(used)) expect(explained).toContain(name)
   })
 })

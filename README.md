@@ -36,6 +36,10 @@ Ein Clip gilt als veraltet, wenn sich sein Text, die Stimme, das Modell oder die
 
 Beim Abspielen blendet das Spiel jeden Clip kurz ein und aus, auch beim Abbrechen, damit nichts knackst. Die Clips laufen in Originaltempo; das Tempo lässt sich in den Einstellungen getrennt von der Stimme des Geräts verstellen.
 
+## Klänge
+
+Die Seite «Klänge» im Hauptmenü spielt jedes Geräusch des Spiels einzeln ab und erklärt, wann es kommt. Die Liste steht in `app/data/soundGuide.json`; ein Test stellt sicher, dass kein Geräusch des Spiels darin fehlt.
+
 ## Statistik
 
 Die Seite «Statistik» im Hauptmenü zeigt Spielzeit, Trefferquote, Tempo, jede Taste, die langsamsten Übergänge, die Missionen und die letzten Durchgänge. Anschläge und Durchgänge werden erst seit Einführung der Seite gezählt, und nur für zu Ende gespielte Durchgänge.

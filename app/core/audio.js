@@ -2,6 +2,8 @@
 
 import { midiOfKey, frequencyOfMidi, panOfColumn } from './tuning.js'
 
+const SILENCE_FADE = 0.04
+
 export function createAudio(context, sound, layout) {
   const { tuning, stereo } = sound
   const master = context.createGain()
@@ -22,6 +24,8 @@ export function createAudio(context, sound, layout) {
   let swapSides = false
   let world = null
   let ambience = null
+  // Laufende und vorgemerkte Klänge, damit silence() sie abbrechen kann
+  const playing = new Set()
 
   function noiseBuffer(seconds, decay = 0, channels = 1) {
     const length = Math.floor(context.sampleRate * seconds)
@@ -59,6 +63,23 @@ export function createAudio(context, sound, layout) {
     return gain
   }
 
+  function track(source, gain) {
+    const entry = { source, gain }
+    playing.add(entry)
+    source.onended = () => playing.delete(entry)
+  }
+
+  // Bricht alle Töne und Geräusche ab, kurz ausgeblendet statt hart geschnitten
+  function silence() {
+    const now = context.currentTime
+    for (const { source, gain } of playing) {
+      gain.gain.cancelScheduledValues(now)
+      gain.gain.setTargetAtTime(0, now, SILENCE_FADE / 4)
+      source.stop(now + SILENCE_FADE)
+    }
+    playing.clear()
+  }
+
   function playTone(spec, midi, pan, start) {
     const oscillator = context.createOscillator()
     const gain = output(pan)
@@ -67,6 +88,7 @@ export function createAudio(context, sound, layout) {
     oscillator.connect(gain)
     oscillator.start(start)
     oscillator.stop(shape(gain.gain, start, spec))
+    track(oscillator, gain)
   }
 
   function playNoise(spec, pan, start) {
@@ -83,6 +105,7 @@ export function createAudio(context, sound, layout) {
     filter.connect(gain)
     source.start(start, Math.random() * 1.5)
     source.stop(shape(gain.gain, start, spec))
+    track(source, gain)
   }
 
   const panOfChar = (char) => (char ? panOfColumn(layout.keyByChar(char).column, stereo, swapSides) : 0)
@@ -154,6 +177,7 @@ export function createAudio(context, sound, layout) {
   return {
     keyTone,
     sfx,
+    silence,
     signal,
     setWorld,
     startAmbience,

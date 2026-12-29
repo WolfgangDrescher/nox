@@ -1,0 +1,76 @@
+{
+  "groups": [
+    {
+      "title": "Tasten",
+      "sounds": [
+        { "name": "Treffer", "when": "Die richtige Taste. Jede Taste hat ihren eigenen, festen Ton. Hier das F.", "play": [{ "tone": "f", "role": "hit" }] },
+        { "name": "Gesuchte Taste", "when": "So klingt eine Taste, die das Spiel von dir will: derselbe Ton, aber hohler und weicher. Hier das F.", "play": [{ "tone": "f", "role": "target" }] },
+        { "name": "Fehler mit Hinweis", "when": "Falsche Taste: ein dumpfer Schlag ohne Tonhöhe, danach leise der Ton der richtigen Taste.", "play": [{ "sfx": "error" }, { "at": 0.3, "tone": "f", "role": "hint" }] },
+        { "name": "Taste ohne Wirkung", "when": "Ein trockenes Klicken: Diese Taste tut gerade nichts, zum Beispiel die Leertaste ohne geladenen Impuls.", "play": [{ "sfx": "dry" }] },
+        { "name": "Taste angekommen", "when": "Kurzer Klick im Tastaturcheck am Anfang, wenn eine beliebige Taste gedrückt wurde.", "play": [{ "sfx": "press" }] }
+      ]
+    },
+    {
+      "title": "Gegner",
+      "sounds": [
+        { "name": "Sonde taucht auf", "when": "Ein neuer Gegner erscheint. Er kommt von der Seite, auf der seine Taste liegt. Hier links.", "play": [{ "sfx": "spawn", "char": "f" }] },
+        { "name": "Jäger taucht auf", "when": "Ein schneller Gegner erscheint. Hier rechts.", "play": [{ "sfx": "spawnFast", "char": "j" }] },
+        {
+          "name": "Anflug bis zum Einschlag",
+          "when": "Ein Gegner pulst mit dem Ton seiner nächsten Taste. Je näher er ist, desto lauter und schneller. Am Ende schlägt er ein. Hier mit dem J.",
+          "play": [
+            { "tone": "j", "role": "target", "gain": 0.35 },
+            { "at": 1.5, "tone": "j", "role": "target", "gain": 0.45 },
+            { "at": 2.8, "tone": "j", "role": "target", "gain": 0.55 },
+            { "at": 3.9, "tone": "j", "role": "target", "gain": 0.65 },
+            { "at": 4.8, "tone": "j", "role": "target", "gain": 0.75 },
+            { "at": 5.5, "tone": "j", "role": "target", "gain": 0.85 },
+            { "at": 6.0, "tone": "j", "role": "target", "gain": 0.95 },
+            { "at": 6.4, "tone": "j", "role": "target", "gain": 1 },
+            { "at": 6.8, "sfx": "impact", "char": "j" }
+          ]
+        },
+        { "name": "Abschuss", "when": "Der letzte Buchstabe eines Gegners sitzt: Er zerplatzt und lässt Punkte fallen.", "play": [{ "tone": "f", "role": "hit" }, { "sfx": "kill", "char": "f" }, { "sfx": "loot", "char": "f" }] },
+        { "name": "Einschlag", "when": "Ein Gegner hat die Station erreicht. Der Schild nimmt Schaden, die Combo reißt.", "play": [{ "sfx": "impact", "char": "f" }] },
+        { "name": "Treffer in der Blitzrunde", "when": "In der Blitzrunde: Trümmerteil rechtzeitig getroffen.", "play": [{ "tone": "j", "role": "hit" }, { "sfx": "zap", "char": "j" }] }
+      ]
+    },
+    {
+      "title": "Impuls",
+      "sounds": [
+        { "name": "Impuls geladen", "when": "Nach genug Abschüssen ist der Impuls bereit: ein Rauschen, das von dumpf nach hell aufzieht, mit einem Zischen am Ende.", "play": [{ "sfx": "charged" }] },
+        { "name": "Erinnerung", "when": "Der Impuls ist geladen und etwas fliegt an: alle paar Sekunden ein leises, kurzes Aufziehen.", "play": [{ "sfx": "chargedIdle" }] },
+        { "name": "Dringende Erinnerung", "when": "Der Impuls ist geladen und ein Gegner ist nah: zwei schnelle Aufzieher. Jetzt lohnt sich die Leertaste am meisten.", "play": [{ "sfx": "chargedUrgent" }] },
+        { "name": "Impuls abgefeuert", "when": "Leertaste bei geladenem Impuls: eine Druckwelle fegt alles weg, was gerade anfliegt.", "play": [{ "sfx": "impulse" }] },
+        {
+          "name": "Ganzer Ablauf",
+          "when": "Geladen, zwei Erinnerungen, die dringende Erinnerung, dann abgefeuert. Im Spiel liegen die Erinnerungen weiter auseinander.",
+          "play": [
+            { "sfx": "charged" },
+            { "at": 2, "sfx": "chargedIdle" },
+            { "at": 4, "sfx": "chargedIdle" },
+            { "at": 6, "sfx": "chargedUrgent" },
+            { "at": 7.5, "sfx": "impulse" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Combo, Schild und Nachladen",
+      "sounds": [
+        { "name": "Combo steigt", "when": "Mehrere Treffer ohne Fehler: Die Punkte zählen ab jetzt mehrfach.", "play": [{ "sfx": "comboUp" }] },
+        { "name": "Combo reißt", "when": "Ein Fehler oder ein Einschlag setzt die Combo zurück.", "play": [{ "sfx": "comboBreak" }] },
+        { "name": "Schild bricht zusammen", "when": "Der Schild ist bei null. Die Welle steht still, bis beide Kerben, F und J, gleichzeitig gedrückt sind.", "play": [{ "sfx": "collapse" }] },
+        { "name": "Magazin leer", "when": "Eine Welle ist erledigt. Zum Nachladen F und J gleichzeitig drücken.", "play": [{ "sfx": "empty" }] },
+        { "name": "Nachgeladen", "when": "F und J waren gleichzeitig unten: Es geht weiter.", "play": [{ "sfx": "reload" }] }
+      ]
+    },
+    {
+      "title": "Mission",
+      "sounds": [
+        { "name": "Mission beginnt", "when": "Am Anfang jeder Mission und jeder Blitzrunde.", "play": [{ "sfx": "start" }] },
+        { "name": "Finale", "when": "Die letzte, schwerste Welle einer Mission beginnt.", "play": [{ "sfx": "finale" }] }
+      ]
+    }
+  ]
+}
