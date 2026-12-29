@@ -28,7 +28,7 @@ npm run voice -- --adopt               # übernimmt vorhandene Dateien, falls ap
 
 Gibt es für einen Text keinen eigenen Clip, aber für jeden seiner Sätze, spielt das Spiel diese nacheinander. So brauchen die Richtungshinweise («Eine Reihe tiefer. 4 Tasten weiter rechts.») nur einen Clip je Teil statt einen je Kombination.
 
-Spricht der Dienst einen Text schlecht aus, steht unter `say` in `scripts/voice.config.json`, was er stattdessen lesen soll. Der Eintrag gilt für den ganzen Text oder für einen Teil einer mit Komma getrennten Folge; so werden einzelne Buchstaben als «Eff» oder «Jott» gelesen. Der Text im Spiel bleibt dabei gleich.
+Spricht der Dienst einen Text schlecht aus, steht unter `say` in `scripts/voice.config.json`, was er stattdessen lesen soll. Der Eintrag gilt für den ganzen Text oder für einen Teil einer mit Komma getrennten Folge; so werden einzelne Buchstaben als «Eff» oder «Jott» gelesen. Zahlen in einem Text werden ebenso ersetzt («4 Tasten» wird als «Vier Tasten» gelesen). Der Text im Spiel bleibt dabei gleich.
 
 Ein Clip gilt als veraltet, wenn sich sein Text, die Stimme, das Modell oder die Einstellungen der Stimme geändert haben. `npm run dev` und der Build melden im Terminal, wenn Clips fehlen. Die Action bricht ab, wenn nur ein Teil gebaut ist; ganz ohne Clips läuft sie durch.
 

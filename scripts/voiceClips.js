@@ -22,8 +22,10 @@ export function wantedClips(config = readConfig()) {
   }
   // say: was der Sprachdienst liest, falls er den Text selbst schlecht ausspricht
   const sayPart = (part) => config.say[part] ?? part
+  // Ziffern liest der Dienst sonst englisch
+  const sayNumbers = (text) => text.replace(/\d+/g, (number) => config.say[number] ?? number)
   return listClips(content).map((clip) => {
-    const say = config.say[clip.text] ?? clip.text.split(', ').map(sayPart).join(', ')
+    const say = config.say[clip.text] ?? sayNumbers(clip.text.split(', ').map(sayPart).join(', '))
     const voice = [config.provider, config.model, config.format, config.language, config.voices[clip.speaker]]
     return { ...clip, say, source: hashText(JSON.stringify([voice, say])) }
   })
