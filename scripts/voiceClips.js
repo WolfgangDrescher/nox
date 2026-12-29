@@ -23,9 +23,11 @@ export function wantedClips(config = readConfig()) {
   // say: was der Sprachdienst liest, falls er den Text selbst schlecht ausspricht
   const sayPart = (part) => config.say[part] ?? part
   // Ziffern liest der Dienst sonst englisch
+  // Übungswörter stehen klein in den Daten; gross und mit Punkt liest der Dienst sie als deutsches Wort
+  const sayWord = (text) => (/^[a-zäöüß]{2,}$/.test(text) ? `${text[0].toUpperCase()}${text.slice(1)}.` : text)
   const sayNumbers = (text) => text.replace(/\d+/g, (number) => config.say[number] ?? number)
   return listClips(content).map((clip) => {
-    const say = config.say[clip.text] ?? sayNumbers(clip.text.split(', ').map(sayPart).join(', '))
+    const say = config.say[clip.text] ?? sayWord(sayNumbers(clip.text.split(', ').map(sayPart).join(', ')))
     // Wörter und Buchstaben bekommen einen stillen Vorspann, damit der Dienst sie deutsch liest
     const context = /[.!?]$/.test(clip.text) ? null : config.context
     const voice = [config.provider, config.model, config.format, config.language, config.voices[clip.speaker]]
