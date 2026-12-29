@@ -1,0 +1,156 @@
+// Baut aus Lehrplan, Mechanik und Spielstand den Ablauf eines Runs und kennt die Freischaltungen.
+
+import { isIntroduced, isSettled } from './learner.js'
+
+export function allLevels(mechanics) {
+  return mechanics.stages.flatMap((stage) => stage.levels.map((level) => ({ ...level, stage: stage.id, world: stage.world })))
+}
+
+export const findLevel = (mechanics, id) => allLevels(mechanics).find((level) => level.id === id)
+
+const keysOf = (curriculum, id) => curriculum.levels[id].keyGroups.flat()
+
+// Tasten aller früheren Lehrplan-Abschnitte, ohne die des Levels selbst
+export function keysBefore({ curriculum, mechanics }, levelId) {
+  const level = findLevel(mechanics, levelId)
+  const earlier = []
+  for (const other of allLevels(mechanics)) {
+    if (other.curriculum === level.curriculum) break
+    if (!earlier.includes(other.curriculum)) earlier.push(other.curriculum)
+  }
+  return earlier.flatMap((id) => keysOf(curriculum, id))
+}
+
+export const keysUpTo = (content, levelId) => [
+  ...keysBefore(content, levelId),
+  ...keysOf(content.curriculum, findLevel(content.mechanics, levelId).curriculum),
+]
+
+export const isTypeable = (text, chars) => [...text].every((char) => chars.includes(char))
+
+// Lehrplan-Abschnitte bis einschließlich des Levels, jeder nur einmal
+export function curriculaUpTo(mechanics, levelId) {
+  const ids = []
+  for (const level of allLevels(mechanics)) {
+    if (!ids.includes(level.curriculum)) ids.push(level.curriculum)
+    if (level.id === levelId) break
+  }
+  return ids
+}
+
+// Wörter aller bisherigen Abschnitte: spätere Levels mischen Altes mit Neuem
+const wordsSoFar = (content, level, chars) =>
+  curriculaUpTo(content.mechanics, level.id).flatMap((id) => wordPool(content.curriculum, id, chars))
+
+// Jeder n-te Gegner einer Welle ist ein schneller Jäger
+const withHunters = (spawns, every) => (every ? spawns.map((spawn, index) => ((index + 1) % every ? spawn : { ...spawn, fast: true })) : spawns)
+
+export function wordPool(curriculum, curriculumId, chars) {
+  const { words, bursts = [] } = curriculum.levels[curriculumId]
+  return [
+    ...words.map((text) => ({ text, spell: false })),
+    ...bursts.map((text) => ({ text, spell: true })),
+  ].filter((item) => isTypeable(item.text, chars))
+}
+
+export function availableLevels(content, save) {
+  return allLevels(content.mechanics).filter((level) => {
+    if (level.requires && !save.progress.done[level.requires]) return false
+    if (level.type === 'blitz') return isSettled(save.learner, keysUpTo(content, level.id))
+    return true
+  })
+}
+
+export function recommendedLevel(content, save) {
+  const open = availableLevels(content, save)
+  return (open.find((level) => !save.progress.done[level.id]) ?? open.at(-1)).id
+}
+
+const say = (slot, vars = {}) => ({ kind: 'say', slot, vars })
+const repeat = (count, spawn) => Array.from({ length: count }, () => spawn)
+const scene = (texts, levelId, part) => texts.levels[levelId][part].map((_, index) => say(part, { level: levelId, index }))
+
+function firstRunSteps(content, level, save, sayOnce) {
+  const { curriculum } = content
+  const { firstRun } = level
+  const known = keysBefore(content, level.id)
+  const steps = []
+
+  curriculum.levels[level.curriculum].keyGroups.forEach((group, groupIndex) => {
+    const fresh = group.filter((char) => !isIntroduced(save.learner, char))
+    known.push(...group)
+    if (!fresh.length) return
+    const maxActive = groupIndex + 1 >= firstRun.doubleFromGroup ? 2 : 1
+    const pool = wordPool(curriculum, level.curriculum, known).filter((item) => group.some((char) => item.text.includes(char)))
+
+    steps.push({ kind: 'wave', spawns: fresh.map((char) => ({ type: 'teach', char, presses: firstRun.pressesPerNewKey })) })
+    steps.push(...sayOnce('dronesIntro'))
+    steps.push({ kind: 'wave', maxActive, spawns: repeat(firstRun.dronesPerGroup, { type: 'drone', keys: [...known] }) })
+    if (!pool.length) return
+    steps.push(...sayOnce('wordsIntro'))
+    steps.push({ kind: 'wave', maxActive, spawns: repeat(firstRun.wordsPerGroup, { type: 'word', pool, prefer: group }) })
+    steps.push({ kind: 'reload' })
+  })
+  const mixed = wordsSoFar(content, level, known)
+  for (const count of firstRun.mixedWaves ?? []) {
+    steps.push({ kind: 'wave', maxActive: 2, spawns: withHunters(repeat(count, { type: 'word', pool: mixed, prefer: [] }), level.fastEvery) })
+    steps.push({ kind: 'reload' })
+  }
+  return steps
+}
+
+function replaySteps(content, level) {
+  const { replay } = level
+  const keys = keysUpTo(content, level.id)
+  const pool = wordsSoFar(content, level, keys)
+  const steps = [{ kind: 'wave', chatter: true, maxActive: replay.maxActive, spawns: repeat(replay.drones, { type: 'drone', keys }) }]
+  for (const count of replay.waves) {
+    steps.push({ kind: 'wave', maxActive: replay.maxActive, spawns: withHunters(repeat(count, { type: 'word', pool, prefer: [] }), level.fastEvery) })
+    steps.push({ kind: 'reload' })
+  }
+  return steps
+}
+
+// Schlusskampf: Wörter und Sonden gemischt, schneller als der Rest
+function finaleSteps(content, level, save) {
+  const { finale } = level
+  const keys = keysUpTo(content, level.id)
+  const pool = wordsSoFar(content, level, keys)
+  const spawns = []
+  for (let i = 0; i < Math.max(finale.words, finale.drones); i++) {
+    if (i < finale.drones) spawns.push({ type: 'drone', keys })
+    if (i < finale.words) spawns.push({ type: 'word', pool, prefer: [] })
+  }
+  const intro = save.progress.done[level.id] ? [say('finaleAgain')] : scene(content.texts, level.id, 'finale')
+  return [...intro, { kind: 'wave', finale: true, maxActive: finale.maxActive, speed: finale.speed, spawns: withHunters(spawns, level.fastEvery) }]
+}
+
+function missionSteps(content, level, save) {
+  const explained = []
+  const sayOnce = (slot) => {
+    if (save.flags[`said:${slot}`] || explained.includes(slot)) return []
+    explained.push(slot)
+    return [{ ...say(slot), once: true }]
+  }
+  const isFirstRun = keysOf(content.curriculum, level.curriculum).some((char) => !isIntroduced(save.learner, char))
+  const steps = isFirstRun ? firstRunSteps(content, level, save, sayOnce) : replaySteps(content, level)
+  if (steps.at(-1).kind !== 'reload') steps.push({ kind: 'reload' })
+  return [...steps, ...finaleSteps(content, level, save)]
+}
+
+export function planRun(content, levelId, save) {
+  const level = findLevel(content.mechanics, levelId)
+  const isNew = !save.progress.done[level.id]
+  const steps = []
+  if (!save.flags.checked) steps.push(say('checkIntro'), { kind: 'sideTest' }, { kind: 'echoTest' })
+  if (isNew) steps.push(...scene(content.texts, level.id, 'before'))
+
+  if (level.type === 'blitz') steps.push({ kind: 'blitz', keys: keysUpTo(content, level.id), seconds: level.seconds })
+  else steps.push(...missionSteps(content, level, save))
+
+  const firstReload = steps.find((step) => step.kind === 'reload')
+  if (firstReload && !save.flags.reloadTaught) firstReload.explain = true
+  steps.push({ kind: 'end' })
+  const said = Object.keys(save.flags).filter((name) => name.startsWith('said:')).map((name) => name.slice(5))
+  return { level, steps, said, taunts: !isNew }
+}

@@ -1,0 +1,74 @@
+// Löst Text-Platzhalter der Spiellogik in Sätze aus den Story-Daten auf.
+
+const fill = (template, vars) => template.replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? '')
+
+export function createStory(texts, layout) {
+  // Allein stehend klein, sonst sagen manche Stimmen «Großbuchstabe»; im Satz groß,
+  // sonst lesen sie «f.» als Abkürzung
+  const letter = (char) => texts.letters[char] ?? char
+  const letterInSentence = (char) => texts.letters[char] ?? char.toUpperCase()
+
+  function path(char) {
+    const { finger, rows, inward, isAnchor } = layout.pathTo(char)
+    const moves = []
+    if (rows) moves.push(texts.path.rows[rows])
+    if (inward > 0) moves.push(texts.path.inward[inward])
+    if (inward < 0) moves.push(texts.path.outward[-inward])
+    if (!moves.length) moves.push(isAnchor ? texts.path.anchor : texts.path.rest)
+    return `${texts.path.fingers[finger]}, ${moves.join(', ')}`
+  }
+
+  function direction(fromChar, toChar) {
+    const { otherHand, rows, columns } = layout.direction(fromChar, toChar)
+    if (otherHand) return texts.direction.otherHand
+    const parts = []
+    if (rows) parts.push(rows > 0 ? texts.direction.up : texts.direction.down)
+    if (columns) {
+      const side = columns < 0 ? texts.direction.left : texts.direction.right
+      const count = Math.abs(columns)
+      parts.push(side[count] ?? fill(side.many, { n: count }))
+    }
+    return parts.join(' ')
+  }
+
+  const oneOf = (list, pick) => list[Math.min(list.length - 1, Math.floor(pick * list.length))]
+
+  // Szenenzeilen sind Text oder { by, text }, wenn eine andere Figur spricht
+  function sceneLine(level, part, index) {
+    const entry = texts.levels[level][part][index]
+    return typeof entry === 'string' ? { text: entry, by: null } : entry
+  }
+
+  function speaker(slot, vars = {}) {
+    if (vars.level && texts.levels[vars.level][slot]) return sceneLine(vars.level, slot, vars.index).by
+    return Object.keys(texts.spokenBy).find((name) => texts.spokenBy[name].includes(slot)) ?? null
+  }
+
+  const special = {
+    word: ({ text, spell }) => (spell ? [...text].map(letter).join(', ') : text),
+    letter: ({ char }) => letter(char),
+    before: ({ level, index }) => sceneLine(level, 'before', index).text,
+    finale: ({ level, index }) => sceneLine(level, 'finale', index).text,
+    after: ({ level, index }) => sceneLine(level, 'after', index).text,
+    chatter: ({ pick }) => oneOf(texts.lines.chatter, pick),
+    tauntImpact: ({ pick }) => oneOf(texts.lines.tauntImpact, pick),
+    hintDirection: ({ from, to }) => direction(from, to),
+    exploreReveal: ({ char }) => fill(texts.lines.exploreReveal, { letter: letterInSentence(char) }),
+    resumeAt: ({ char }) => fill(texts.lines.resumeAt, { letter: letterInSentence(char) }),
+    hintLetter: ({ char }) => fill(texts.lines.hintLetter, { letter: letterInSentence(char), path: path(char) }),
+    teach: ({ char, presses }) =>
+      fill(texts.teach[char] ?? texts.teach.default, { letter: letterInSentence(char), path: path(char), times: texts.times[presses] }),
+  }
+
+  return {
+    title: texts.title,
+    line: (slot, vars = {}) => (special[slot] ? special[slot](vars) : fill(texts.lines[slot], vars)),
+    level: (id) => texts.levels[id],
+    scene: (level, part) => texts.levels[level][part].map((_, index) => sceneLine(level, part, index)),
+    speaker,
+    voiceOf: (name) => (name ? texts.voices[name] : null),
+    rank: (xp) => texts.ranks.filter((rank) => xp >= rank.xp).at(-1).name,
+    path,
+    direction,
+  }
+}

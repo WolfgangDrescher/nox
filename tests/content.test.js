@@ -1,0 +1,122 @@
+import { describe, it, expect } from 'vitest'
+import { content, curriculum, mechanics, sound, texts, layout, story } from './helpers.js'
+import { allLevels, keysUpTo, keysBefore, isTypeable, wordPool } from '../app/core/planner.js'
+import { midiOfKey, frequencyOfMidi, panOfColumn } from '../app/core/tuning.js'
+
+describe('Lehrplan', () => {
+  it('verlangt in jedem Wort nur freigeschaltete Tasten', () => {
+    for (const level of allLevels(mechanics)) {
+      const unlocked = keysUpTo(content, level.id)
+      const { words, bursts } = curriculum.levels[level.curriculum]
+      for (const text of [...words, ...bursts]) {
+        expect(isTypeable(text, unlocked), `${level.id}: ${text}`).toBe(true)
+      }
+    }
+  })
+
+  it('bietet beim ersten Durchlauf für jede Tastengruppe mit Wörtern auch tippbare an', () => {
+    for (const level of allLevels(mechanics).filter((entry) => entry.type === 'mission')) {
+      const known = keysBefore(content, level.id)
+      const reached = new Set()
+      for (const group of curriculum.levels[level.curriculum].keyGroups) {
+        known.push(...group)
+        wordPool(curriculum, level.curriculum, known).forEach((item) => reached.add(item.text))
+      }
+      expect(reached.size).toBe(curriculum.levels[level.curriculum].words.length + curriculum.levels[level.curriculum].bursts.length)
+    }
+  })
+
+  it('kennt jede Taste des Lehrplans auf der Tastatur und jedes Wort nur einmal', () => {
+    for (const { keyGroups, words } of Object.values(curriculum.levels)) {
+      for (const char of keyGroups.flat()) expect(layout.keyByChar(char), char).toBeDefined()
+      expect(new Set(words).size).toBe(words.length)
+    }
+  })
+})
+
+describe('Story-Daten', () => {
+  it('haben Texte für jedes Level und jede Stage', () => {
+    for (const level of allLevels(mechanics)) {
+      for (const field of ['name', 'place', 'before', 'after']) expect(texts.levels[level.id][field], `${level.id}.${field}`).toBeTruthy()
+      expect(texts.stages[level.stage].name).toBeTruthy()
+    }
+  })
+
+  it('beschreiben den Weg zu einer Taste vom Finger aus', () => {
+    expect(story.path('f')).toBe('Linker Zeigefinger, auf der Kerbe')
+    expect(story.path('ö')).toBe('Rechter kleiner Finger, liegt schon drauf')
+    expect(story.path('e')).toBe('Linker Mittelfinger, eine Reihe nach oben')
+    expect(story.path('g')).toBe('Linker Zeigefinger, eine Taste zur Mitte')
+    expect(story.path('z')).toBe('Rechter Zeigefinger, eine Reihe nach oben, eine Taste zur Mitte')
+    expect(story.path('ä')).toBe('Rechter kleiner Finger, eine Taste nach außen')
+  })
+
+  it('sagen, in welcher Richtung die richtige Taste liegt', () => {
+    expect(story.direction('s', 'd')).toBe('Eine Taste weiter rechts.')
+    expect(story.direction('l', 'j')).toBe('2 Tasten weiter links.')
+    expect(story.direction('d', 'k')).toBe('Andere Hand.')
+    expect(story.direction('d', 'e')).toBe('Eine Reihe höher.')
+  })
+
+  it('buchstabieren Silbenstöße und sprechen Wörter am Stück', () => {
+    expect(story.line('word', { text: 'jö', spell: true })).toBe('j, ö')
+    expect(story.line('word', { text: 'kajak', spell: false })).toBe('kajak')
+  })
+})
+
+describe('Tonbelegung', () => {
+  const { tuning, stereo } = sound
+  const chromatic = tuning.maps.chromatic
+  const midi = (char, map = chromatic) => midiOfKey(layout.keyByChar(char), map)
+  const allChars = layout.rows.flatMap((row) => row.keys.map(([, char]) => char))
+
+  it('vergibt in jeder Tonbelegung auf der ganzen Tastatur keinen Ton doppelt', () => {
+    for (const [name, map] of Object.entries(tuning.maps)) {
+      const notes = allChars.map((char) => midi(char, map))
+      expect(new Set(notes).size, name).toBe(notes.length)
+    }
+  })
+
+  it('lässt in jeder Tonbelegung die Grundreihe nach rechts steigen und J auf dem Kammerton', () => {
+    for (const [name, map] of Object.entries(tuning.maps)) {
+      const notes = [...'asdfghjklöä'].map((char) => midi(char, map))
+      expect(notes, name).toEqual([...notes].sort((a, b) => a - b))
+      expect(midi('j', map), name).toBe(69)
+    }
+    expect(tuning.maps[tuning.defaultMap]).toBeDefined()
+  })
+
+  it('verrät chromatisch mit dem Tonnamen die Spalte und mit der Oktave die Reihe', () => {
+    for (const [upper, home, lower] of ['qay', 'wsx', 'edc', 'ujm']) {
+      expect(midi(upper) - midi(home)).toBe(12)
+      expect(midi(home) - midi(lower)).toBe(12)
+    }
+    expect(midi('s') - midi('a')).toBe(1)
+  })
+
+  it('bleibt pentatonisch in jeder Reihe bei fünf Tönen pro Oktave', () => {
+    for (const row of ['qwertzuiop', 'asdfghjklö', 'yxcvbnm']) {
+      expect(new Set([...row].map((char) => midi(char, tuning.maps.pentatonic) % 12)).size, row).toBe(5)
+    }
+  })
+
+  it('stimmt gleichstufig auf den gewählten Kammerton', () => {
+    expect(frequencyOfMidi(69, 442)).toBe(442)
+    expect(frequencyOfMidi(57, 440)).toBeCloseTo(220)
+  })
+
+  it('verteilt die Tasten von links nach rechts, nie hart auf einem Ohr', () => {
+    const pans = [...'asdfghjklö'].map((char) => panOfColumn(layout.keyByChar(char).column, stereo))
+    expect(pans).toEqual([...pans].sort((a, b) => a - b))
+    expect(Math.max(...pans.map(Math.abs))).toBeLessThanOrEqual(stereo.maxPan)
+    expect(panOfColumn(0, stereo, true)).toBe(-panOfColumn(0, stereo))
+  })
+
+  it('hat für jedes Geräusch der Spiellogik eine Klangbeschreibung', () => {
+    const used = ['error', 'errorSoft', 'dry', 'press', 'spawn', 'kill', 'zap', 'loot', 'comboUp', 'comboBreak', 'lock', 'empty', 'reload', 'collapse', 'impact', 'start', 'charged', 'impulse', 'finale', 'spawnFast']
+    for (const name of used) expect(sound.sfx[name], name).toBeDefined()
+    for (const layers of Object.values(sound.sfx)) {
+      for (const layer of layers) expect(layer.noise ? layer.q : layer.partials).toBeDefined()
+    }
+  })
+})
