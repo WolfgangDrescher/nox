@@ -91,7 +91,7 @@ Nicht automatisiert prüfbar, bitte am Zielgerät (Windows, JAWS, Chrome oder Ed
 2. **Virtueller Cursor**: In der Spielfläche meldet JAWS höchstens «Spiel läuft». Buchstabentasten lösen keine JAWS-Schnellnavigation aus (H, B, K springen nicht zu Überschriften, Schaltern, Links).
 3. **Tastenecho**: Beim ersten Start fragt das Spiel, ob eine fremde Stimme mitspricht. Mit eingeschaltetem Echo «ja» antworten und prüfen, ob der Hinweis im Hauptmenü erscheint.
 4. **Anleitung zum Abschalten**: Schritte unter «Hilfe für Eltern» nachvollziehen. Stimmen die Tastenkürzel (JAWS-Taste+2, JAWS-Taste+6) und der Name der Einstellung in der installierten JAWS-Version? Danach Spielstand zurücksetzen oder Hörtest erneut prüfen: Echo weg?
-5. **Escape, Tabulator, Rücktaste**: Kommen alle drei im Spiel an? Escape öffnet die Pause (Fokus auf «Weiterspielen», JAWS liest den Stand), Tabulator sagt Ort, Rang, Combo, Schild und Rekord an, Rücktaste wiederholt die letzte Ansage. Wechselt die Rücktaste nicht die Seite?
+5. **Escape, Tabulator, Rücktaste**: Kommen alle drei im Spiel an? Escape öffnet die Pause (Fokus auf «Weiterspielen», JAWS liest den Stand), ein zweites Escape führt ins Hauptmenü. Auf jeder anderen Seite führt Escape direkt ins Hauptmenü, egal wo der Fokus steht. Tabulator sagt Ort, Rang, Combo, Schild und Rekord an, Rücktaste wiederholt die letzte Ansage. Wechselt die Rücktaste nicht die Seite?
 6. **Strg**: Schneidet die Spielansage ab, ohne dass JAWS etwas anderes tut.
 7. **Elternanzeige**: Mit dem virtuellen Cursor durch Menü und Pause gehen. JAWS und Braillezeile dürfen die Tastatur-Anzeige und die Live-Werte nicht finden.
 8. **Braillezeile im Run**: Zeigt nur «Spiel läuft», keine Wörter, keine Punkte.

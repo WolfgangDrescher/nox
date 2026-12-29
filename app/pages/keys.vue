@@ -31,16 +31,25 @@ function quizKeys() {
 }
 
 function onDown(input) {
-  if (input.kind === 'control' && input.action === 'pause') return navigateTo('/')
+  // Escape gehört der Zurück-Taste der Seite
+  if (input.kind === 'control' && input.action === 'pause') return
+  focusArea()
   explorer.keyDown(input)
   shown.value = explorer.view()
 }
+
+useBackKey(() => navigateTo('/'))
+
+// JAWS reicht Tasten nur durch, solange der Fokus auf der Spielfläche steht
+const focusArea = () => { if (running.value) area.value?.focus() }
 
 async function begin() {
   game.unlock()
   const { world } = game.content.mechanics.stages[0]
   explorer = createExplorer({ world, story: game.story, audio: game.audio, voice: game.voice, rng: Math.random, quizKeys })
   running.value = true
+  // Am Dokument, damit die Tasten auch ankommen, wenn der Fokus die Spielfläche verlassen hat
+  detachInput = attachInput(document, game.layout, { onDown, onUp: () => {} })
   await nextTick()
   area.value.focus()
   explorer.start()
@@ -75,13 +84,14 @@ const mode = computed(() => {
 onMounted(async () => {
   game = useGame()
   drawBoard()
-  detachInput = attachInput(area.value, game.layout, { onDown, onUp: () => {} })
-  if (game.audio) return begin()
+  window.addEventListener('focus', focusArea)
+  if (game.audio || canPlaySound()) return begin()
   await nextTick()
   startButton.value.$el.focus()
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('focus', focusArea)
   detachInput?.()
   explorer?.stop()
 })
@@ -91,7 +101,10 @@ onBeforeUnmount(() => {
   <UContainer as="main" class="max-w-5xl space-y-6 py-8">
     <h1>{{ texts.exploreArea }}</h1>
 
-    <UButton v-if="!running" ref="startButton" size="xl" @click="begin">Tonlabor starten</UButton>
+    <div v-if="!running" class="flex flex-wrap gap-3">
+      <UButton ref="startButton" size="xl" @click="begin">Tonlabor starten</UButton>
+      <UButton to="/" size="xl" color="neutral" variant="outline" aria-keyshortcuts="Escape">Zurück zum Hauptmenü (Escape)</UButton>
+    </div>
 
     <div v-show="running" ref="area" class="play-area" role="application" tabindex="0" :aria-label="texts.exploreArea" />
 

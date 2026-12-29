@@ -7,6 +7,7 @@ import texts from '~/data/story.json'
 useHead({ title: `Statistik – ${texts.title}` })
 
 const heading = ref(null)
+useBackKey(() => navigateTo('/'))
 const game = shallowRef(null)
 onMounted(() => {
   game.value = useGame()
@@ -65,7 +66,7 @@ const figures = computed(() => {
 <template>
   <UContainer as="main" class="max-w-5xl space-y-8 py-8">
     <h1 ref="heading" tabindex="-1">Statistik</h1>
-    <p><UButton to="/" color="neutral" variant="outline">Zurück zum Hauptmenü</UButton></p>
+    <p><UButton to="/" color="neutral" variant="outline" aria-keyshortcuts="Escape">Zurück zum Hauptmenü (Escape)</UButton></p>
 
     <template v-if="stats">
       <section class="space-y-3">

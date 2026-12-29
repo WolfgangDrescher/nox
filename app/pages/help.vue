@@ -5,13 +5,14 @@ import texts from '~/data/story.json'
 useHead({ title: `Hilfe für Eltern – ${texts.title}` })
 
 const heading = ref(null)
+useBackKey(() => navigateTo('/'))
 onMounted(() => heading.value.focus())
 </script>
 
 <template>
   <UContainer as="main" class="prose max-w-5xl py-8">
     <h1 ref="heading" tabindex="-1">Hilfe für Eltern</h1>
-    <p><UButton to="/" color="neutral" variant="outline">Zurück zum Hauptmenü</UButton></p>
+    <p><UButton to="/" color="neutral" variant="outline" aria-keyshortcuts="Escape">Zurück zum Hauptmenü (Escape)</UButton></p>
 
     <h2>Tastenecho von JAWS ausschalten</h2>
     <p>
@@ -39,7 +40,7 @@ onMounted(() => heading.value.focus())
 
     <h2>Tasten im Spiel</h2>
     <ul>
-      <li>Escape: Pause mit Menü</li>
+      <li>Escape: ein Schritt zurück. Im Spiel in die Pause, aus der Pause und von jeder anderen Seite ins Hauptmenü</li>
       <li>Tabulator: Ansage von Ort, Rang, Combo, Schild und Rekord</li>
       <li>Rücktaste: letzte Ansage wiederholen</li>
       <li>Strg: laufende Ansage abschneiden</li>

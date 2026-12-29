@@ -119,6 +119,9 @@ function confirmReset() {
   closeReset('Der Spielstand wurde gelöscht. Das Spiel beginnt von vorn.')
 }
 
+// Escape bricht zuerst die Rückfrage ab, sonst geht es ins Menü
+useBackKey(() => (isConfirmingReset.value ? closeReset('Abgebrochen. Es wurde nichts gelöscht.') : navigateTo('/')))
+
 onMounted(() => {
   game = useGame()
   readSettings()
@@ -135,7 +138,7 @@ onBeforeUnmount(() => {
 <template>
   <UContainer as="main" class="max-w-3xl space-y-6 py-8">
     <h1 ref="heading" tabindex="-1">Einstellungen</h1>
-    <UButton to="/" color="neutral" variant="outline">Zurück zum Hauptmenü</UButton>
+    <UButton to="/" color="neutral" variant="outline" aria-keyshortcuts="Escape">Zurück zum Hauptmenü (Escape)</UButton>
 
     <UCard>
       <template #header><h2>Stimme</h2></template>
@@ -196,7 +199,6 @@ onBeforeUnmount(() => {
           class="space-y-4 rounded-lg border border-error p-4"
           aria-labelledby="reset-title"
           @submit.prevent="confirmReset"
-          @keydown.esc="closeReset('Abgebrochen. Es wurde nichts gelöscht.')"
         >
           <p id="reset-title">
             <strong>Wirklich den ganzen Spielstand löschen?</strong>
