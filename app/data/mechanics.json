@@ -179,6 +179,8 @@
   "impulse": {
     "killsToCharge": 8,
     "remindEveryMs": 7000,
-    "urgentDistance": 0.35
+    "urgentDistance": 0.35,
+    "lessonHintAfterKeys": 3,
+    "lessonResumeMs": 1500
   }
 }

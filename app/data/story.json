@@ -167,7 +167,9 @@
     "status": "{place}. Rang {rank}. Combo mal {combo}. Schild {shield} Prozent. {score} Punkte. Rekord {record}.",
     "dronesIntro": "Sie kommen näher. Je schneller es pulst, desto näher sind sie. Der Ton verrät dir, welche Taste sie trifft.",
     "twoAtOnce": "Jetzt kommen zwei Sonden gleichzeitig. Du hörst zwei Töne. Die lautere ist näher, und du entscheidest, welche zuerst dran ist.",
-    "impulseReady": "Impuls geladen. Die Leertaste fegt alles weg, was gerade anfliegt.",
+    "impulseLesson": "Halt, kurz zuhören. Dein Impuls ist geladen. Das passiert nach acht Abschüssen. Er fegt alles weg, was gerade anfliegt. Ich halte den Anflug an, bis du ihn ausprobiert hast. Drück die Leertaste.",
+    "impulseTry": "Die Leertaste. Das ist die lange Taste ganz unten, unter deinen Daumen.",
+    "impulseLearned": "Das war der Impuls. Nach acht Abschüssen ist er wieder geladen. Vergisst du ihn, erinnert dich dieses Geräusch.",
     "finaleAgain": "Diesen Antrieb erkenne ich sofort. Erebos. Schon wieder.",
     "chatter": [
       "Na, Wachposten, wieder wach? Ich habe dir ein paar Sonden dagelassen. Die reden nicht, die klingen nur. Hör gut hin.",

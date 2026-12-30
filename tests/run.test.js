@@ -269,12 +269,12 @@ describe('Anflug', () => {
 
   it('lädt mit Abschüssen den Impuls, der mit der Leertaste alles im Anflug abräumt', () => {
     const kills = mechanics.impulse.killsToCharge
-    const game = startRun([drones(['f'], kills), drones(['f', 'j'], 2, 2)], { said: ['twoAtOnce'] })
+    const game = startRun([drones(['f'], kills), drones(['f', 'j'], 2, 2)], { said: ['twoAtOnce', 'impulseLesson'] })
     expect(names(game.press(SPACE), 'sfx')).toEqual(['dry'])
     let last = []
     for (let i = 0; i < kills; i++) { last = game.press('f'); game.wait(900) }
     expect(names(last, 'sfx')).toContain('charged')
-    expect(names(last, 'say')).toEqual(['impulseReady'])
+    expect(names(last, 'say')).toEqual([])
     expect(game.run.snapshot()).toMatchObject({ charged: true, kind: 'wave' })
     expect(game.run.snapshot().enemies.length).toBe(2)
     expect(names(game.press(SPACE), 'sfx')).toEqual(['impulse'])
@@ -283,9 +283,35 @@ describe('Anflug', () => {
     expect(game.result()).toBeDefined()
   })
 
+  it('führt den ersten geladenen Impuls ein: Der Anflug steht, bis die Leertaste ihn abgefeuert hat', () => {
+    const kills = mechanics.impulse.killsToCharge
+    const game = startRun([drones(['f'], kills + 2)], { said: ['twoAtOnce'] })
+    let last = []
+    for (let i = 0; i < kills; i++) { last = game.press('f'); game.wait(900) }
+    expect(names(last, 'say')).toEqual(['impulseLesson'])
+    expect(names(last, 'flag')).toContain('said:impulseLesson')
+    const held = game.run.snapshot().enemies
+    expect(held.length).toBe(1)
+    game.wait(mechanics.enemies.droneApproachMs * 2)
+    expect(game.run.snapshot().enemies[0].distance).toBe(held[0].distance)
+    expect(game.run.snapshot().shield).toBe(100)
+    const wrong = [game.press('f'), game.press('f'), game.press('f')].flat()
+    expect(names(wrong, 'sfx')).toEqual(['dry', 'dry', 'dry'])
+    expect(names(wrong, 'say')).toEqual(['impulseTry'])
+    const fired = game.press(SPACE)
+    expect(names(fired, 'sfx')).toEqual(['impulse'])
+    expect(names(fired, 'say')).toEqual(['impulseLearned'])
+    expect(names(game.spoken(), 'sfx')).toEqual(['chargedIdle'])
+    game.wait(3000)
+    expect(game.run.snapshot().enemies.length).toBe(1)
+    game.press('f')
+    game.wait(1000)
+    expect(game.result()).toMatchObject({ errors: 0, arrivals: 0 })
+  })
+
   it('erinnert mit einem Geräusch an den geladenen Impuls, dringlicher, wenn etwas nah ist', () => {
     const kills = mechanics.impulse.killsToCharge
-    const game = startRun([drones(['f'], kills), drones(['f', 'j'], 2, 2)], { said: ['twoAtOnce', 'impulseReady'] })
+    const game = startRun([drones(['f'], kills), drones(['f', 'j'], 2, 2)], { said: ['twoAtOnce', 'impulseLesson'] })
     for (let i = 0; i < kills; i++) { game.press('f'); game.wait(900) }
     expect(game.run.snapshot().charged).toBe(true)
     const heard = []

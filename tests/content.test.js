@@ -141,3 +141,10 @@ describe('Klangseite', () => {
     for (const name of new Set(used)) expect(explained).toContain(name)
   })
 })
+
+describe('Impuls', () => {
+  it('nennt in der Einführung die Zahl der Abschüsse, die ihn wirklich laden', () => {
+    const word = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn'][mechanics.impulse.killsToCharge]
+    for (const slot of ['impulseLesson', 'impulseLearned']) expect(texts.lines[slot]).toContain(`${word} Abschüssen`)
+  })
+})

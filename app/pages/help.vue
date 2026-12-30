@@ -46,6 +46,7 @@ onMounted(() => heading.value.focus())
       <li>Strg: laufende Ansage abschneiden</li>
       <li>Enter nach einem Run: sofort der nächste</li>
       <li>F und J gleichzeitig: nachladen</li>
+      <li>Leertaste: den Impuls abfeuern, sobald er geladen ist</li>
     </ul>
 
     <h2>Wenn etwas nicht klappt</h2>

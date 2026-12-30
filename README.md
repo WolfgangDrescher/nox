@@ -4,7 +4,7 @@ Ein Audio-Game für blinde Spieler. Gesteuert wird ausschliesslich über die Tas
 
 Stand: Systemcheck, Stage 1 mit Mission 1 (Grundreihe), Blitzrunde und Mission 2 (E, längere Wörter, schnelle Jäger).
 
-Spielprinzip: Gegner fliegen hörbar an und pulsen mit dem Ton ihrer nächsten Taste, je näher, desto lauter und schneller. Jeder Treffer wirft sie zurück, der letzte Buchstabe zerstört sie. Neue Tasten kommen als neue Geschütze im Gefecht dazu. Abschüsse laden einen Impuls (Leertaste), jede Mission endet mit einem Schlusskampf gegen den Gegenspieler Erebos.
+Spielprinzip: Gegner fliegen hörbar an und pulsen mit dem Ton ihrer nächsten Taste, je näher, desto lauter und schneller. Jeder Treffer wirft sie zurück, der letzte Buchstabe zerstört sie. Neue Tasten kommen als neue Geschütze im Gefecht dazu. Abschüsse laden einen Impuls (Leertaste); beim ersten Mal hält das Spiel den Anflug an, erklärt ihn und wartet, bis er abgefeuert ist. Danach erinnert ein Geräusch an den geladenen Impuls. Jede Mission endet mit einem Schlusskampf gegen den Gegenspieler Erebos.
 
 Die Oberfläche (Menü, Einstellungen, Hilfe, Elternanzeige) ist mit Nuxt UI gebaut, ohne Webfonts und mit fest eingebauten Icons, damit alles offline läuft. Die Spielfläche selbst bleibt ein schlichtes Element mit `role="application"`.
 

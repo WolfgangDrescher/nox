@@ -250,6 +250,11 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
     enemy.nextPulseAt = now + Math.max(interval, chars.length * enemyRules.melodyStepMs + (chars.length > 1 ? enemyRules.melodyGapMs : 0))
   }
 
+  // Stehender Anflug: Die Gegner bleiben hörbar, kommen aber nicht näher
+  function pulseWhileHeld(now) {
+    for (const enemy of local.enemies) if (now >= enemy.nextPulseAt) pulse(enemy, now)
+  }
+
   function arrive(enemy) {
     state.arrivals += 1
     enemy.distance = enemyRules.bounceTo
@@ -268,12 +273,50 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
     } else if (!local.queue.length) advanceAfter(now, timing.afterWordMs)
   }
 
+  // Liefert true, wenn der Impuls gerade voll geworden ist
   function addCharge() {
-    if (state.charge >= impulseRules.killsToCharge) return
+    if (state.charge >= impulseRules.killsToCharge) return false
     state.charge += 1
-    if (state.charge < impulseRules.killsToCharge) return
+    if (state.charge < impulseRules.killsToCharge) return false
     sfx('charged')
-    sayOnce('impulseReady', true)
+    return true
+  }
+
+  // Erster geladener Impuls im Spielstand: Der Anflug steht still, bis die Leertaste ihn abgefeuert hat.
+  // Ist nichts im Anflug, kommt der nächste Gegner vor, damit es etwas wegzufegen gibt.
+  function startImpulseLesson(now) {
+    if (!sayOnce('impulseLesson', true)) return
+    local.lesson = 'try'
+    local.lessonWrong = 0
+    advanceAt = null
+    if (local.enemies.length || !local.queue.length || local.queue[0].type === 'teach') return
+    const enemy = createEnemy(local.queue.shift(), now)
+    enemy.announced = true
+    local.enemies.push(enemy)
+    sfx(enemy.fast ? 'spawnFast' : 'spawn', enemy.chars[0])
+  }
+
+  function impulseLessonKey(key, now) {
+    if (local.lesson === 'learned') return endImpulseLesson(now)
+    if (key.code !== 'Space') {
+      sfx('dry')
+      local.lessonWrong += 1
+      if (local.lessonWrong % impulseRules.lessonHintAfterKeys === 0) say('impulseTry')
+      return
+    }
+    fireImpulse(now)
+    advanceAt = null
+    local.lesson = 'learned'
+    say('impulseLearned', {}, true)
+  }
+
+  // Zum Schluss erklingt die Erinnerung, die der Satz davor ankündigt
+  function endImpulseLesson(now) {
+    local.lesson = null
+    sfx('chargedIdle')
+    local.spawnAt = now + impulseRules.lessonResumeMs
+    if (local.enemies.length) announceNext(now)
+    else if (!local.queue.length) advanceAfter(now, impulseRules.lessonResumeMs)
   }
 
   function destroy(enemy, now) {
@@ -288,8 +331,9 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
       state.shield = Math.min(shieldRules.max, state.shield + shieldRules.flawlessRegen)
       setMultiplier(comboRules.pointsPerStepMission)
     }
-    addCharge()
+    const charged = addCharge()
     removeEnemy(enemy, now)
+    if (charged) startImpulseLesson(now)
   }
 
   function hitEnemy(enemy, now) {
@@ -515,6 +559,7 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
           lastDrone: null,
           stumbleUntil: null,
           swallowed: 0,
+          lesson: null,
           chatterUntil: step.chatter ? now + enemyRules.chatterMs : 0,
         })
         if (step.finale) sfx('finale')
@@ -523,15 +568,20 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
         showEnemies()
       },
       prompt(now) {
+        if (local.lesson) return say(local.lesson === 'try' ? 'impulseTry' : 'impulseLearned')
         const enemy = focusedEnemy()
         if (enemy) announce(enemy, now)
       },
-      spoken(now) { announceNext(now) },
+      spoken(now) {
+        if (local.lesson === 'learned') endImpulseLesson(now)
+        else if (!local.lesson) announceNext(now)
+      },
       key(key, now) {
         if (state.needsRestart) return handleRestart(key, now)
-        if (key.code === 'Space') fireImpulse(now)
+        if (local.lesson) impulseLessonKey(key, now)
+        else if (key.code === 'Space') fireImpulse(now)
         else if (local.enemies.length) this.shoot(key, now)
-        announceNext(now)
+        if (!local.lesson) announceNext(now)
         showEnemies()
       },
       shoot(key, now) {
@@ -551,6 +601,7 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
         const elapsed = Math.min(MAX_TICK_MS, now - local.lastTickAt)
         local.lastTickAt = now
         if (state.needsRestart) return
+        if (local.lesson) return pulseWhileHeld(now)
         endStumble(now)
         for (const enemy of [...local.enemies]) {
           if (!enemy.waits) enemy.distance -= enemy.speed * elapsed

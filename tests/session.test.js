@@ -58,6 +58,10 @@ async function playByEar(game, begin, { slipEvery = 0 } = {}) {
       await game.wait(400)
       for (const char of 'asd') await game.press(keyOf(char))
     } else if (text === texts.lines.echoQuestion) await game.press(SPACE)
+    else if (text === texts.lines.impulseLesson || text === texts.lines.impulseTry) {
+      await game.wait(350)
+      await game.press(SPACE)
+    }
     else if (TEACH.test(text)) {
       const [, times, letter] = text.match(TEACH)
       await type(Array(TIMES[times]).fill(letter.toLowerCase()))
@@ -104,6 +108,9 @@ describe('Durchlauf nur nach Gehör', () => {
     expect(said.indexOf(texts.lines.dronesIntro)).toBeLessThan(said.indexOf(texts.lines.wordsIntro))
     expect(said).toContain(texts.lines.twoAtOnce)
     expect(said).toContain(texts.lines.reloadFirst)
+    expect(said.indexOf(texts.lines.impulseLesson)).toBeLessThan(said.indexOf(texts.lines.impulseLearned))
+    expect(game.heard.filter((entry) => entry.name === 'impulse').length).toBeGreaterThan(0)
+    expect(game.save.flags['said:impulseLesson']).toBe(true)
     const erebosLines = game.heard.filter((entry) => entry.character)
     expect(erebosLines.map((entry) => entry.text)).toEqual(['finale', 'after'].flatMap((part) =>
       story.scene('s1l1', part).filter((line) => line.voice === 'erebos').map((line) => line.text)))
