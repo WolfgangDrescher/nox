@@ -1,0 +1,75 @@
+# AGENTS.md
+
+Notes for coding agents working in this repository. What the game is and how voice clips, sounds and saves work in detail is described in `README.md` (German); this file only covers what to respect when changing things.
+
+## Project
+
+Nox is an audio game for a blind child that teaches touch typing along the way. Target device: a Windows laptop with JAWS, a German QWERTZ keyboard (ISO), Chrome or Edge. The player has absolute pitch: every key has a fixed tone.
+
+Nuxt 4 with `srcDir` `app/`, plain JavaScript (no TypeScript), built statically with `nuxt generate`, works offline as a PWA. The interface uses Nuxt UI and Tailwind 4.
+
+## Commands
+
+```sh
+npm install
+npm run dev          # development, all missions are unlocked in the menu
+npm test             # Vitest, must pass before every commit
+npm run generate     # static site into .output/public, must build without errors
+npm run voice:check  # checks that all voice clips are current
+```
+
+## Non-negotiable rules
+
+Controls and accessibility:
+
+- Everything works with the keyboard alone. Escape leads back from every page and every focus state (`useBackKey`); in the game it opens the pause first.
+- During a run only the game speaks, in the menus only the screen reader. No live regions (`aria-live`, `role="alert"`) in the game.
+- The play area is a plain element with `role="application"`; the Braille display only ever gets a fixed label, never words or scores.
+- The parents' display is `aria-hidden`.
+- No F keys. Keys are read by physical position (`app/core/input.js`).
+- The game pauses when it loses focus.
+
+Sound:
+
+- Every key keeps its tone. Tone maps and sound effects are data in `app/data/sound.json`, none of it belongs in code.
+- The error sound is unpitched, followed by the hint tone of the correct key.
+- Every sound effect triggered by `run.js` or `session.js` needs an entry in `app/data/soundGuide.json` (a test checks this).
+
+Offline and data:
+
+- No network requests at runtime: no web fonts, no icons from a server, no analytics.
+- The save lives under the single localStorage key `nox.save` with a version number. New fields get a reader in `app/core/storage.js` so that older, newer and damaged saves stay readable; a change of format needs a migration.
+
+## Structure
+
+- `app/core/`: the game core as framework-free ES modules, testable without a browser. No Vue, and no DOM outside `audio.js`, `voice.js`, `clipPlayer.js`, `input.js` and `storage.js`. `run.js` is a state machine that emits effects; `session.js` carries them out.
+- `app/data/`: all content as JSON. Texts in `story.json`, the curriculum in `curriculum.json`, the numbers of the mechanics in `mechanics.json`. New texts, words and tuning values go there, not into code.
+- `app/pages/`, `app/composables/`: Vue only as a thin shell around the core.
+- `scripts/`: building and checking the voice clips.
+- `tests/`: Vitest. New logic in the core gets a test.
+
+## Voice clips
+
+- The clips in `public/voice/` and the manifest `app/data/voice.json` are built only by the repository owner with `npm run voice` and then committed. Agents do not call the speech service, do not create clips and do not edit `voice.json` by hand.
+- The API key lives only in the local `.env` and belongs neither in the repository nor in the GitHub Action.
+- Any change to a spoken text, a practice word or `scripts/voice.config.json` makes clips stale, and the Action then fails at `voice:check`. Mention such changes in your report, with the number of affected clips from `npm run voice -- --dry-run`.
+- The mood of a line is set on the line in `story.json` (`mood`), and so is a speaker other than the narrator (`voice`).
+
+## Code style
+
+- Plain JavaScript, ES modules, small functions with descriptive names. A simple, minimal architecture over abstraction in advance.
+- Identifiers in English. Comments and all interface texts in German.
+- Comments short and precise, two lines at most. If code needs a long comment, its structure is usually wrong.
+- No comments in the `<template>` of Vue files.
+- Build the interface from Nuxt UI components; custom CSS only where no component fits.
+
+## Git
+
+- The main branch is `master`. Do not push: deliver changes as one patch file with all commits since `origin/master` (`git format-patch`).
+- Commit messages in English, imperative mood, normally without a body.
+- No fixup commits: fold corrections to unpublished commits into the commit they belong to. On top of published commits, add a new commit.
+- An agent appears neither as author nor as co-author and leaves no reference to itself in commits.
+
+## What cannot be checked automatically
+
+Tests and the build say nothing about how something sounds or how JAWS behaves. When you change sound, speech output or focus behaviour, say honestly in your report what was measured and what was not heard or checked on the target device. The checklist for testing with JAWS is at the end of `README.md`.
