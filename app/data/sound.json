@@ -6,7 +6,7 @@
       443
     ],
     "defaultReference": 442,
-    "defaultMap": "chromatic",
+    "defaultMap": "pentatonic",
     "maps": {
       "chromatic": {
         "label": "Halbtöne: jede Spalte ein eigener Halbton, jede Reihe eine Oktave höher",
