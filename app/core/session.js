@@ -138,7 +138,9 @@ export function createSession({ content, layout, story, save, persist, audio, vo
     persist()
 
     const unlocked = availableLevels(content, save).filter((level) => !openBefore.includes(level.id))
-    const nextId = unlocked[0]?.id ?? (isTutorial ? recommendedLevel(content, save) : id)
+    // Enter führt zum nächsten noch nie gespielten offenen Level, sonst wiederholt es dieses; zum Tutorial führt es nie
+    const unplayed = availableLevels(content, save).find((level) => level.type !== 'tutorial' && !save.progress.done[level.id])
+    const nextId = unplayed?.id ?? (isTutorial ? recommendedLevel(content, save) : id)
     const summary = [story.line(isTutorial ? 'crewEnd' : type === 'blitz' ? 'blitzEnd' : 'missionEnd', result)]
     if (result.collapses) summary.push(story.line('collapses', result))
     if (result.impulseUnused) summary.push(story.line('impulseUnused'))

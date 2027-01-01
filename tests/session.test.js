@@ -318,8 +318,22 @@ describe('Sitzung', () => {
     expect(game.save.playtime['2026-01-01']).toBeLessThan(60)
   })
 
-  it('startet nach dem Run mit Enter sofort neu', async () => {
+  it('führt nach dem Run mit Enter zum nächsten noch nie gespielten offenen Level, nie zum Tutorial', async () => {
     const game = createTestGame({ save: trainedSave() })
+    await playByEar(game, () => game.session.start('s1l1'))
+    expect(game.said().at(-1)).toBe('Enter: Blitzrunde: Trümmerfeld. Escape: Menü.')
+    game.save.progress.done.s1l1b = true
+    await playByEar(game, () => game.session.start('s1l1'))
+    expect(game.said().at(-1)).toBe('Enter: Mission 2: Notstrom. Escape: Menü.')
+    const before = game.said().length
+    await playByEar(game, () => game.press(ENTER))
+    expect(game.said().slice(before)).toEqual(expect.arrayContaining(sceneTexts('s1l2', 'before')))
+  })
+
+  it('wiederholt mit Enter dieselbe Mission, wenn alles Offene schon gespielt ist', async () => {
+    const save = trainedSave()
+    for (const level of allLevels(content.mechanics)) save.progress.done[level.id] = level.type !== 'tutorial'
+    const game = createTestGame({ save })
     await playByEar(game, () => game.session.start('s1l1'))
     const record = game.save.records.s1l1.score
     const before = game.said().length
