@@ -38,14 +38,15 @@ const stats = computed(() => {
   })
   const open = availableLevels(content, save).map((level) => level.id)
   const status = (level) => (level.done ? 'abgeschlossen' : open.includes(level.id) ? 'offen' : 'gesperrt')
-  return { ...summary, rank: story.rank(save.xp), levels: summary.levels.map((level) => ({ ...level, status: status(level) })) }
+  return { ...summary, rank: story.rank(save.xp), scrap: save.scrap, levels: summary.levels.map((level) => ({ ...level, status: status(level) })) }
 })
 
 const figures = computed(() => {
   const s = stats.value
   return [
     ['Rang', s.rank],
-    ['Punkte gesamt', s.xp],
+    ['Schrott gesammelt', `${s.xp} Kilo`],
+    ['Schrott im Lager', `${s.scrap} Kilo`],
     ['Spielzeit gesamt', duration(s.playSeconds)],
     ['Spieltage', s.daysPlayed],
     ['Tage in Folge', s.streak],

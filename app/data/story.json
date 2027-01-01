@@ -160,6 +160,7 @@
     "impulseUnused": "Der Impuls war geladen und blieb liegen. Die Leertaste feuert ihn ab.",
     "blitzStart": "Blitzrunde. Los.",
     "blitzEnd": "Zeit um. {hits} von {targets} getroffen. Wertung {grade}. {score} Punkte.",
+    "scrap": "{scrap} Kilo Schrott. Du hast jetzt {balance}.",
     "recordNew": "Neuer Rekord.",
     "recordOld": "Dein Rekord steht bei {record}.",
     "rankUp": "Befördert. Du bist jetzt {rank}.",

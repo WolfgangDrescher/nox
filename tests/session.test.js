@@ -1,21 +1,21 @@
 import { describe, it, expect } from 'vitest'
 import { createTestGame, keyOf, ENTER, SPACE, content, story, texts } from './helpers.js'
 import { createDefaultSave } from '../app/core/storage.js'
-import { availableLevels, recommendedLevel, planRun } from '../app/core/planner.js'
+import { allLevels, availableLevels, recommendedLevel, planRun } from '../app/core/planner.js'
 
 const LETTER = /^[a-zäöü]$/
 const WORD = /^[a-zäöüß]{2,}$/
 const SPELLED = /^[a-zäöü](, [a-zäöü])+$/
 const TEACH = /(zwei) Treffer\. Feuer mit ([A-ZÄÖÜ]), jetzt\.$/
 const TIMES = { zwei: 2 }
-// Länger als alle Geräusche und Sätze des Abspanns
+// Länger als das Einsammeln des Schrotts und alle Sätze des Abspanns
 const OUTRO_MS = 12000
 const CHANGES_TARGETS = ['kill', 'error', 'impulse']
 const NEIGHBOUR = { a: 's', s: 'a', d: 's', f: 'd', j: 'k', k: 'j', l: 'k', ö: 'l' }
 
 // Spielt ausschließlich nach dem, was zu hören ist: Ansagen, Töne und Geräusche.
 // slipEvery > 0 streut Fehlgriffe ein.
-async function playByEar(game, begin, { slipEvery = 0 } = {}) {
+async function playByEar(game, begin, { slipEvery = 0, outroMs = OUTRO_MS } = {}) {
   let cursor = game.heard.length
   let typed = 0
   let resaidWord = null
@@ -84,7 +84,7 @@ async function playByEar(game, begin, { slipEvery = 0 } = {}) {
     }
   }
   expect(game.session.mode()).toBe('outro')
-  await game.wait(OUTRO_MS)
+  await game.wait(outroMs)
 }
 
 const sceneTexts = (level, part) => story.scene(level, part).map((line) => line.text)
@@ -124,7 +124,8 @@ describe('Durchlauf nur nach Gehör', () => {
     expect(game.save.settings.swapSides).toBe(false)
     expect(game.save.progress.done.s1l1).toBe(true)
     expect(game.save.records.s1l1.score).toBeGreaterThan(0)
-    expect(game.save.xp).toBe(game.save.records.s1l1.score)
+    expect(game.save.xp).toBe(game.save.scrap)
+    expect(game.save.scrap).toBeGreaterThan(0)
     expect(game.save.playtime['2026-01-01']).toBeGreaterThan(20)
     for (const char of 'fjdkaslö') expect(game.save.learner.keys[char].introduced, char).toBe(true)
   })
@@ -327,6 +328,31 @@ describe('Sitzung', () => {
     await playByEar(game, () => game.session.start('s1l1'))
     expect(game.said()).toContain(`Befördert. Du bist jetzt ${texts.ranks[1].name}.`)
     expect(story.rank(save.xp)).toBe(texts.ranks[1].name)
+  })
+
+  it('schreibt den Schrott gut, zählt ihn hörbar hoch und nennt danach Menge und Guthaben', async () => {
+    const save = trainedSave()
+    save.scrap = 1000
+    const game = createTestGame({ save })
+    await playByEar(game, () => game.session.start('s1l1'))
+    const scrap = game.save.scrap - 1000
+    const { scrap: full } = allLevels(content.mechanics).find((level) => level.id === 's1l1')
+    expect(scrap).toBeGreaterThan(full * 0.5)
+    expect(scrap).toBeLessThanOrEqual(full * content.mechanics.scrap.maxShare)
+    expect(game.save.xp).toBe(scrap)
+    const names = game.heard.map((entry) => entry.name ?? entry.text)
+    const line = `${scrap} Kilo Schrott. Du hast jetzt ${1000 + scrap}.`
+    expect(names.filter((name) => name === 'scrapTick').length).toBeGreaterThan(5)
+    expect(names.indexOf('scrapDone')).toBeLessThan(names.indexOf(line))
+    expect(names.indexOf(line)).toBeGreaterThan(names.lastIndexOf('scrapTick'))
+  })
+
+  it('überspringt das Hochzählen mit einem Tastendruck und sagt die Menge sofort', async () => {
+    const game = createTestGame({ save: trainedSave() })
+    await playByEar(game, () => game.session.start('s1l1'), { outroMs: 400 })
+    expect(game.said().some((text) => text.includes('Kilo Schrott'))).toBe(false)
+    await game.press(keyOf('f'))
+    expect(game.said().at(-1)).toMatch(/^\d+ Kilo Schrott\. Du hast jetzt \d+\.$/)
   })
 })
 

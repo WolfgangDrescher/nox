@@ -5,11 +5,14 @@ import { createStats } from './stats.js'
 import { createLearnerState } from './learner.js'
 
 export const SAVE_KEY = 'nox.save'
-export const SAVE_VERSION = 1
+export const SAVE_VERSION = 2
 
 // Je Versionssprung eine Funktion: migrations[1] hebt einen Stand von Version 1 auf 2.
 // Neue Felder brauchen keinen Sprung, sie kommen beim Lesen aus dem frischen Stand dazu.
-const migrations = {}
+const migrations = {
+  // Schrott als Guthaben: Wer schon gespielt hat, bekommt seine bisherigen Punkte gutgeschrieben
+  1: (save) => ({ ...save, scrap: save.xp, version: 2 }),
+}
 
 // Unlesbarer Stand wird bis zu dieser Länge im neuen Stand aufbewahrt
 const UNREADABLE_LIMIT = 200_000
@@ -22,6 +25,7 @@ export function createDefaultSave() {
     progress: { done: {}, started: {} },
     records: {},
     xp: 0,
+    scrap: 0,
     playtime: {},
     stats: createStats(),
     history: [],
@@ -73,6 +77,7 @@ function saveReader() {
     progress: record({ done: mapOf(flag), started: mapOf(flag) }, fresh.progress),
     records: mapOf(record({ score: amount, grade: text, date: text })),
     xp: amount,
+    scrap: amount,
     playtime: mapOf(amount),
     stats: record(Object.fromEntries(Object.keys(fresh.stats).map((name) => [name, amount])), fresh.stats),
     history: listOf(record({ date: text, level: text, score: amount, grade: text, accuracy: orNull(amount) }, { accuracy: null })),

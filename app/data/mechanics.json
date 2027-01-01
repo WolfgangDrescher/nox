@@ -27,14 +27,16 @@
             "drones": 4,
             "maxActive": 2,
             "speed": 1.2
-          }
+          },
+          "scrap": 5000
         },
         {
           "id": "s1l1b",
           "type": "blitz",
           "curriculum": "s1l1",
           "requires": "s1l1",
-          "seconds": 50
+          "seconds": 50,
+          "scrap": 3000
         },
         {
           "id": "s1l2",
@@ -65,7 +67,8 @@
             "drones": 4,
             "maxActive": 2,
             "speed": 1.25
-          }
+          },
+          "scrap": 5500
         }
       ]
     }
@@ -177,7 +180,16 @@
     "fastFactor": 1.6
   },
   "scrap": {
-    "unlockMs": 900
+    "kiloPerSecond": 1800,
+    "minSeconds": 0.8,
+    "maxSeconds": 4,
+    "firstGapSeconds": 0.16,
+    "lastGapSeconds": 0.045,
+    "gapFactor": 0.93,
+    "afterCountMs": 350,
+    "unlockMs": 900,
+    "maxShare": 1.2,
+    "roundTo": 10
   },
   "impulse": {
     "killsToCharge": 8,

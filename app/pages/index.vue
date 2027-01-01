@@ -27,6 +27,8 @@ const menu = computed(() => {
     recommended,
     startLabel: `${save.flags.checked ? 'Weiterspielen' : 'Spiel starten'}: ${story.level(recommended).name}`,
     echoHeard: save.flags.echoHeard,
+    rank: story.rank(save.xp),
+    scrap: save.scrap,
     levels: allLevels(content.mechanics).map((level) => {
       // Im Dev-Modus sind alle Missionen offen, um direkt hineinzuspringen; ?locks zeigt die Sperren trotzdem
       const lock = import.meta.dev && !('locks' in route.query) ? null : lockOf(content, save, level)
@@ -71,6 +73,7 @@ onBeforeUnmount(() => window.speechSynthesis?.removeEventListener('voiceschanged
     <header>
       <h1>{{ texts.title }}</h1>
       <p class="text-muted">{{ texts.tagline }}</p>
+      <p v-if="menu">Rang: {{ menu.rank }}. Schrott: {{ menu.scrap }} Kilo.</p>
     </header>
 
     <div id="start-notes" class="space-y-3">

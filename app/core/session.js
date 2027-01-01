@@ -128,7 +128,9 @@ export function createSession({ content, layout, story, save, persist, audio, vo
 
     if (isRecord) save.records[id] = { score: result.score, grade: result.grade, date: today() }
     save.progress.done[id] = true
-    save.xp += result.score
+    const scrap = scrapOf(plan.level, result)
+    save.xp += scrap
+    save.scrap += scrap
     recordRun(save, id, result, today())
     if (type === 'mission') adjustDifficulty(save.learner, result)
     countPlaytime()
@@ -142,6 +144,7 @@ export function createSession({ content, layout, story, save, persist, audio, vo
     const narrated = (text, lead = null) => ({ text, voice: null, lead })
     // Jeder Satz einzeln, damit die mit Aufnahme auch als Aufnahme kommen
     const lines = summary.map((text) => narrated(text))
+    lines.push(narrated(story.line('scrap', { scrap, balance: save.scrap }), countUp(scrap, isRecord && record ? record.score / result.score : null)))
     lines.push(narrated(isRecord ? story.line('recordNew') : story.line('recordOld', { record: record.score })))
     if (firstTime) lines.push(...story.scene(id, 'after'))
     if (story.rank(save.xp) !== rankBefore) lines.push(narrated(story.line('rankUp', { rank: story.rank(save.xp) })))
@@ -153,6 +156,26 @@ export function createSession({ content, layout, story, save, persist, audio, vo
     mode = 'outro'
     outro = { lines, index: 0, nextId }
     speakOutro()
+  }
+
+  // Schrott misst die Leistung, nicht die Länge: der Wert des Levels mal dem Anteil am fehlerfreien Durchgang.
+  // So bringen lange Wörter und Sätze später nicht ein Vielfaches, und eine Blitzrunde nicht mehr als eine Mission.
+  function scrapOf(level, result) {
+    const share = Math.min(scrapRules.maxShare, result.ratio)
+    return Math.round((level.scrap * share) / scrapRules.roundTo) * scrapRules.roundTo
+  }
+
+  // Der Schrott wird hörbar eingesammelt: Münzklimpern, das dichter wird und mit der Menge länger dauert.
+  // beatenAt: Anteil des Einsammelns, an dem der alte Rekord fällt und ein Akzent erklingt
+  function countUp(amount, beatenAt) {
+    const seconds = Math.min(scrapRules.maxSeconds, Math.max(scrapRules.minSeconds, amount / scrapRules.kiloPerSecond))
+    const sounds = []
+    for (let at = 0, gap = scrapRules.firstGapSeconds; at < seconds; at += gap, gap = Math.max(scrapRules.lastGapSeconds, gap * scrapRules.gapFactor)) {
+      sounds.push({ name: 'scrapTick', delay: at })
+    }
+    if (beatenAt) sounds.push({ name: 'scrapMark', delay: seconds * beatenAt })
+    sounds.push({ name: 'scrapDone', delay: seconds })
+    return { sounds, ms: seconds * 1000 + scrapRules.afterCountMs }
   }
 
   // Zeilen mit Vorlauf spielen erst ihre Geräusche, der Satz folgt danach oder beim nächsten Tastendruck

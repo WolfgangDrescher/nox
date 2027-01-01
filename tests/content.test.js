@@ -150,6 +150,24 @@ describe('Impuls', () => {
   })
 })
 
+describe('Schrott', () => {
+  const levels = allLevels(content.mechanics)
+  const missions = levels.filter((level) => level.type === 'mission')
+
+  it('gibt jedem Level einen Schrottwert, der Blitzrunde weniger als einer Mission', () => {
+    for (const level of levels) expect(level.scrap, level.id).toBeGreaterThan(0)
+    const smallest = Math.min(...missions.map((level) => level.scrap))
+    for (const level of levels.filter((entry) => entry.type === 'blitz')) expect(level.scrap).toBeLessThan(smallest)
+  })
+
+  it('lässt den Schrottwert von Mission zu Mission nur mässig steigen', () => {
+    missions.slice(1).forEach((level, index) => {
+      expect(level.scrap).toBeGreaterThanOrEqual(missions[index].scrap)
+      expect(level.scrap).toBeLessThanOrEqual(missions[index].scrap * 1.25)
+    })
+  })
+})
+
 describe('Gesperrte Level', () => {
   it('nennen, was sie öffnet: erst die fehlende Mission, dann die noch unsicheren Tasten', () => {
     const save = createDefaultSave()

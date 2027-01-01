@@ -714,6 +714,7 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
           type: 'end',
           result: {
             score: state.score,
+            ratio,
             grade,
             hits: state.hits,
             errors: state.errors,

@@ -120,7 +120,7 @@ const targets = computed(() => {
     <div class="columns">
       <div>
         <h3>Fortschritt</h3>
-        <p>Rang: {{ board.rank }} ({{ board.xp }} Punkte gesamt)</p>
+        <p>Rang: {{ board.rank }} ({{ board.xp }} Kilo Schrott gesammelt)</p>
         <table>
           <thead>
             <tr><th>Mission</th><th>Stand</th><th>Rekord</th><th>Wertung</th></tr>

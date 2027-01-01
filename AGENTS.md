@@ -34,11 +34,17 @@ Sound:
 - Every key keeps its tone. Tone maps and sound effects are data in `app/data/sound.json`, none of it belongs in code.
 - The error sound is unpitched, followed by the hint tone of the correct key.
 - Every sound effect triggered by `run.js` or `session.js` needs an entry in `app/data/soundGuide.json` (a test checks this).
+- Nothing sounds like points during combat. Scrap is counted up audibly only after the mission, and any key skips the count.
 
 Offline and data:
 
 - No network requests at runtime: no web fonts, no icons from a server, no analytics.
 - The save lives under the single localStorage key `nox.save` with a version number. New fields get a reader in `app/core/storage.js` so that older, newer and damaged saves stay readable; a change of format needs a migration.
+- A new field that should start from existing progress (like scrap from the points already earned) needs a version bump and a migration, not just a default.
+
+Rewards:
+
+- Scrap is not the score. Points grow with word length, so a sentence or a blitz round would pay many times a short mission. Scrap is the level's `scrap` value in `mechanics.json` times the share of a flawless run. Every new level needs a `scrap` value: at most a quarter above the mission before, and a blitz round below any mission. Tests check this and the title ladder.
 
 Telling the player what is going on:
 
@@ -60,6 +66,7 @@ Telling the player what is going on:
 - The API key lives only in the local `.env` and belongs neither in the repository nor in the GitHub Action.
 - Any change to a spoken text, a practice word or `scripts/voice.config.json` makes clips stale, and the Action then fails at `voice:check`. Mention such changes in your report, with the number of affected clips from `npm run voice -- --dry-run`.
 - The mood of a line is set on the line in `story.json` (`mood`), and so is a speaker other than the narrator (`voice`).
+- Only fixed sentences become clips. A text with a value from play in it (`{score}`) is spoken by the device voice. If a number has to be in a clip, write it out in the text and add a test that ties it to the value in `mechanics.json`.
 - In menus and in the pause the screen reader speaks, so texts there need no clips.
 - Every level with `requires` needs its own `unlocked` sentence in `story.json`.
 
@@ -81,5 +88,7 @@ Telling the player what is going on:
 - An agent appears neither as author nor as co-author and leaves no reference to itself in commits.
 
 ## What cannot be checked automatically
+
+Two helpers exist for what can be checked. The test player in `tests/session.test.js` plays whole missions by ear alone; when the game asks the player for something new, teach the test player to react to it, do not bypass it. And sound can be measured without ears by rendering `app/core/audio.js` in a headless browser with an `OfflineAudioContext`: that shows whether a sound is audible, clips, keeps its pitch or is cut off.
 
 Tests and the build say nothing about how something sounds or how JAWS behaves. When you change sound, speech output or focus behaviour, say honestly in your report what was measured and what was not heard or checked on the target device. The checklist for testing with JAWS is at the end of `README.md`.

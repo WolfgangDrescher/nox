@@ -45,7 +45,11 @@ Beim Abspielen blendet das Spiel jeden Clip kurz ein und aus, auch beim Abbreche
 
 Die Seite «Klänge» im Hauptmenü spielt jedes Geräusch des Spiels einzeln ab und erklärt, wann es kommt. Ein Wort erklingt im Spiel als schnelle Tonfolge seiner Tasten; erst nach einem Fehler hilft der einzelne Ton der nächsten Taste. Die Liste steht in `app/data/soundGuide.json`; ein Test stellt sicher, dass kein Geräusch des Spiels darin fehlt.
 
-## Gesperrte Level
+## Schrott
+
+Jeder Durchgang bringt Schrott. Er wird am Ende hörbar eingesammelt (Münzklimpern, das mit der Menge länger dauert, am Ende klingelt die Kasse; mit jeder Taste überspringbar), danach nennt Nox Menge und Guthaben. Während des Gefechts klingt nichts nach Punkten.
+
+Schrott ist nicht die Punktzahl. Punkte wachsen mit der Länge: Ein Satz bringt ein Vielfaches eines Buchstabens, eine Blitzrunde ein Vielfaches einer Mission. Schrott misst darum die Leistung: Jedes Level hat in `app/data/mechanics.json` einen Schrottwert (`scrap`), und ein Durchgang bringt diesen Wert mal dem Anteil an einem fehlerfreien Durchgang, mit Combo höchstens das 1,2-Fache. Eine Mission bringt rund 5000 Kilo, jede weitere höchstens ein Viertel mehr als die davor, die Blitzrunde weniger als eine Mission. Punkte bleiben für Wertung und Rekord und werden weiter angesagt.
 
 Ein gesperrtes Level sagt im Menü, was es öffnet: die fehlende Mission oder die Tasten, die noch nicht sicher sitzen. Die Blitzrunde öffnet sich erst, wenn alle ihre Tasten sitzen. `npm run dev` zeigt alle Level offen; mit `?locks` an der Adresse gelten die Sperren auch dort.
 

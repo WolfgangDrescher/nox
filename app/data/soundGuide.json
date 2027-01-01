@@ -91,6 +91,17 @@
       "sounds": [
         { "name": "Mission beginnt", "when": "Am Anfang jeder Mission und jeder Blitzrunde.", "play": [{ "sfx": "start" }] },
         { "name": "Finale", "when": "Die letzte, schwerste Welle einer Mission beginnt.", "play": [{ "sfx": "finale" }] },
+        {
+          "name": "Schrott einsammeln",
+          "when": "Nach der Mission sammelt die Station den Schrott der Sonden ein: Münzen klimpern, immer dichter und je nach Menge länger. Das helle Doppelklingeln mittendrin heisst: alter Rekord übertroffen. Am Ende klingelt die Kasse, dann nennt Nox die Menge. Jede Taste überspringt das Einsammeln.",
+          "play": [
+            { "sfx": "scrapTick" }, { "at": 0.16, "sfx": "scrapTick" }, { "at": 0.31, "sfx": "scrapTick" }, { "at": 0.45, "sfx": "scrapTick" },
+            { "at": 0.58, "sfx": "scrapTick" }, { "at": 0.7, "sfx": "scrapTick" }, { "at": 0.81, "sfx": "scrapTick" }, { "at": 0.91, "sfx": "scrapTick" },
+            { "at": 1.0, "sfx": "scrapMark" }, { "at": 1.0, "sfx": "scrapTick" }, { "at": 1.08, "sfx": "scrapTick" }, { "at": 1.15, "sfx": "scrapTick" },
+            { "at": 1.21, "sfx": "scrapTick" }, { "at": 1.27, "sfx": "scrapTick" }, { "at": 1.32, "sfx": "scrapTick" }, { "at": 1.37, "sfx": "scrapTick" },
+            { "at": 1.45, "sfx": "scrapDone" }
+          ]
+        },
         { "name": "Freigeschaltet", "when": "Eine neue Mission ist offen: eine schwere Schleuse fährt auf. Danach sagt Nox, welche es ist.", "play": [{ "sfx": "unlock" }] }
       ]
     }
