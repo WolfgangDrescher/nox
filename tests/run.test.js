@@ -479,6 +479,19 @@ describe('Blitzrunde', () => {
     expect(result.cleanTargets).toBe(result.targets)
     expect(result.grade).toBe('S')
     expect(game.learner.blitzWindowMs).toBeLessThan(mechanics.blitz.startWindowMs)
+    expect(game.learner.blitzWindowMs).toBeGreaterThanOrEqual(mechanics.blitz.minWindowMs)
+  })
+
+  it('beginnt jede Runde gemächlicher, als die letzte endete, und nie unter dem kürzesten Fenster', () => {
+    const { minWindowMs, roundStartFactor } = mechanics.blitz
+    for (const [left, start] of [[1500, 1500 * roundStartFactor], [300, minWindowMs * roundStartFactor]]) {
+      const game = startRun([blitz], { type: 'blitz', learner: { ...createLearnerState(), blitzWindowMs: left } })
+      game.spoken()
+      game.wait(start - 100)
+      expect(game.effects.some((effect) => effect.name === 'impact')).toBe(false)
+      game.wait(200)
+      expect(game.effects.some((effect) => effect.name === 'impact')).toBe(true)
+    }
   })
 
   it('lässt verpasste Ziele einschlagen, gibt danach mehr Zeit und endet trotzdem regulär', () => {

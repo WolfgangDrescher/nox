@@ -367,15 +367,16 @@
     ]
   },
   "blitz": {
-    "startWindowMs": 2600,
-    "minWindowMs": 550,
+    "startWindowMs": 2800,
+    "minWindowMs": 800,
     "maxWindowMs": 4000,
-    "onHit": 0.95,
-    "onTimeout": 1.15,
+    "onHit": 0.96,
+    "onTimeout": 1.2,
     "pulses": [
       0.5,
       0.78
-    ]
+    ],
+    "roundStartFactor": 1.2
   },
   "timing": {
     "afterWordMs": 450,

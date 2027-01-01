@@ -685,7 +685,10 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
       enter() {
         Object.assign(local, {
           phase: 'intro',
-          windowMs: learner.blitzWindowMs ?? blitzRules.startWindowMs,
+          // Jede Runde beginnt etwas gemächlicher, als die letzte endete
+          windowMs: learner.blitzWindowMs
+            ? Math.min(blitzRules.maxWindowMs, Math.max(blitzRules.minWindowMs, learner.blitzWindowMs) * blitzRules.roundStartFactor)
+            : blitzRules.startWindowMs,
           target: null,
           spawnAt: null,
           lastChar: null,
