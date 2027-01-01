@@ -44,6 +44,7 @@ Offline and data:
 
 Rewards:
 
+- Title stages are one-word adjectives in `rankStages`, the same for every rank, and their order is fixed by the owner.
 - Scrap is not the score. Points grow with word length, so a sentence or a blitz round would pay many times a short mission. Scrap is the level's `scrap` value in `mechanics.json` times the share of a flawless run. Every new level needs a `scrap` value: at most a quarter above the mission before, and a blitz round below any mission. Tests check this and the title ladder.
 
 Telling the player what is going on:

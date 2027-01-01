@@ -31,6 +31,9 @@ export function createStory(texts, layout) {
     return parts.join(' ')
   }
 
+  const capitalize = (text) => `${text[0].toUpperCase()}${text.slice(1)}`
+  const titleText = (rank, stage) => [texts.rankStages[stage], texts.ranks[rank].name].filter(Boolean).join(' ')
+
   const oneOf = (list, pick) => list[Math.min(list.length - 1, Math.floor(pick * list.length))]
 
   // Szenenzeilen sind Text oder { voice, mood, text }: voice für eine andere Figur, mood für die Stimmung der Aufnahme
@@ -60,6 +63,15 @@ export function createStory(texts, layout) {
       fill(texts.teach[char] ?? texts.teach.default, { letter: letterInSentence(char), path: path(char), times: texts.times[presses] }),
   }
 
+  // Jeder Rang hat gleich breite Stufen mit Beiwort: «gefürchteter Funker». Stufe 0 ist der blosse Rang.
+  function titleOf(xp) {
+    const rank = texts.ranks.findLastIndex((entry) => xp >= entry.xp)
+    const start = texts.ranks[rank].xp
+    const end = texts.ranks[rank + 1]?.xp ?? texts.rankEnd
+    const stage = Math.min(texts.rankStages.length - 1, Math.floor(((xp - start) / (end - start)) * texts.rankStages.length))
+    return { rank, stage, text: titleText(rank, stage) }
+  }
+
   return {
     title: texts.title,
     line: (slot, vars = {}) => (special[slot] ? special[slot](vars) : fill(texts.lines[slot], vars)),
@@ -67,7 +79,9 @@ export function createStory(texts, layout) {
     scene: (level, part) => texts.levels[level][part].map((_, index) => sceneLine(level, part, index)),
     speaker,
     voiceOf: (name) => (name ? { name, ...texts.voices[name] } : null),
-    rank: (xp) => texts.ranks.filter((rank) => xp >= rank.xp).at(-1).name,
+    rank: (xp) => capitalize(titleOf(xp).text),
+    titleOf,
+    titleText,
     path,
     direction,
   }

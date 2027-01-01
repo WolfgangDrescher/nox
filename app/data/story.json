@@ -9,21 +9,29 @@
       "name": "Wachposten"
     },
     {
-      "xp": 20000,
+      "xp": 25000,
       "name": "Funker"
     },
     {
-      "xp": 60000,
+      "xp": 65000,
       "name": "Schütze"
     },
     {
-      "xp": 150000,
+      "xp": 120000,
       "name": "Pilot"
     },
     {
-      "xp": 400000,
+      "xp": 200000,
       "name": "Kommandant"
     }
+  ],
+  "rankEnd": 300000,
+  "rankStages": [
+    "",
+    "brauchbarer",
+    "gefürchteter",
+    "superheftiger",
+    "käseüberbackener"
   ],
   "stages": {
     "s1": {
@@ -164,6 +172,7 @@
     "recordNew": "Neuer Rekord.",
     "recordOld": "Dein Rekord steht bei {record}.",
     "rankUp": "Befördert. Du bist jetzt {rank}.",
+    "stageUp": "Neue Stufe. Du bist jetzt {rank}.",
     "toBeContinued": "Fortsetzung folgt.",
     "nextPrompt": "Enter: {name}. Escape: Menü.",
     "status": "{place}. Rang {rank}. Combo mal {combo}. Schild {shield} Prozent. {score} Punkte. Rekord {record}.",

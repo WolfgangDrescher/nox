@@ -81,7 +81,10 @@ export function listClips({ texts, curriculum, mechanics, layout: layoutData }) 
     }
   }
   // Den Startrang und von Anfang an offene Missionen sagt das Spiel nie an
-  for (const rank of texts.ranks.slice(1)) add(NARRATOR, story.line('rankUp', { rank: rank.name }))
+  texts.ranks.forEach((rank, index) => {
+    if (index > 0) add(NARRATOR, story.line('rankUp', { rank: rank.name }))
+    for (let stage = 1; stage < texts.rankStages.length; stage++) add(NARRATOR, story.line('stageUp', { rank: story.titleText(index, stage) }))
+  })
   for (const level of gameLevels) {
     const { name } = texts.levels[level.id]
     add(NARRATOR, story.line('nextPrompt', { name }))

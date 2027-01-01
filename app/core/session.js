@@ -124,7 +124,7 @@ export function createSession({ content, layout, story, save, persist, audio, vo
     const record = save.records[id]
     const isRecord = !record || result.score > record.score
     const firstTime = !save.progress.done[id]
-    const rankBefore = story.rank(save.xp)
+    const titleBefore = story.titleOf(save.xp)
 
     if (isRecord) save.records[id] = { score: result.score, grade: result.grade, date: today() }
     save.progress.done[id] = true
@@ -147,7 +147,10 @@ export function createSession({ content, layout, story, save, persist, audio, vo
     lines.push(narrated(story.line('scrap', { scrap, balance: save.scrap }), countUp(scrap, isRecord && record ? record.score / result.score : null)))
     lines.push(narrated(isRecord ? story.line('recordNew') : story.line('recordOld', { record: record.score })))
     if (firstTime) lines.push(...story.scene(id, 'after'))
-    if (story.rank(save.xp) !== rankBefore) lines.push(narrated(story.line('rankUp', { rank: story.rank(save.xp) })))
+    const title = story.titleOf(save.xp)
+    if (title.rank !== titleBefore.rank || title.stage !== titleBefore.stage) {
+      lines.push(narrated(story.line(title.stage === 0 ? 'rankUp' : 'stageUp', { rank: title.text })))
+    }
     unlocked.forEach((level, index) => lines.push(narrated(story.level(level.id).unlocked, index === 0 ? { sounds: [{ name: 'unlock', delay: 0 }], ms: scrapRules.unlockMs } : null)))
     const allDone = allLevels(content.mechanics).every((level) => save.progress.done[level.id])
     if (firstTime && allDone) lines.push(narrated(story.line('toBeContinued')))

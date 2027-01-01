@@ -330,6 +330,18 @@ describe('Sitzung', () => {
     expect(story.rank(save.xp)).toBe(texts.ranks[1].name)
   })
 
+  it('meldet innerhalb eines Rangs jede neue Stufe mit ihrem Beiwort', async () => {
+    const save = trainedSave()
+    save.xp = texts.ranks[1].xp / texts.rankStages.length - 1
+    const game = createTestGame({ save })
+    await playByEar(game, () => game.session.start('s1l1'))
+    const title = story.titleOf(save.xp)
+    expect(title).toMatchObject({ rank: 0, text: `${texts.rankStages[title.stage]} Wachposten` })
+    expect(title.stage).toBeGreaterThan(0)
+    expect(game.said()).toContain(`Neue Stufe. Du bist jetzt ${title.text}.`)
+    expect(story.rank(save.xp)).toBe(`${title.text[0].toUpperCase()}${title.text.slice(1)}`)
+  })
+
   it('schreibt den Schrott gut, zählt ihn hörbar hoch und nennt danach Menge und Guthaben', async () => {
     const save = trainedSave()
     save.scrap = 1000

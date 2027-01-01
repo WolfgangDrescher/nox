@@ -49,9 +49,10 @@ onMounted(() => heading.value.focus())
       <li>Leertaste: den Impuls abfeuern, sobald er geladen ist</li>
     </ul>
 
-    <h2>Schrott</h2>
+    <h2>Schrott und Titel</h2>
     <p>
-      Nach jeder Mission sammelt die Station den Schrott der abgeschossenen Sonden ein.
+      Nach jeder Mission sammelt die Station den Schrott der abgeschossenen Sonden ein. Mit dem gesammelten Schrott
+      steigt der Titel, vom Wachposten bis zum käseüberbackenen Kommandanten.
     </p>
     <p>
       Eine gesperrte Mission sagt im Hauptmenü, was sie öffnet. Die Blitzrunde öffnet sich erst, wenn alle ihre Tasten

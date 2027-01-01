@@ -150,7 +150,21 @@ describe('Impuls', () => {
   })
 })
 
-describe('Schrott', () => {
+describe('Titel', () => {
+  it('steigen mit den Punkten durch alle Stufen jedes Rangs, ohne eine auszulassen', () => {
+    const titles = []
+    for (let xp = 0; xp <= texts.rankEnd; xp += 500) {
+      const { text } = story.titleOf(xp)
+      if (titles.at(-1) !== text) titles.push(text)
+    }
+    expect(titles.length).toBe(texts.ranks.length * texts.rankStages.length)
+    expect(titles.slice(0, 6)).toEqual(['Wachposten', 'brauchbarer Wachposten', 'gefürchteter Wachposten', 'superheftiger Wachposten', 'käseüberbackener Wachposten', 'Funker'])
+    expect(titles.at(-1)).toBe('käseüberbackener Kommandant')
+    expect(story.titleOf(texts.rankEnd * 10).text).toBe('käseüberbackener Kommandant')
+  })
+})
+
+describe('Schrott und Titel-Leiter', () => {
   const levels = allLevels(content.mechanics)
   const missions = levels.filter((level) => level.type === 'mission')
 
@@ -165,6 +179,15 @@ describe('Schrott', () => {
       expect(level.scrap).toBeGreaterThanOrEqual(missions[index].scrap)
       expect(level.scrap).toBeLessThanOrEqual(missions[index].scrap * 1.25)
     })
+  })
+
+  it('bringt früh oft eine Stufe und hält auch die letzte in Reichweite', () => {
+    const run = missions[0].scrap
+    const bounds = [...texts.ranks.map((rank) => rank.xp), texts.rankEnd]
+    const steps = bounds.slice(1).map((next, index) => (next - bounds[index]) / texts.rankStages.length)
+    expect(steps[0]).toBeLessThanOrEqual(run)
+    expect(Math.max(...steps)).toBeLessThanOrEqual(run * 4)
+    steps.slice(1).forEach((step, index) => expect(step).toBeGreaterThan(steps[index]))
   })
 })
 
