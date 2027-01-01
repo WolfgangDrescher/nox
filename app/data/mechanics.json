@@ -249,6 +249,37 @@
             "speed": 1.25
           },
           "scrap": 6300
+        },
+        {
+          "id": "s1l6",
+          "type": "mission",
+          "curriculum": "s1l6",
+          "requires": "s1l5",
+          "fastEvery": 3,
+          "firstRun": {
+            "pressesPerNewKey": 2,
+            "dronesPerGroup": 5,
+            "wordsPerGroup": 4,
+            "doubleFromGroup": 1,
+            "mixedWaves": [
+              5
+            ]
+          },
+          "replay": {
+            "drones": 6,
+            "waves": [
+              6,
+              6
+            ],
+            "maxActive": 2
+          },
+          "finale": {
+            "words": 4,
+            "drones": 4,
+            "maxActive": 2,
+            "speed": 1.25
+          },
+          "scrap": 6500
         }
       ]
     }

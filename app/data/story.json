@@ -248,6 +248,41 @@
         "Die Mauer hat ein Loch, und wir sind hindurch. Der Ring ist durchbrochen.",
         "Unser Kern hängt im nächsten Turm. Für das letzte Stück brauche ich die letzten Geschütze der unteren Reihe."
       ]
+    },
+    "s1l6": {
+      "name": "Mission 6: Der Turm",
+      "unlocked": "Mission 6 ist offen. Dort wachen die letzten Tasten der unteren Reihe auf.",
+      "place": "Vor der Stadt aus Licht, Mission sechs",
+      "before": [
+        "Das Licht im Frachtraum ist aus, dafür läuft die ganze untere Tastenreihe. Jetzt hast du alle Buchstaben von A bis Z.",
+        "Der Turm mit unserem Kern liegt direkt vor uns.",
+        {
+          "mood": "uneasy",
+          "text": "Er ist bewacht. Natürlich ist er bewacht."
+        }
+      ],
+      "finale": [
+        "Unser Kern hängt zum Greifen nah.",
+        {
+          "voice": "erebos",
+          "text": "Fass ihn nicht an. Du weißt nicht, was ich hier baue. Wenn der letzte Kern sitzt, wacht diese Stadt auf, und dann braucht niemand mehr einen Wachposten."
+        },
+        {
+          "mood": "urgent",
+          "text": "Er fährt die Turmgeschütze aus. Alles, was du hast, jetzt."
+        }
+      ],
+      "after": [
+        "Die Turmgeschütze schweigen. Unser Kern ist wieder an Bord, und auf der Station gehen die Lichter an.",
+        {
+          "voice": "erebos",
+          "text": "Nimm ihn mit. Einer mehr oder weniger ändert nichts. Die Stadt wacht trotzdem auf, Nox. Sie hat schon angefangen zu zählen."
+        },
+        {
+          "mood": "uneasy",
+          "text": "Er hat recht. Unter uns zählt etwas, ganz langsam, rückwärts. Wir sind noch nicht fertig hier."
+        }
+      ]
     }
   },
   "lines": {

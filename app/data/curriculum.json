@@ -228,6 +228,36 @@
         "nebel"
       ],
       "bursts": []
+    },
+    "s1l6": {
+      "keyGroups": [
+        [
+          "c"
+        ],
+        [
+          "x",
+          "y"
+        ]
+      ],
+      "words": [
+        "ich",
+        "doch",
+        "nacht",
+        "buch",
+        "dach",
+        "licht",
+        "schiff",
+        "schule",
+        "taxi",
+        "hexe",
+        "axt",
+        "boxer",
+        "baby",
+        "pony",
+        "yak",
+        "yoga"
+      ],
+      "bursts": []
     }
   }
 }
