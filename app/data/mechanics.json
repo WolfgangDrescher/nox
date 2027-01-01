@@ -124,7 +124,8 @@
           "curriculum": "s1l1",
           "requires": "s1l1",
           "seconds": 50,
-          "scrap": 3000
+          "scrap": 3000,
+          "settled": true
         },
         {
           "id": "s1l2",
@@ -218,6 +219,14 @@
             "speed": 1.25
           },
           "scrap": 6000
+        },
+        {
+          "id": "s1l4b",
+          "type": "blitz",
+          "curriculum": "s1l4",
+          "requires": "s1l4",
+          "seconds": 50,
+          "scrap": 3500
         },
         {
           "id": "s1l5",

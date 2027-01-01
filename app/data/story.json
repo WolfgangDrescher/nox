@@ -221,6 +221,19 @@
         "Um dort hineinzukommen, brauche ich die untere Tastenreihe. Die wecke ich als Nächstes."
       ]
     },
+    "s1l4b": {
+      "name": "Blitzrunde: Splitterregen",
+      "unlocked": "Die Blitzrunde Splitterregen ist offen. Grundreihe und obere Reihe, so schnell du kannst.",
+      "place": "Im Riss, Blitzrunde",
+      "before": [
+        "Der Torwächter ist zerplatzt, und seine Splitter regnen auf uns herab. Jeder klingt wie seine Taste.",
+        "Diesmal mit der oberen Reihe. Triff sie, bevor sie einschlagen."
+      ],
+      "finale": [],
+      "after": [
+        "Der Splitterregen ist vorbei. Freie Bahn zur Stadt aus Licht."
+      ]
+    },
     "s1l5": {
       "name": "Mission 5: Stadt aus Licht",
       "unlocked": "Mission 5 ist offen. Dort wacht die untere Reihe auf.",

@@ -59,7 +59,8 @@ export function wordPool(curriculum, curriculumId, chars) {
 // Was ein Level noch sperrt: die fehlende Mission, die noch unsicheren Tasten, oder null, wenn es offen ist
 export function lockOf(content, save, level) {
   if (level.requires && !save.progress.done[level.requires]) return { requires: level.requires }
-  if (level.type !== 'blitz') return null
+  // settled: Diese Blitzrunde wartet zusätzlich, bis jede ihrer Tasten sicher sitzt
+  if (!level.settled) return null
   const keys = unsettledKeys(save.learner, keysUpTo(content, level.id))
   return keys.length ? { keys, practice: level.requires } : null
 }

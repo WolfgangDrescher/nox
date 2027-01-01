@@ -51,7 +51,7 @@ Die Seite «Klänge» im Hauptmenü spielt jedes Geräusch des Spiels einzeln ab
 Welcher Finger welche Taste bedient, steht in `app/data/layout.json`. Das Spiel sagt es an drei Stellen:
 
 - Das Tutorial «Die Mannschaft» (`type: "tutorial"` in `mechanics.json`) stellt die acht Finger als Kanoniere vor und geht mit jedem seine Tasten durch, ohne Gegner, Schild und Wertung. Nach jeder Taste ausserhalb der Grundreihe verlangt es den Griff auf beide Kerben, am Ende ruft eine Musterung acht Tasten nur über Finger und Weg auf. Es wird empfohlen, solange es nicht gespielt ist, und sperrt nichts.
-- Vor jeder schon bekannten Mission steht ein Appell: der Griff auf die Kerben, dann die unsichersten Tasten der Mission mit ihrem Finger, höchstens `rollCall.maxKeys`. Sitzen alle Tasten, bleibt nur der Griff, ebenso vor der Blitzrunde.
+- Vor jeder schon bekannten Mission steht ein Appell: der Griff auf die Kerben, dann die unsichersten Tasten der Mission mit ihrem Finger, höchstens `rollCall.maxKeys`. Sitzen alle Tasten, bleibt nur der Griff, ebenso vor jeder Blitzrunde.
 - Nach dem dritten Fehler auf derselben Taste, bei einer neuen Taste und im Tonlabor.
 
 Das Spiel kann nicht erkennen, welcher Finger drückt. Die Anzeige für Eltern zeigt darum den Finger für die nächste Taste.
@@ -95,7 +95,7 @@ Jede Stufe bringt einen günstigen Artikel am unteren Rand und einen teuren am o
 
 Im Hauptmenü läuft eine erzeugte Musik (`music` in `sound.json`), in der Grundfassung für alle, in der vollen Fassung als Artikel der Werkstatt. Ihre Lautstärke steht in den Einstellungen, 0 schaltet sie aus. Im Gefecht läuft keine Musik.
 
-Ein gesperrtes Level sagt im Menü, was es öffnet: die fehlende Mission oder die Tasten, die noch nicht sicher sitzen. Die Blitzrunde öffnet sich erst, wenn alle ihre Tasten sitzen. `npm run dev` zeigt alle Level offen; mit `?locks` an der Adresse gelten die Sperren auch dort.
+Ein gesperrtes Level sagt im Menü, was es öffnet: die fehlende Mission oder die Tasten, die noch nicht sicher sitzen. Die erste Blitzrunde öffnet sich erst, wenn alle ihre Tasten sitzen, die späteren schon mit ihrer Mission. `npm run dev` zeigt alle Level offen; mit `?locks` an der Adresse gelten die Sperren auch dort.
 
 ## Statistik
 

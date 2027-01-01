@@ -439,6 +439,18 @@ describe('Spätere Missionen', () => {
     }
   })
 
+  it('spielen die Blitzrunden danach mit allen bis dahin eingeführten Tasten', async () => {
+    for (const level of allLevels(content.mechanics).filter((entry) => entry.type === 'blitz' && !entry.settled)) {
+      const done = lessons.slice(0, lessons.indexOf(level.requires) + 1)
+      const game = createTestGame({ save: after(...done) })
+      const { steps } = planRun(content, level.id, game.save)
+      expect(steps.find((step) => step.kind === 'blitz').keys).toEqual(done.flatMap((id) => content.curriculum.levels[id].keyGroups.flat()))
+      await playByEar(game, () => game.session.start(level.id))
+      expect(game.said()).toEqual(expect.arrayContaining(sceneTexts(level.id, 'before')))
+      expect(game.save.records[level.id].score).toBeGreaterThan(0)
+    }
+  })
+
   it('rufen beim Wiederholen nur so viele Tasten zum Appell wie erlaubt, die unsicherste immer', () => {
     const save = after('s1l1', 's1l2', 's1l3')
     for (const char of 'rutz') save.learner.keys[char].accuracy = 0.7

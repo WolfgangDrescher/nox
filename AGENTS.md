@@ -56,7 +56,7 @@ Rewards:
 
 Telling the player what is going on:
 
-- A locked level must say what opens it, as an instruction, and must be reachable with Tab. `lockOf` in `planner.js` is the single source for the reason. The blitz round needs more than the mission before it: every key it uses must be settled.
+- A locked level must say what opens it, as an instruction, and must be reachable with Tab. `lockOf` in `planner.js` is the single source for the reason. The first blitz round (`settled` in `mechanics.json`) needs more than the mission before it: every key it uses must be settled. Later blitz rounds open with their mission alone, because with twenty keys that lock would hold the player up for too long.
 - A mission only counts when played to the end; the pause says so before the player leaves.
 - Sideways moves are called right and left, never towards the middle or outwards.
 - The game cannot tell which finger presses a key. Fingers are taught by the tutorial (`type: "tutorial"`), by the roll call before every known mission and by the parents' display; a lesson that sends a finger away from the home row ends with the grip on both notches (F and J together).

@@ -223,4 +223,14 @@ describe('Gesperrte Level', () => {
     save.learner.keys['ö'] = { samples: 30, accuracy: 0.95, reactionMs: 450, introduced: true }
     expect(lockOf(content, save, blitz)).toBeNull()
   })
+
+  it('öffnen spätere Blitzrunden schon mit der gespielten Mission, auch wenn Tasten noch wackeln', () => {
+    const save = createDefaultSave()
+    for (const blitz of allLevels(mechanics).filter((level) => level.type === 'blitz' && !level.settled)) {
+      expect(lockOf(content, save, blitz)).toEqual({ requires: blitz.requires })
+      save.progress.done[blitz.requires] = true
+      expect(lockOf(content, save, blitz)).toBeNull()
+      expect(blitz.curriculum).toBe(blitz.requires)
+    }
+  })
 })
