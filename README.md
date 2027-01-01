@@ -53,6 +53,8 @@ Schrott ist nicht die Punktzahl. Punkte wachsen mit der Länge: Ein Satz bringt 
 
 Mit allem je gesammelten Schrott steigt der Titel. Eine Stufe kostet als Wachposten einen guten Durchgang (5000 Kilo), dann 8000, 11 000, 16 000 und als Kommandant 20 000. Bei acht Missionen, jede etwa dreimal gespielt, kommt man ungefähr beim Piloten an; der käseüberbackene Kommandant (280 000 Kilo) ist das Ziel für die Übungsrunden danach. Die fünf Ränge aus `app/data/story.json` haben je fünf Stufen mit demselben Beiwort (`rankStages`): Funker, brauchbarer, gefürchteter, superheftiger, käseüberbackener Funker.
 
+Im Hauptmenü läuft eine erzeugte Musik (`music` in `sound.json`). Ihre Lautstärke steht in den Einstellungen, 0 schaltet sie aus. Im Gefecht läuft keine Musik.
+
 Ein gesperrtes Level sagt im Menü, was es öffnet: die fehlende Mission oder die Tasten, die noch nicht sicher sitzen. Die Blitzrunde öffnet sich erst, wenn alle ihre Tasten sitzen. `npm run dev` zeigt alle Level offen; mit `?locks` an der Adresse gelten die Sperren auch dort.
 
 ## Statistik
@@ -91,7 +93,7 @@ app/core/         Spielkern als frameworkfreie ES-Module, ohne Browser testbar
 app/data/         Inhalte als Daten
   curriculum.json Lehrplan: Tastengruppen, Wörter, Silbenstösse
   mechanics.json  Stages, Levels, Gegner, Schild, Combo, Impuls, Wertung, Blitzrunde
-  sound.json      Tonbelegungen (wählbar in den Einstellungen), Klangwelten, Geräusche
+  sound.json      Tonbelegungen (wählbar in den Einstellungen), Klangwelten, Geräusche, Musik
   story.json      sämtliche Texte, Szenen, Figuren mit Stimmlage, Namen, Ränge
   layout.json     deutsche ISO-Tastatur mit Fingerzuordnung
 app/pages/        Menü, Spiel, Tonlabor, Einstellungen, Hilfe für Eltern (Vue als Hülle)

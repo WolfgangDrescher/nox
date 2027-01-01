@@ -28,6 +28,7 @@ const settings = reactive({
   clipRate: 1,
   speechVolume: 1,
   soundVolume: 0.8,
+  musicVolume: 0.5,
   referencePitch: sound.tuning.defaultReference,
   toneMap: sound.tuning.defaultMap,
   swapSides: false,
@@ -172,6 +173,9 @@ onBeforeUnmount(() => {
       <div class="space-y-5">
         <UFormField :label="`Lautstärke der Klänge: ${Math.round(settings.soundVolume * 100)} Prozent`">
           <USlider v-model="settings.soundVolume" :min="0.1" :max="1" :step="0.1" aria-label="Lautstärke der Klänge" @change="store" />
+        </UFormField>
+        <UFormField :label="`Lautstärke der Musik im Hauptmenü: ${settings.musicVolume ? `${Math.round(settings.musicVolume * 100)} Prozent` : 'aus'}`">
+          <USlider v-model="settings.musicVolume" :min="0" :max="1" :step="0.1" aria-label="Lautstärke der Musik im Hauptmenü, 0 schaltet sie aus" @change="store" />
         </UFormField>
         <URadioGroup v-model="settings.toneMap" legend="Tonbelegung der Tasten" :items="toneMaps" @change="store" />
         <UButton color="neutral" variant="subtle" @click="playHomeRow">Grundreihe anhören: A, S, D, F, J, K, L, Ö</UButton>

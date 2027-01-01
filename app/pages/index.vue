@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import texts from '~/data/story.json'
+import sound from '~/data/sound.json'
 import { allLevels, lockOf, recommendedLevel } from '~/core/planner.js'
 
 useHead({ title: `Hauptmenü – ${texts.title}` })
@@ -59,13 +60,37 @@ function knock(level) {
   nextTick(() => { lockNote.value = `${level.name} ist noch gesperrt. ${level.lock}` })
 }
 
+// Musik braucht einen ersten Tastendruck oder Klick auf der Seite, vorher erlaubt der Browser keinen Klang
+function startMusic() {
+  const current = game.value
+  if (!current.save.settings.musicVolume) return
+  current.unlock()
+  current.audio.startMusic('menu', sound.music.menu.arrangements.base)
+}
+const stopMusic = () => game.value?.audio?.stopMusic()
+const startMusicOnce = () => {
+  document.removeEventListener('keydown', startMusicOnce)
+  document.removeEventListener('pointerdown', startMusicOnce)
+  startMusic()
+}
+
 onMounted(() => {
   game.value = useGame()
   checkVoices()
   window.speechSynthesis?.addEventListener('voiceschanged', checkVoices)
   startButton.value.$el.focus()
+  if (canPlaySound()) startMusic()
+  else {
+    document.addEventListener('keydown', startMusicOnce)
+    document.addEventListener('pointerdown', startMusicOnce)
+  }
 })
-onBeforeUnmount(() => window.speechSynthesis?.removeEventListener('voiceschanged', checkVoices))
+onBeforeUnmount(() => {
+  window.speechSynthesis?.removeEventListener('voiceschanged', checkVoices)
+  document.removeEventListener('keydown', startMusicOnce)
+  document.removeEventListener('pointerdown', startMusicOnce)
+  stopMusic()
+})
 </script>
 
 <template>

@@ -3,6 +3,8 @@
 import { midiOfKey, frequencyOfMidi, panOfColumn } from './tuning.js'
 
 const SILENCE_FADE = 0.04
+const MUSIC_LOOKAHEAD = 0.3
+const MUSIC_TICK_MS = 80
 
 export function createAudio(context, sound, layout) {
   const { tuning, stereo } = sound
@@ -16,6 +18,10 @@ export function createAudio(context, sound, layout) {
   reverbLevel.connect(master)
   master.connect(context.destination)
   reverbLevel.gain.value = 0
+  // Musik hat eine eigene Lautstärke und bleibt von silence() unberührt
+  const musicBus = context.createGain()
+  musicBus.gain.value = 0
+  musicBus.connect(context.destination)
 
   const noise = noiseBuffer(2)
   const waves = new Map()
@@ -24,6 +30,8 @@ export function createAudio(context, sound, layout) {
   let swapSides = false
   let world = null
   let ambience = null
+  let music = null
+  let musicVolume = 0
   // Laufende und vorgemerkte Klänge, damit silence() sie abbrechen kann
   const playing = new Set()
 
@@ -54,12 +62,12 @@ export function createAudio(context, sound, layout) {
     return start + attack + decay * 2
   }
 
-  function output(pan) {
+  function output(pan, destination = bus) {
     const gain = context.createGain()
     const panner = context.createStereoPanner()
     panner.pan.value = pan
     gain.connect(panner)
-    panner.connect(bus)
+    panner.connect(destination)
     return gain
   }
 
@@ -80,21 +88,25 @@ export function createAudio(context, sound, layout) {
     playing.clear()
   }
 
-  function playTone(spec, midi, pan, start) {
+  // spread: zufällige Abweichung in Halbtönen, bend: Gleiten der Tonhöhe bis zum Ende des Klangs
+  function playTone(spec, midi, pan, start, destination = bus) {
     const oscillator = context.createOscillator()
-    const gain = output(pan)
+    const gain = output(pan, destination)
+    const from = midi + (Math.random() * 2 - 1) * (spec.spread ?? 0)
     oscillator.setPeriodicWave(waveOf(spec.partials))
-    oscillator.frequency.value = frequencyOfMidi(midi, referencePitch)
+    oscillator.frequency.setValueAtTime(frequencyOfMidi(from, referencePitch), start)
+    const end = shape(gain.gain, start, spec)
+    if (spec.bend) oscillator.frequency.exponentialRampToValueAtTime(frequencyOfMidi(from + spec.bend, referencePitch), end)
     oscillator.connect(gain)
     oscillator.start(start)
-    oscillator.stop(shape(gain.gain, start, spec))
-    track(oscillator, gain)
+    oscillator.stop(end)
+    if (destination === bus) track(oscillator, gain)
   }
 
-  function playNoise(spec, pan, start) {
+  function playNoise(spec, pan, start, destination = bus) {
     const source = context.createBufferSource()
     const filter = context.createBiquadFilter()
-    const gain = output(pan)
+    const gain = output(pan, destination)
     source.buffer = noise
     source.loop = true
     filter.type = spec.noise
@@ -105,7 +117,7 @@ export function createAudio(context, sound, layout) {
     filter.connect(gain)
     source.start(start, Math.random() * 1.5)
     source.stop(shape(gain.gain, start, spec))
-    track(source, gain)
+    if (destination === bus) track(source, gain)
   }
 
   const panOfChar = (char) => (char ? panOfColumn(layout.keyByChar(char).column, stereo, swapSides) : 0)
@@ -123,13 +135,50 @@ export function createAudio(context, sound, layout) {
     playTone(spec, midiOfKey(key, toneMap), panOfChar(char), context.currentTime + delay)
   }
 
-  function sfx(name, char = null, delay = 0) {
-    const pan = panOfChar(char)
-    for (const layer of sound.sfx[name]) {
-      const start = context.currentTime + delay + (layer.at ?? 0)
-      if (layer.noise) playNoise(layer, pan, start)
-      else playTone(layer, layer.tone, pan, start)
+  const playLayers = (layers, pan, at, destination) => {
+    for (const layer of layers) {
+      const start = at + (layer.at ?? 0)
+      if (layer.noise) playNoise(layer, pan, start, destination)
+      else playTone(layer, layer.tone, pan, start, destination)
     }
+  }
+
+  function sfx(name, char = null, delay = 0) {
+    playLayers(sound.sfx[name], panOfChar(char), context.currentTime + delay)
+  }
+
+  function stopMusic() {
+    if (!music) return
+    clearInterval(music.timer)
+    music = null
+    musicBus.gain.setTargetAtTime(0, context.currentTime, 0.08)
+  }
+
+  // Spielt die genannten Spuren eines Stücks in Schleife; Noten werden kurz im Voraus vorgemerkt
+  function startMusic(id, trackNames) {
+    stopMusic()
+    const piece = sound.music[id]
+    const stepSeconds = 60 / piece.bpm / piece.stepsPerBeat
+    const tracks = trackNames.map((name) => piece.tracks[name])
+    const state = { nextStep: 0, nextAt: context.currentTime + 0.1 }
+    musicBus.gain.cancelScheduledValues(context.currentTime)
+    musicBus.gain.setTargetAtTime(musicVolume, context.currentTime, 0.3)
+    const schedule = () => {
+      while (state.nextAt < context.currentTime + MUSIC_LOOKAHEAD) {
+        const step = state.nextStep % piece.steps
+        for (const part of tracks) {
+          for (const [at, pitch] of part.notes) {
+            if (at !== step) continue
+            if (part.kit) playLayers(piece.kit[pitch], part.pan ?? 0, state.nextAt, musicBus)
+            else playTone(part, pitch, part.pan ?? 0, state.nextAt, musicBus)
+          }
+        }
+        state.nextStep += 1
+        state.nextAt += stepSeconds
+      }
+    }
+    schedule()
+    music = { timer: setInterval(schedule, MUSIC_TICK_MS) }
   }
 
   // Seitentest: bewusst ganz auf einer Seite, anders als alle Spielklänge
@@ -168,6 +217,8 @@ export function createAudio(context, sound, layout) {
   }
 
   function configure(settings) {
+    musicVolume = settings.musicVolume * settings.soundVolume
+    if (music) musicBus.gain.setTargetAtTime(musicVolume, context.currentTime, 0.1)
     master.gain.value = settings.soundVolume
     referencePitch = settings.referencePitch ?? tuning.defaultReference
     toneMap = tuning.maps[settings.toneMap] ?? tuning.maps[tuning.defaultMap]
@@ -178,6 +229,8 @@ export function createAudio(context, sound, layout) {
     keyTone,
     sfx,
     silence,
+    startMusic,
+    stopMusic,
     signal,
     setWorld,
     startAmbience,

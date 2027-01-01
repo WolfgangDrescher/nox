@@ -56,7 +56,8 @@ onMounted(() => heading.value.focus())
     </p>
     <p>
       Eine gesperrte Mission sagt im Hauptmenü, was sie öffnet. Die Blitzrunde öffnet sich erst, wenn alle ihre Tasten
-      sicher sitzen. Eine Mission zählt nur, wenn sie zu Ende gespielt wurde.
+      sicher sitzen. Eine Mission zählt nur, wenn sie zu Ende gespielt wurde. Die Musik im Hauptmenü lässt sich in den
+      Einstellungen leiser stellen oder ausschalten.
     </p>
 
     <h2>Wenn etwas nicht klappt</h2>

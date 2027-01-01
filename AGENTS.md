@@ -35,6 +35,8 @@ Sound:
 - The error sound is unpitched, followed by the hint tone of the correct key.
 - Every sound effect triggered by `run.js` or `session.js` needs an entry in `app/data/soundGuide.json` (a test checks this).
 - Nothing sounds like points during combat. Scrap is counted up audibly only after the mission, and any key skips the count.
+- Music plays in the main menu only, never during a run: the player types by the key tones, and music would mask them. It has its own volume setting and can be switched off.
+- Keep fundamentals above roughly 70 Hz and rely on harmonics: the target device is a laptop, and deep sounds simply vanish on its speakers.
 
 Offline and data:
 

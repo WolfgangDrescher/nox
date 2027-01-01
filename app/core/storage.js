@@ -20,7 +20,7 @@ const UNREADABLE_LIMIT = 200_000
 export function createDefaultSave() {
   return {
     version: SAVE_VERSION,
-    settings: { voiceURI: null, speechRate: 1.2, clipRate: 1, speechVolume: 1, soundVolume: 0.8, referencePitch: null, toneMap: null, swapSides: false, voiceSource: null },
+    settings: { voiceURI: null, speechRate: 1.2, clipRate: 1, speechVolume: 1, soundVolume: 0.8, referencePitch: null, toneMap: null, swapSides: false, voiceSource: null, musicVolume: 0.5 },
     flags: {},
     progress: { done: {}, started: {} },
     records: {},
@@ -72,6 +72,7 @@ function saveReader() {
       toneMap: orNull(text),
       swapSides: flag,
       voiceSource: orNull(text),
+      musicVolume: amount,
     }, fresh.settings),
     flags: mapOf(plain),
     progress: record({ done: mapOf(flag), started: mapOf(flag) }, fresh.progress),
