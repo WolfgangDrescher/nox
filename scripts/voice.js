@@ -1,9 +1,9 @@
 // Baut die Sprachclips mit ElevenLabs.
-// Aufruf: npm run voice [-- --dry-run | --preview ["Textteil"] | --redo "Textteil" | --adopt | --check | --voices]
+// Aufruf: npm run voice [-- --dry-run | --preview ["Textteil"] | --redo "Textteil" | --adopt | --dates | --check | --voices]
 // Der Schlüssel steht als ELEVENLABS_API_KEY in der Umgebung oder in .env.
 
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { CLIP_DIR, MANIFEST_FILE, clipFile, clipStatus, previewClips, readConfig, statusMessage } from './voiceClips.js'
+import { CLIP_DIR, DATES_FILE, MANIFEST_FILE, clipDates, clipFile, clipStatus, gitDates, previewClips, readConfig, readDates, statusMessage } from './voiceClips.js'
 
 const API = process.env.ELEVENLABS_URL ?? 'https://api.elevenlabs.io'
 const RETRIES = 4
@@ -51,9 +51,17 @@ async function renderClip(clip) {
   writeFileSync(clipFile(clip.key), Buffer.from(await response.arrayBuffer()))
 }
 
-function writeManifest(clips) {
+// rebuilt: Schlüssel der in diesem Lauf gebauten Clips, sie bekommen das heutige Datum
+function writeManifest(clips, rebuilt = []) {
   const sorted = Object.fromEntries(clips.map((clip) => [clip.key, clip.source]).sort(([a], [b]) => a.localeCompare(b)))
   writeFileSync(MANIFEST_FILE, `${JSON.stringify({ clips: sorted }, null, 2)}\n`)
+  writeDates(Object.keys(sorted), rebuilt)
+}
+
+function writeDates(keys, rebuilt = []) {
+  const today = new Date().toISOString().slice(0, 10)
+  const dates = clipDates(readDates(), keys, rebuilt, today, gitDates)
+  writeFileSync(DATES_FILE, `${JSON.stringify({ clips: dates }, null, 2)}\n`)
 }
 
 // redo: Textteil, dessen Clips neu gebaut werden; preview: nur die Auswahl zum Probehören,
@@ -92,7 +100,7 @@ async function render(options) {
     console.log(describe(clip, index, todo))
     await renderClip(clip)
     done.push(clip)
-    writeManifest(done)
+    writeManifest(done, [clip.key])
   }
   for (const key of orphans) rmSync(clipFile(key))
   writeManifest(done)
@@ -108,6 +116,13 @@ function adopt() {
   console.log(`${found.length} vorhandene Dateien übernommen, ${status.open.length - found.length} Clips bleiben offen.`)
 }
 
+// Trägt fehlende Daten der vorhandenen Clips aus der Git-Geschichte nach, ohne etwas zu bauen
+function fillDates() {
+  const { current } = clipStatus(config)
+  writeDates(current.map((clip) => clip.key))
+  console.log(`Daten von ${current.length} Clips stehen in app/data/voiceDates.json.`)
+}
+
 // Halb gebaute Clips sind ein Fehler; ganz ohne Clips läuft das Spiel mit der Browser-Stimme
 function check() {
   const status = clipStatus(config)
@@ -121,6 +136,7 @@ if (command === '--check') check()
 else if (command === '--voices') await listVoices()
 else if (command === '--dry-run') dryRun()
 else if (command === '--adopt') adopt()
+else if (command === '--dates') fillDates()
 else if (command === '--preview') await render({ preview: true, pick: argument ?? null })
 else if (command === '--redo' && !argument) fail('Nach --redo fehlt der Textteil.')
 else if (command === '--redo') await render({ redo: argument })

@@ -4,6 +4,9 @@ import { clipKey, listClips } from '../app/core/clips.js'
 import voiceConfig from '../scripts/voice.config.json'
 import layoutData from '../app/data/layout.json'
 import { content, story } from './helpers.js'
+import { clipDates } from '../scripts/voiceClips.js'
+import voiceManifest from '../app/data/voice.json'
+import voiceDates from '../app/data/voiceDates.json'
 
 function setup({ available = [], fails = false } = {}) {
   const heard = []
@@ -121,5 +124,29 @@ describe('Stimmungen', () => {
     expect(used.length).toBeGreaterThan(0)
     for (const mood of used) expect(known).toContain(mood)
     for (const voice of Object.values(voiceConfig.voices)) expect(known).toContain(voice.mood)
+  })
+})
+
+describe('Daten der Sprachclips', () => {
+  const known = { a: { created: '2026-01-01', changed: '2026-02-01' } }
+
+  it('behält bekannte Daten, setzt neu Gebautes auf heute und holt Fehlendes aus der Git-Geschichte', () => {
+    const fromGit = (key) => (key === 'b' ? { created: '2026-03-01', changed: '2026-03-02' } : null)
+    expect(clipDates(known, ['c', 'a', 'b'], ['a', 'c'], '2026-05-05', fromGit)).toEqual({
+      a: { created: '2026-01-01', changed: '2026-05-05' },
+      b: { created: '2026-03-01', changed: '2026-03-02' },
+      c: { created: '2026-05-05', changed: '2026-05-05' },
+    })
+  })
+
+  it('lässt entfernte Clips weg', () => {
+    expect(clipDates(known, [], [], '2026-05-05')).toEqual({})
+  })
+
+  it('kennt zu jedem gebauten Clip ein Datum, und «geändert» liegt nie vor «seit»', () => {
+    for (const [key, { created, changed }] of Object.entries(voiceDates.clips)) {
+      expect(Object.keys(voiceManifest.clips)).toContain(key)
+      expect(created <= changed, key).toBe(true)
+    }
   })
 })

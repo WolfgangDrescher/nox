@@ -70,7 +70,7 @@ Telling the player what is going on:
 
 ## Voice clips
 
-- The clips in `public/voice/` and the manifest `app/data/voice.json` are built only by the repository owner with `npm run voice` and then committed. Agents do not call the speech service, do not create clips and do not edit `voice.json` by hand.
+- The clips in `public/voice/`, the manifest `app/data/voice.json` and the dates in `app/data/voiceDates.json` are built only by the repository owner with `npm run voice` and then committed. Agents do not call the speech service, do not create clips and do not edit `voice.json` by hand.
 - The API key lives only in the local `.env` and belongs neither in the repository nor in the GitHub Action.
 - Any change to a spoken text, a practice word or `scripts/voice.config.json` makes clips stale, and the Action then fails at `voice:check`. Mention such changes in your report, with the number of affected clips from `npm run voice -- --dry-run`.
 - The mood of a line is set on the line in `story.json` (`mood`), and so is a speaker other than the narrator (`voice`).

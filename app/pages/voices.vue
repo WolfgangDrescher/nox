@@ -6,6 +6,7 @@ import layout from '~/data/layout.json'
 import mechanics from '~/data/mechanics.json'
 import texts from '~/data/story.json'
 import built from '~/data/voice.json'
+import builtDates from '~/data/voiceDates.json'
 import config from '~~/scripts/voice.config.json'
 
 useHead({ title: `Sprachclips – ${texts.title}` })
@@ -19,6 +20,7 @@ const columns = [
   { accessorKey: 'mood', header: 'Stimmung' },
   { accessorKey: 'text', header: 'Text' },
   { accessorKey: 'state', header: 'Stand' },
+  { accessorKey: 'changed', header: 'Gebaut' },
 ]
 
 const heading = ref(null)
@@ -26,6 +28,7 @@ const search = ref('')
 const speaker = ref(ALL)
 const mood = ref(ALL)
 const state = ref(ALL)
+const onlyNew = ref(false)
 const playingKey = ref(null)
 let audio = null
 
@@ -34,7 +37,16 @@ onMounted(() => heading.value.focus())
 onBeforeUnmount(stop)
 
 const stateOf = (clip) => (!(clip.key in built.clips) ? 'missing' : built.clips[clip.key] === clip.source ? 'current' : 'stale')
-const clips = clipRequests({ texts, curriculum, mechanics, layout }, config).map((clip) => ({ ...clip, state: stateOf(clip) }))
+const dates = builtDates.clips
+// Neu ist, was im letzten Baulauf entstand
+const lastBuild = Object.values(dates).map((entry) => entry.changed).sort().at(-1)
+const clips = clipRequests({ texts, curriculum, mechanics, layout }, config).map((clip) => ({
+  ...clip,
+  state: stateOf(clip),
+  changed: dates[clip.key]?.changed,
+  isNew: dates[clip.key]?.changed === lastBuild,
+}))
+const day = (date) => (date ? date.split('-').reverse().join('.') : '–')
 
 const options = (label, values, name = (value) => value) => [
   { value: ALL, label },
@@ -50,6 +62,7 @@ const shown = computed(() => {
     (speaker.value === ALL || clip.speaker === speaker.value)
     && (mood.value === ALL || (clip.mood ?? 'none') === mood.value)
     && (state.value === ALL || clip.state === state.value)
+    && (!onlyNew.value || clip.isNew)
     && (!wanted || `${clip.text} ${clip.say} ${clip.key}`.toLowerCase().includes(wanted)))
 })
 
@@ -76,8 +89,8 @@ function toggle(clip) {
   <UContainer as="main" class="max-w-7xl space-y-6 py-8">
     <h1 ref="heading" tabindex="-1">Sprachclips</h1>
     <p>
-      Alle aufgenommenen Texte zum Prüfen: was das Spiel sagt, was der Sprachdienst dafür bekommt und in welcher
-      Stimmung. Modell: {{ config.model }}.
+      Alle aufgenommenen Texte zum Prüfen: was das Spiel sagt, was der Sprachdienst dafür bekommt, in welcher
+      Stimmung und wann der Clip zuletzt gebaut wurde. Neu ist, was aus dem letzten Baulauf stammt. Modell: {{ config.model }}.
     </p>
     <p><UButton to="/sounds" color="neutral" variant="outline" aria-keyshortcuts="Escape">Zurück zu den Klängen (Escape)</UButton></p>
 
@@ -88,6 +101,7 @@ function toggle(clip) {
       <UFormField label="Stimme"><USelect v-model="speaker" :items="speakers" class="w-44" /></UFormField>
       <UFormField label="Stimmung"><USelect v-model="mood" :items="moods" class="w-44" /></UFormField>
       <UFormField label="Stand"><USelect v-model="state" :items="states" class="w-44" /></UFormField>
+      <USwitch v-model="onlyNew" :label="`Nur neue (gebaut am ${day(lastBuild)})`" class="pb-1.5" />
     </div>
     <p role="status">{{ shown.length }} von {{ clips.length }} Clips</p>
 
@@ -123,8 +137,12 @@ function toggle(clip) {
         </div>
       </template>
       <template #state-cell="{ row }">
-        <UBadge :color="row.original.state === 'current' ? 'success' : 'warning'" variant="subtle">{{ STATES[row.original.state] }}</UBadge>
+        <div class="flex gap-1">
+          <UBadge :color="row.original.state === 'current' ? 'success' : 'warning'" variant="subtle">{{ STATES[row.original.state] }}</UBadge>
+          <UBadge v-if="row.original.isNew" color="info" variant="subtle">neu</UBadge>
+        </div>
       </template>
+      <template #changed-cell="{ row }">{{ day(row.original.changed) }}</template>
       <template #empty>Kein Clip passt zu Suche und Filtern.</template>
     </UTable>
   </UContainer>

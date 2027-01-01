@@ -1,5 +1,6 @@
 // Vergleicht die festen Texte des Spiels mit den vorhandenen Sprachclips.
 
+import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { NARRATOR } from '../app/core/clips.js'
@@ -10,6 +11,7 @@ const readJson = (path) => JSON.parse(readFileSync(fromRoot(path), 'utf8'))
 
 export const CLIP_DIR = fromRoot('public/voice')
 export const MANIFEST_FILE = fromRoot('app/data/voice.json')
+export const DATES_FILE = fromRoot('app/data/voiceDates.json')
 export const clipFile = (key) => `${CLIP_DIR}/${key}.mp3`
 export const readConfig = () => readJson('scripts/voice.config.json')
 
@@ -47,6 +49,27 @@ export function previewClips(wanted, config = readConfig(), pick = null) {
   }
   const named = wanted.filter((clip) => clip.speaker === NARRATOR && config.preview.includes(clip.text))
   return [...longest.values(), ...named]
+}
+
+export const readDates = () => (existsSync(DATES_FILE) ? JSON.parse(readFileSync(DATES_FILE, 'utf8')).clips : {})
+
+// Erster und letzter Commit der Datei; null ohne Git oder für eine noch nie eingecheckte Datei
+export function gitDates(key) {
+  try {
+    const days = execFileSync('git', ['log', '--format=%as', '--', clipFile(key)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split('\n').filter(Boolean)
+    return days.length ? { created: days.at(-1), changed: days[0] } : null
+  } catch {
+    return null
+  }
+}
+
+// Seit wann es einen Clip gibt und wann er zuletzt gebaut wurde. Bekannte Daten bleiben,
+// ein neu gebauter Clip gilt als heute geändert, fehlende Daten kommen aus lookup oder sind heute.
+export function clipDates(previous, keys, rebuilt, today, lookup = () => null) {
+  return Object.fromEntries([...keys].sort((a, b) => a.localeCompare(b)).map((key) => {
+    const known = previous[key] ?? lookup(key) ?? { created: today, changed: today }
+    return [key, rebuilt.includes(key) ? { created: known.created, changed: today } : known]
+  }))
 }
 
 export function statusMessage({ wanted, open, current }) {
