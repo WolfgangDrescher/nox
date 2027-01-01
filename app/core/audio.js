@@ -7,6 +7,10 @@ const MUSIC_LOOKAHEAD = 0.3
 const MUSIC_TICK_MS = 80
 
 // sampleUrl: Adresse einer Aufnahme aus public/sfx; ohne sie klingen alle Geräusche erzeugt
+// Was der zuletzt eingeschaltete Artikel, der dieses Geräusch ersetzt, dafür hinterlegt hat
+export const skinnedSound = (sound, skins, part, name) =>
+  skins.map((id) => sound.skins[id]?.[part]?.[name]).filter(Boolean).at(-1)
+
 export function createAudio(context, sound, layout, { sampleUrl = null } = {}) {
   const { tuning, stereo } = sound
   const master = context.createGain()
@@ -147,8 +151,7 @@ export function createAudio(context, sound, layout, { sampleUrl = null } = {}) {
     }
   }
 
-  // Letzter eingeschalteter Artikel aus der Werkstatt, der diesen Teil des Klangs ersetzt
-  const skinned = (part) => skins.map((id) => sound.skins[id]?.[part]).filter(Boolean).at(-1)
+  const skinned = (part, name) => skinnedSound(sound, skins, part, name)
 
   function loadSamples() {
     if (!sampleUrl) return
@@ -167,7 +170,7 @@ export function createAudio(context, sound, layout, { sampleUrl = null } = {}) {
 
   // Eine Aufnahme ersetzt das erzeugte Geräusch, sobald sie geladen ist; mehrere wechseln zufällig ab
   function playSample(name, pan, start) {
-    const entry = skinned('samples')?.[name]
+    const entry = skinned('samples', name)
     const buffers = (entry?.files ?? []).map((file) => samples.get(file)).filter(Boolean)
     if (!buffers.length) return false
     const source = context.createBufferSource()
@@ -183,7 +186,7 @@ export function createAudio(context, sound, layout, { sampleUrl = null } = {}) {
   function sfx(name, char = null, delay = 0) {
     const start = context.currentTime + delay
     if (playSample(name, panOfChar(char), start)) return
-    playLayers(skinned('sfx')?.[name] ?? sound.sfx[name], panOfChar(char), start)
+    playLayers(skinned('sfx', name) ?? sound.sfx[name], panOfChar(char), start)
   }
 
   function stopMusic() {

@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import workshopData from '../app/data/workshop.json'
 import soundData from '../app/data/sound.json'
+import { skinnedSound } from '../app/core/audio.js'
 import { createWorkshop } from '../app/core/workshop.js'
 import { createDefaultSave, migrateSave } from '../app/core/storage.js'
 
@@ -10,6 +11,16 @@ const { items } = workshopData
 const RUN_SCRAP = 5000
 
 describe('Aufnahmen', () => {
+  it('klingen alle, wenn mehrere Artikel zugleich eingeschaltet sind', () => {
+    const active = Object.keys(soundData.skins)
+    for (const id of active) {
+      for (const [name, entry] of Object.entries(soundData.skins[id].samples ?? {})) {
+        expect(skinnedSound(soundData, active, 'samples', name), id).toBe(entry)
+      }
+    }
+    expect(skinnedSound(soundData, ['duck'], 'samples', 'impulse')).toBeUndefined()
+  })
+
   it('nennt nur Dateien, die in public/sfx liegen, und hat zu jeder ein erzeugtes Geräusch als Ersatz', () => {
     for (const skin of Object.values(soundData.skins)) {
       for (const [name, entry] of Object.entries(skin.samples ?? {})) {
