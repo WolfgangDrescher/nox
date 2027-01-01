@@ -185,6 +185,41 @@
         "Ein Stück weiter vorn wird es hell. Das muss der Ausgang sein.",
         "Bis dahin wecke ich den Rest der oberen Reihe. Die Kaffeemaschine muss dafür dran glauben."
       ]
+    },
+    "s1l4": {
+      "name": "Mission 4: Der Torwächter",
+      "unlocked": "Mission 4 ist offen. Dort wacht der Rest der oberen Reihe auf.",
+      "place": "Im Riss, Mission vier",
+      "before": [
+        "Die Kaffeemaschine ist aus, dafür läuft jetzt die ganze obere Tastenreihe. Sag der Besatzung lieber nicht, wer das entschieden hat.",
+        "Der Ausgang ist nah. Ich höre schon, was dahinter liegt.",
+        {
+          "mood": "uneasy",
+          "text": "Und ich höre, dass wir nicht allein davorstehen."
+        }
+      ],
+      "finale": [
+        {
+          "mood": "uneasy",
+          "text": "Vor dem Ausgang hängt etwas, so groß wie die halbe Station. Ein Torwächter. Er hat den Ausgang zugemacht."
+        },
+        {
+          "voice": "erebos",
+          "text": "Weiter kommst du nicht, Nox. Dreh um, solange du noch eine Station hast."
+        },
+        {
+          "mood": "urgent",
+          "text": "Das werden wir sehen. Schieß ihm die Riegel weg."
+        }
+      ],
+      "after": [
+        "Der Torwächter klappt auseinander, und dahinter liegt sie. Die Stadt aus Licht. Türme, so hoch, dass ich ihr Ende nicht höre.",
+        {
+          "mood": "uneasy",
+          "text": "In jedem Turm brummt ein Kern. Hunderte. Er hat sie alle gestohlen, und unserer ist irgendwo dazwischen."
+        },
+        "Um dort hineinzukommen, brauche ich die untere Tastenreihe. Die wecke ich als Nächstes."
+      ]
     }
   },
   "lines": {

@@ -157,6 +157,46 @@
         "katze"
       ],
       "bursts": []
+    },
+    "s1l4": {
+      "keyGroups": [
+        [
+          "i",
+          "o"
+        ],
+        [
+          "w",
+          "p"
+        ],
+        [
+          "q"
+        ]
+      ],
+      "words": [
+        "eis",
+        "ohr",
+        "tor",
+        "rot",
+        "igel",
+        "kiste",
+        "radio",
+        "foto",
+        "was",
+        "wir",
+        "weg",
+        "post",
+        "papa",
+        "welt",
+        "wolke",
+        "pirat",
+        "quak",
+        "quer",
+        "quark",
+        "qual",
+        "quelle",
+        "quiz"
+      ],
+      "bursts": []
     }
   }
 }
