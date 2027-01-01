@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "id": "fullMusic",
+      "name": "Menümusik, volle Fassung",
+      "description": "Zur Grundmusik im Hauptmenü kommen Schlagwerk und Melodie dazu.",
+      "price": 4000,
+      "preview": {
+        "music": "full",
+        "seconds": 8
+      }
+    }
+  ]
+}

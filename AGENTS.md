@@ -46,8 +46,13 @@ Offline and data:
 
 Rewards:
 
+- Workshop items only make the game nicer, never easier. They may change the menu music, never the key tones, never the difficulty, and learning missions are never sold.
+- Workshop items are described as data (`app/data/workshop.json`, `music` in `sound.json`), are generated in the browser and need no voice clips: the screen reader speaks on that page.
+- Titles depend on all scrap ever collected, the balance only on what is left. Buying never costs a title. Titles are earned, not sold.
 - Title stages are one-word adjectives in `rankStages`, the same for every rank, and their order is fixed by the owner.
+- Prices follow the ladder in the README (about 5000 scrap per mission run): there is always a near goal and a far one. When missions are added, add items in the next tier rather than raising existing prices.
 - Scrap is not the score. Points grow with word length, so a sentence or a blitz round would pay many times a short mission. Scrap is the level's `scrap` value in `mechanics.json` times the share of a flawless run. Every new level needs a `scrap` value: at most a quarter above the mission before, and a blitz round below any mission. Tests check this and the title ladder.
+- Rank thresholds and prices are estimates without the player's real results. Revisit them when missions are added.
 
 Telling the player what is going on:
 
@@ -70,7 +75,7 @@ Telling the player what is going on:
 - Any change to a spoken text, a practice word or `scripts/voice.config.json` makes clips stale, and the Action then fails at `voice:check`. Mention such changes in your report, with the number of affected clips from `npm run voice -- --dry-run`.
 - The mood of a line is set on the line in `story.json` (`mood`), and so is a speaker other than the narrator (`voice`).
 - Only fixed sentences become clips. A text with a value from play in it (`{score}`) is spoken by the device voice. If a number has to be in a clip, write it out in the text and add a test that ties it to the value in `mechanics.json`.
-- In menus and in the pause the screen reader speaks, so texts there need no clips.
+- In menus, on the workshop page and in the pause the screen reader speaks, so texts there need no clips.
 - Every level with `requires` needs its own `unlocked` sentence in `story.json`.
 
 ## Code style

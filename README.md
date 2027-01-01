@@ -45,15 +45,28 @@ Beim Abspielen blendet das Spiel jeden Clip kurz ein und aus, auch beim Abbreche
 
 Die Seite «Klänge» im Hauptmenü spielt jedes Geräusch des Spiels einzeln ab und erklärt, wann es kommt. Ein Wort erklingt im Spiel als schnelle Tonfolge seiner Tasten; erst nach einem Fehler hilft der einzelne Ton der nächsten Taste. Die Liste steht in `app/data/soundGuide.json`; ein Test stellt sicher, dass kein Geräusch des Spiels darin fehlt.
 
-## Schrott und Titel
+## Schrott, Titel und Werkstatt
 
 Jeder Durchgang bringt Schrott. Er wird am Ende hörbar eingesammelt (Münzklimpern, das mit der Menge länger dauert, am Ende klingelt die Kasse; mit jeder Taste überspringbar), danach nennt Nox Menge und Guthaben. Während des Gefechts klingt nichts nach Punkten.
 
 Schrott ist nicht die Punktzahl. Punkte wachsen mit der Länge: Ein Satz bringt ein Vielfaches eines Buchstabens, eine Blitzrunde ein Vielfaches einer Mission. Schrott misst darum die Leistung: Jedes Level hat in `app/data/mechanics.json` einen Schrottwert (`scrap`), und ein Durchgang bringt diesen Wert mal dem Anteil an einem fehlerfreien Durchgang, mit Combo höchstens das 1,2-Fache. Eine Mission bringt rund 5000 Kilo, jede weitere höchstens ein Viertel mehr als die davor, die Blitzrunde weniger als eine Mission. Punkte bleiben für Wertung und Rekord und werden weiter angesagt.
 
-Mit allem je gesammelten Schrott steigt der Titel. Eine Stufe kostet als Wachposten einen guten Durchgang (5000 Kilo), dann 8000, 11 000, 16 000 und als Kommandant 20 000. Bei acht Missionen, jede etwa dreimal gespielt, kommt man ungefähr beim Piloten an; der käseüberbackene Kommandant (280 000 Kilo) ist das Ziel für die Übungsrunden danach. Die fünf Ränge aus `app/data/story.json` haben je fünf Stufen mit demselben Beiwort (`rankStages`): Funker, brauchbarer, gefürchteter, superheftiger, käseüberbackener Funker.
+Mit allem je gesammelten Schrott steigt der Titel. Eine Stufe kostet als Wachposten einen guten Durchgang (5000 Kilo), dann 8000, 11 000, 16 000 und als Kommandant 20 000. Bei acht Missionen, jede etwa dreimal gespielt, kommt man ungefähr beim Piloten an; der käseüberbackene Kommandant (280 000 Kilo) ist das Ziel für die Übungsrunden danach. Die fünf Ränge aus `app/data/story.json` haben je fünf Stufen mit demselben Beiwort (`rankStages`): Funker, brauchbarer, gefürchteter, superheftiger, käseüberbackener Funker. Ein Kauf kostet keinen Titel.
 
-Im Hauptmenü läuft eine erzeugte Musik (`music` in `sound.json`). Ihre Lautstärke steht in den Einstellungen, 0 schaltet sie aus. Im Gefecht läuft keine Musik.
+In der Werkstatt (Hauptmenü) lässt sich Schrott gegen Klänge tauschen. Die Artikel stehen in `app/data/workshop.json`. Alles wird im Browser erzeugt, Sprachclips braucht die Werkstatt keine. Ein Artikel darf die Menümusik ändern, nie die Tastentöne und nie die Schwierigkeit. Gekauftes bleibt und lässt sich aus- und einschalten.
+
+Preisstaffel: Gerechnet wird mit rund 5000 Kilo Schrott je Durchgang einer Mission. Der erste Artikel ist mit den vorhandenen Missionen nach einem Durchgang erreichbar. Spätere Artikel kommen mit neuen Missionen dazu und werden nach derselben Regel teurer, damit es auch bei acht und mehr Missionen immer ein nahes und ein fernes Ziel gibt:
+
+| Stufe | kommt mit | Preis je Artikel | entspricht |
+| --- | --- | --- | --- |
+| 1 | Missionen 1 und 2 (jetzt) | 4000 | 1 Durchgang |
+| 2 | Missionen 3 und 4 | 15 000 bis 40 000 | 3 bis 8 Durchgänge |
+| 3 | Missionen 5 und 6 | 30 000 bis 60 000 | 6 bis 12 Durchgänge |
+| 4 | Missionen 7, 8 und später | 50 000 bis 100 000 | 10 bis 20 Durchgänge |
+
+Jede Stufe bringt einen günstigen Artikel am unteren Rand und einen teuren am oberen. Bringen spätere Missionen deutlich mehr Schrott je Durchgang, steigen die Preise der Stufe im selben Verhältnis. Ein Kauf senkt nur das Guthaben, nie den Titel.
+
+Im Hauptmenü läuft eine erzeugte Musik (`music` in `sound.json`), in der Grundfassung für alle, in der vollen Fassung als Artikel der Werkstatt. Ihre Lautstärke steht in den Einstellungen, 0 schaltet sie aus. Im Gefecht läuft keine Musik.
 
 Ein gesperrtes Level sagt im Menü, was es öffnet: die fehlende Mission oder die Tasten, die noch nicht sicher sitzen. Die Blitzrunde öffnet sich erst, wenn alle ihre Tasten sitzen. `npm run dev` zeigt alle Level offen; mit `?locks` an der Adresse gelten die Sperren auch dort.
 
@@ -83,6 +96,7 @@ app/core/         Spielkern als frameworkfreie ES-Module, ohne Browser testbar
   session.js      verbindet Run, Klang, Stimme, Spielstand; Pause, Status, Abspann
   planner.js      baut den Ablauf aus Lehrplan, Mechanik und Spielstand
   learner.js      Lernmodell pro Taste und Übergang
+  workshop.js     Werkstatt: kaufen, ein- und ausschalten
   stats.js        Zählt Durchgänge und fasst den Spielstand für die Statistik zusammen
   clipRequest.js  Was das Bauskript je Clip an den Sprachdienst schickt
   clips.js        Liste der festen Texte und Schlüssel der Sprachclips
@@ -96,6 +110,7 @@ app/data/         Inhalte als Daten
   sound.json      Tonbelegungen (wählbar in den Einstellungen), Klangwelten, Geräusche, Musik
   story.json      sämtliche Texte, Szenen, Figuren mit Stimmlage, Namen, Ränge
   layout.json     deutsche ISO-Tastatur mit Fingerzuordnung
+  workshop.json   Artikel der Werkstatt mit Preis und Kostprobe
 app/pages/        Menü, Spiel, Tonlabor, Einstellungen, Hilfe für Eltern (Vue als Hülle)
 scripts/          Sprachclips bauen und prüfen
 tests/            Vitest

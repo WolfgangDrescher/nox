@@ -65,7 +65,8 @@ function startMusic() {
   const current = game.value
   if (!current.save.settings.musicVolume) return
   current.unlock()
-  current.audio.startMusic('menu', sound.music.menu.arrangements.base)
+  const arrangement = current.save.workshop.active.includes('fullMusic') ? 'full' : 'base'
+  current.audio.startMusic('menu', sound.music.menu.arrangements[arrangement])
 }
 const stopMusic = () => game.value?.audio?.stopMusic()
 const startMusicOnce = () => {
@@ -153,6 +154,7 @@ onBeforeUnmount(() => {
     <section class="space-y-3">
       <h2>Mehr</h2>
       <ul class="space-y-2">
+        <li><UButton to="/workshop" color="neutral" variant="outline">Werkstatt: aus Schrott neue Klänge bauen</UButton></li>
         <li><UButton to="/keys" color="neutral" variant="outline">Tonlabor: Tasten anhören und ausprobieren</UButton></li>
         <li><UButton to="/sounds" color="neutral" variant="outline">Klänge: alle Geräusche des Spiels anhören</UButton></li>
         <li><UButton to="/stats" color="neutral" variant="outline">Statistik</UButton></li>
