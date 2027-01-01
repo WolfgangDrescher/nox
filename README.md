@@ -95,6 +95,8 @@ Jede Stufe bringt einen günstigen Artikel am unteren Rand und einen teuren am o
 
 Im Hauptmenü läuft eine erzeugte Musik (`music` in `sound.json`), in der Grundfassung für alle, in der vollen Fassung als Artikel der Werkstatt. Ihre Lautstärke steht in den Einstellungen, 0 schaltet sie aus. Im Gefecht läuft keine Musik.
 
+Eine neue Version des Spiels lädt der Browser im Hintergrund. Sie wird erst im Hauptmenü übernommen, dort lädt die Seite einmal von selbst neu und meldet «Neue Version geladen»; ein laufender Durchgang wird nie unterbrochen.
+
 Nach dem Abspann führt Enter zum nächsten offenen Level, das noch nie zu Ende gespielt wurde, und wiederholt sonst das aktuelle; zum Tutorial führt es nie. Ein gesperrtes Level sagt im Menü, was es öffnet: die fehlende Mission oder die Tasten, die noch nicht sicher sitzen. Die erste Blitzrunde öffnet sich erst, wenn alle ihre Tasten sitzen, die späteren schon mit ihrer Mission. `npm run dev` zeigt alle Level offen; mit `?locks` an der Adresse gelten die Sperren auch dort.
 
 ## Statistik

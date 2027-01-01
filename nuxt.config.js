@@ -39,7 +39,8 @@ export default defineNuxtConfig({
     prerender: { routes: ['/', '/game', '/keys', '/settings', '/help'] },
   },
   pwa: {
-    registerType: 'autoUpdate',
+    // Die neue Version wartet, bis useUpdate sie im Hauptmenü übernimmt
+    registerType: 'prompt',
     manifest: {
       name: story.title,
       short_name: story.title,
