@@ -126,6 +126,37 @@
         "segel"
       ],
       "bursts": []
+    },
+    "s1l3": {
+      "keyGroups": [
+        [
+          "r",
+          "u"
+        ],
+        [
+          "t",
+          "z"
+        ]
+      ],
+      "words": [
+        "rad",
+        "uhr",
+        "ruf",
+        "haus",
+        "frau",
+        "auge",
+        "feuer",
+        "kugel",
+        "tal",
+        "zug",
+        "zelt",
+        "hut",
+        "zahl",
+        "herz",
+        "salz",
+        "katze"
+      ],
+      "bursts": []
     }
   }
 }

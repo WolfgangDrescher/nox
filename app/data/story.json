@@ -152,6 +152,39 @@
         },
         "Er irrt sich. Wir fliegen ihm nach. Aber dafür brauche ich mehr Strom, und du brauchst mehr Tasten."
       ]
+    },
+    "s1l3": {
+      "name": "Mission 3: Der Riss",
+      "unlocked": "Mission 3 ist offen. Dort wacht die obere Reihe auf.",
+      "place": "Im Riss, Mission drei",
+      "before": [
+        "Der Navigationsspeicher ist eingelesen. Ich habe den Strom aus den Schlafkabinen umgeleitet. Die Besatzung wird frieren, aber die obere Tastenreihe bekommt Saft.",
+        "Erst die vier Geschütze der Zeigefinger. Für mehr reicht der Strom noch nicht.",
+        {
+          "mood": "uneasy",
+          "text": "Wir fliegen in den Riss. Da drin stimmt keine Karte mehr, und irgendetwas hat uns schon bemerkt."
+        }
+      ],
+      "finale": [
+        "Der Riss wird enger. Die Wände kommen näher, und sie sind nicht leer.",
+        {
+          "mood": "uneasy",
+          "text": "Das sind Nester. Hunderte Sonden, die hier auf jemanden gewartet haben. Auf uns."
+        },
+        {
+          "voice": "erebos",
+          "text": "Du bist tatsächlich losgeflogen, Nox. Ich bin beinahe stolz auf dich."
+        },
+        {
+          "mood": "urgent",
+          "text": "Später. Schieß uns den Weg frei."
+        }
+      ],
+      "after": [
+        "Die Nester sind leer, und der Riss wird wieder weit.",
+        "Ein Stück weiter vorn wird es hell. Das muss der Ausgang sein.",
+        "Bis dahin wecke ich den Rest der oberen Reihe. Die Kaffeemaschine muss dafür dran glauben."
+      ]
     }
   },
   "lines": {

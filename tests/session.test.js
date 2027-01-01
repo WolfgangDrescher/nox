@@ -399,6 +399,57 @@ describe('Sitzung', () => {
   })
 })
 
+describe('Spätere Missionen', () => {
+  const lessons = ['s1l1', 's1l2', ...allLevels(content.mechanics).filter((level) => level.type === 'mission').map((level) => level.id).slice(2)]
+  const later = lessons.slice(2)
+  const after = (...done) => {
+    const save = trainedSave()
+    for (const slot of ['twoAtOnce', 'fastIntro', 'impulseLesson']) save.flags[`said:${slot}`] = true
+    const keys = done.flatMap((id) => content.curriculum.levels[id].keyGroups.flat())
+    for (const char of keys) save.learner.keys[char] = { samples: 30, accuracy: 0.95, reactionMs: 450, introduced: true }
+    for (const id of done) save.progress.done[id] = true
+    return save
+  }
+  const before = (id) => lessons.slice(0, lessons.indexOf(id))
+  const taught = (id, save) => planRun(content, id, save).steps.flatMap((step) => step.spawns ?? []).filter((spawn) => spawn.type === 'teach').map((spawn) => spawn.char)
+
+  it('führen höchstens fünf neue Tasten ein, jede mit Finger und Weg', () => {
+    for (const id of later) {
+      const keys = content.curriculum.levels[id].keyGroups.flat()
+      expect(keys.length, id).toBeLessThanOrEqual(5)
+      expect(taught(id, after(...before(id)))).toEqual(keys)
+    }
+    expect(story.line('teach', { char: 'z', presses: 2 })).toBe('Neue Sonde, neues Geschütz. Rechter Zeigefinger. Eine Reihe nach oben. Eine Taste nach links. Z. Die Sonde braucht zwei Treffer. Feuer, jetzt.')
+  })
+
+  it('holen zuerst G und H nach, wenn Mission 2 vor deren Einzug gespielt wurde', () => {
+    const save = after('s1l1', 's1l2')
+    delete save.learner.keys.g
+    delete save.learner.keys.h
+    expect(taught('s1l3', save).slice(0, 3)).toEqual(['g', 'h', 'r'])
+  })
+
+  it('öffnen sich mit der Mission davor und lassen sich nach Gehör bis zum Ende spielen', async () => {
+    for (const id of later) {
+      const game = createTestGame({ save: after(...before(id)) })
+      expect(availableLevels(content, game.save).map((level) => level.id)).toContain(id)
+      await playByEar(game, () => game.session.start(id))
+      for (const part of ['before', 'finale', 'after']) expect(game.said()).toEqual(expect.arrayContaining(sceneTexts(id, part)))
+      expect(game.save.records[id].score).toBeGreaterThan(0)
+    }
+  })
+
+  it('rufen beim Wiederholen nur so viele Tasten zum Appell wie erlaubt, die unsicherste immer', () => {
+    const save = after('s1l1', 's1l2', 's1l3')
+    for (const char of 'rutz') save.learner.keys[char].accuracy = 0.7
+    save.learner.keys.z.accuracy = 0.4
+    const few = { ...content, mechanics: { ...content.mechanics, rollCall: { maxKeys: 2 } } }
+    const called = planRun(few, 's1l3', save).steps.filter((step) => step.kind === 'press').map((step) => step.char)
+    expect(called.length).toBe(2)
+    expect(called).toContain('z')
+  })
+})
+
 describe('Tutorial', () => {
   it('stellt jeden Finger vor, verlangt nach jedem Ausflug den Griff auf die Kerben und endet mit der Musterung', async () => {
     const game = createTestGame()
