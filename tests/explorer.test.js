@@ -23,24 +23,27 @@ function startExplorer(quizKeys = ['f', 'j']) {
 }
 
 describe('Tonlabor', () => {
-  it('spielt zu jeder Taste ihren Ton und nennt den Buchstaben', () => {
+  it('spielt zu jeder Taste ihren Ton und nennt Buchstabe und Finger', () => {
     const game = startExplorer()
     game.explorer.start()
     expect(game.take()).toEqual(['welt station', `sagt: ${texts.lines.exploreIntro}`])
     game.explorer.keyDown(keyOf('f'))
     game.explorer.keyDown(keyOf('ö'))
     game.explorer.keyDown(keyOf('q'))
-    expect(game.take()).toEqual(['hit f', 'sagt: f', 'hit ö', 'sagt: ö', 'hit q', 'sagt: q'])
+    expect(game.take()).toEqual(['hit f', 'sagt: F. Linker Zeigefinger.', 'hit ö', 'sagt: Ö. Rechter kleiner Finger.', 'hit q', 'sagt: Q. Linker kleiner Finger.'])
   })
 
-  it('schaltet mit der Leertaste die Buchstaben ab und wieder an', () => {
+  it('schaltet mit der Leertaste erst die Finger, dann die Buchstaben ab und danach beides wieder an', () => {
     const game = startExplorer()
+    game.explorer.keyDown(SPACE)
+    game.explorer.keyDown(keyOf('f'))
+    expect(game.take()).toEqual([`sagt: ${texts.lines.exploreLettersOn}`, 'hit f', 'sagt: f'])
     game.explorer.keyDown(SPACE)
     game.explorer.keyDown(keyOf('f'))
     expect(game.take()).toEqual([`sagt: ${texts.lines.exploreLettersOff}`, 'hit f'])
     game.explorer.keyDown(SPACE)
     game.explorer.keyDown(keyOf('f'))
-    expect(game.take()).toEqual([`sagt: ${texts.lines.exploreLettersOn}`, 'hit f', 'sagt: f'])
+    expect(game.take()).toEqual([`sagt: ${texts.lines.exploreFingersOn}`, 'hit f', 'sagt: F. Linker Zeigefinger.'])
   })
 
   it('wiederholt mit der Rücktaste die letzte Taste', () => {
@@ -48,7 +51,7 @@ describe('Tonlabor', () => {
     game.explorer.keyDown(keyOf('k'))
     game.take()
     game.explorer.keyDown({ kind: 'control', action: 'repeat' })
-    expect(game.take()).toEqual(['hit k', 'sagt: k'])
+    expect(game.take()).toEqual(['hit k', 'sagt: K. Rechter Mittelfinger.'])
   })
 
   it('gibt im Ratespiel einen Ton vor und bestätigt die richtige Taste mit Ton und Buchstabe', async () => {

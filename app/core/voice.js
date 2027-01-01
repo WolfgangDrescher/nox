@@ -2,7 +2,7 @@
 // (nur lokal installierte deutsche Stimmen).
 // speak() löst mit 'end' (ausgesprochen) oder 'cut' (abgeschnitten) auf.
 
-import { clipKey, splitSentences } from './clips.js'
+import { clipKey, splitSentences, spokenForms } from './clips.js'
 
 const SILENT_MS = 250
 const LATENCY_SMOOTHING = 0.3
@@ -60,18 +60,19 @@ export function createVoice({ synth, Utterance, clips = null, clock = () => perf
   // Ein Clip für den ganzen Text, sonst einer je Satz; null, wenn einer fehlt
   function clipsFor(text, character) {
     if (settings.voiceSource === 'system' || !clips) return null
-    const candidates = [[text], splitSentences(text)]
-    return candidates.find((parts) => parts.every((part) => clips.has(clipKey(character?.name, part)))) ?? null
+    const keyOf = (part) => spokenForms(part).map((form) => clipKey(character?.name, form)).find((key) => clips.has(key))
+    const candidates = [[text], splitSentences(text)].map((parts) => parts.map(keyOf))
+    return candidates.find((keys) => keys.every(Boolean)) ?? null
   }
 
   // Lädt ein Clip nicht, spricht die Browser-Stimme den Rest
   function playClips(parts, character, entry) {
     const [part, ...rest] = parts
-    entry.clip = clips.play(clipKey(character?.name, part), { rate: settings.clipRate, volume: settings.speechVolume })
+    entry.clip = clips.play(part, { rate: settings.clipRate, volume: settings.speechVolume })
     entry.clip.done.then((reason) => {
       if (!entry.finish) return
       entry.clip = null
-      if (reason === 'failed') return speakWithBrowser(parts.join(' '), character, entry)
+      if (reason === 'failed') return speakWithBrowser(entry.rest(parts.length), character, entry)
       if (reason === 'end' && rest.length) return playClips(rest, character, entry)
       entry.finish(reason)
     })
@@ -91,6 +92,8 @@ export function createVoice({ synth, Utterance, clips = null, clock = () => perf
       current = entry
 
       const parts = clipsFor(text, character)
+      // Fällt ein Clip aus, liest die Browser-Stimme die noch fehlenden Sätze
+      entry.rest = (left) => (left === parts.length ? text : splitSentences(text).slice(-left).join(' '))
       if (parts) playClips(parts, character, entry)
       else speakWithBrowser(text, character, entry)
     })

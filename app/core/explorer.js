@@ -1,11 +1,17 @@
-// Tonlabor zum Ausprobieren: jede Taste klingt und nennt ihren Buchstaben.
+// Tonlabor zum Ausprobieren: jede Taste klingt und nennt ihren Buchstaben und ihren Finger.
 // Im Ratespiel gibt das Spiel einen Ton vor und der Spieler sucht die Taste dazu.
 
 const REVEAL_AFTER_ERRORS = 3
 const HINT_DELAY = 0.25
 
 export function createExplorer({ world, story, audio, voice, rng, quizKeys }) {
-  let speaksLetters = true
+  // Die Leertaste schaltet durch: Buchstabe mit Finger, nur Buchstabe, nur Ton
+  const MODES = [
+    { letters: true, fingers: true, slot: 'exploreFingersOn' },
+    { letters: true, fingers: false, slot: 'exploreLettersOn' },
+    { letters: false, fingers: false, slot: 'exploreLettersOff' },
+  ]
+  let mode = MODES[0]
   let quiz = null
   let lastChar = null
 
@@ -14,7 +20,9 @@ export function createExplorer({ world, story, audio, voice, rng, quizKeys }) {
   function sound(char, role = 'hit') {
     lastChar = char
     audio.keyTone(char, role)
-    return speaksLetters && role === 'hit' ? say('letter', { char }) : Promise.resolve('end')
+    if (!mode.letters || role !== 'hit') return Promise.resolve('end')
+    // Im Ratespiel bleibt es beim Buchstaben, damit es zügig weitergeht
+    return say(mode.fingers && !quiz ? 'exploreKey' : 'letter', { char })
   }
 
   function nextTarget() {
@@ -69,8 +77,8 @@ export function createExplorer({ world, story, audio, voice, rng, quizKeys }) {
     if (input.kind !== 'key') return
     if (input.code === 'Enter') return quiz ? stopQuiz() : startQuiz()
     if (input.code === 'Space') {
-      speaksLetters = !speaksLetters
-      return say(speaksLetters ? 'exploreLettersOn' : 'exploreLettersOff')
+      mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length]
+      return say(mode.slot)
     }
     if (!input.char) return
     if (quiz) guess(input.char)
@@ -84,6 +92,6 @@ export function createExplorer({ world, story, audio, voice, rng, quizKeys }) {
     },
     stop: () => voice.cancel(),
     keyDown,
-    view: () => ({ lastChar, speaksLetters, quiz: quiz && { target: quiz.target, wrong: quiz.wrong, right: quiz.right, total: quiz.total } }),
+    view: () => ({ lastChar, speaksLetters: mode.letters, speaksFingers: mode.fingers, quiz: quiz && { target: quiz.target, wrong: quiz.wrong, right: quiz.right, total: quiz.total } }),
   }
 }

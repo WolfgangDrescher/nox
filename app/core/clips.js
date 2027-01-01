@@ -40,6 +40,12 @@ export const splitSentences = (text) => text.match(/[^.!?]+[.!?]+/g)?.map((sente
 
 const isFixed = (text) => !text.includes('{')
 
+// Ein Satz aus nur einem Buchstaben («R.») nutzt den Clip des Buchstabens
+export function spokenForms(part) {
+  const bare = part.replace(/\.$/, '')
+  return [part, bare, bare.toLowerCase()]
+}
+
 // Alle Texte ohne Zahlen aus dem Spielverlauf: [{ key, speaker, text, mood }]; mood nur, wo die Daten eine nennen
 export function listClips({ texts, curriculum, mechanics, layout: layoutData }) {
   const layout = createLayout(layoutData)
@@ -67,14 +73,23 @@ export function listClips({ texts, curriculum, mechanics, layout: layoutData }) 
   const letter = (char) => texts.letters[char] ?? char
   const allChars = layoutData.rows.flatMap((row) => row.keys.map(([, char]) => char))
   for (const char of allChars) add(NARRATOR, letter(char))
+  const isLetterName = (sentence) => spokenForms(sentence).some((form) => allChars.map(letter).includes(form))
+  // Bausteine der Wege: Finger, Reihen und Seiten, dazu die Vorstellung jedes Fingers
+  for (const group of [texts.path.fingers, texts.path.rows, texts.path.right, texts.path.left, texts.crew]) {
+    for (const text of Object.values(group)) add(NARRATOR, text)
+  }
 
   // Zusammengesetzte Sätze, deren Varianten sich aufzählen lassen
   const gameLevels = mechanics.stages.flatMap((stage) => stage.levels)
   const pressCounts = new Set(gameLevels.map((level) => level.firstRun?.pressesPerNewKey).filter(Boolean))
   const taughtChars = Object.values(curriculum.levels).flatMap((level) => level.keyGroups.flat())
   for (const char of taughtChars) {
-    for (const presses of pressCounts) add(NARRATOR, story.line('teach', { char, presses }))
-    for (const slot of ['hintLetter', 'resumeAt', 'exploreReveal']) add(NARRATOR, story.line(slot, { char }))
+    for (const presses of pressCounts) {
+      // Eigene Einführungen sind ein Clip, die allgemeine setzt sich aus Bausteinen zusammen
+      if (texts.teach[char]) add(NARRATOR, story.line('teach', { char, presses }))
+      else for (const sentence of splitSentences(story.line('teach', { char, presses }))) if (!isLetterName(sentence)) add(NARRATOR, sentence)
+    }
+    for (const slot of ['resumeAt', 'exploreReveal']) add(NARRATOR, story.line(slot, { char }))
     for (const from of allChars) {
       if (from === char) continue
       for (const sentence of splitSentences(story.line('hintDirection', { from, to: char }))) add(NARRATOR, sentence)

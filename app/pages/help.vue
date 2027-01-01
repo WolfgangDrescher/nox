@@ -49,6 +49,20 @@ onMounted(() => heading.value.focus())
       <li>Leertaste: den Impuls abfeuern, sobald er geladen ist</li>
     </ul>
 
+    <h2>Welcher Finger auf welche Taste</h2>
+    <p>
+      Das Tutorial «Die Mannschaft» stellt die acht Finger als Kanoniere vor und geht mit jedem seine Tasten durch.
+      Nach jeder Taste außerhalb der Grundreihe geht es zurück auf die Kerben: F und J zusammen drücken.
+    </p>
+    <p>
+      Vor jeder bekannten Mission gibt es einen kurzen Appell: Nox nennt den Finger, die Taste wird einmal gedrückt.
+      Sitzen alle Tasten der Mission sicher, bleibt davon nur der Griff auf die Kerben.
+    </p>
+    <p>
+      Das Spiel kann nicht erkennen, welcher Finger eine Taste drückt. Die Anzeige für Eltern nennt darum während des
+      Spiels den Finger für die nächste Taste, zum Mitschauen und Korrigieren.
+    </p>
+
     <h2>Schrott, Titel und Werkstatt</h2>
     <p>
       Nach jeder Mission sammelt die Station den Schrott der abgeschossenen Sonden ein. Mit dem gesammelten Schrott

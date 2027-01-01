@@ -100,9 +100,11 @@ describe('Liste der Sprachclips', () => {
   it('enthält die aufzählbaren zusammengesetzten Sätze', () => {
     const texts = clips.map((clip) => clip.text)
     expect(texts).toContain(story.line('teach', { char: 'f', presses: 2 }))
-    expect(texts).toContain(story.line('teach', { char: 's', presses: 2 }))
+    expect(texts).not.toContain(story.line('teach', { char: 's', presses: 2 }))
+    for (const part of ['Neue Sonde, neues Geschütz.', 'Linker Ringfinger.', 'Die Sonde braucht zwei Treffer.', 'Feuer, jetzt.', 'Eine Taste nach rechts.']) expect(texts).toContain(part)
+    expect(texts).not.toContain('S.')
+    for (const finger of Object.keys(content.texts.crew)) expect(texts).toContain(content.texts.crew[finger])
     expect(texts).toContain(story.line('resumeAt', { char: 'e' }))
-    expect(texts).toContain(story.line('hintLetter', { char: 'k' }))
     expect(texts).toContain('Eine Reihe tiefer.')
     expect(texts).toContain('4 Tasten weiter rechts.')
     expect(texts).not.toContain('Eine Reihe tiefer. 4 Tasten weiter rechts.')
@@ -148,5 +150,20 @@ describe('Daten der Sprachclips', () => {
       expect(Object.keys(voiceManifest.clips)).toContain(key)
       expect(created <= changed, key).toBe(true)
     }
+  })
+})
+
+describe('Sätze aus Bausteinen', () => {
+  it('spielt Finger, Weg und Taste als einzelne Clips und nimmt für die Taste den Clip des Buchstabens', async () => {
+    const parts = ['Linker Zeigefinger.', 'Eine Reihe nach oben.', 'r']
+    const { voice, heard } = setup({ available: parts.map((text) => clipKey(null, text)) })
+    expect(await voice.speak('Linker Zeigefinger. Eine Reihe nach oben. R.')).toBe('end')
+    expect(heard).toEqual(parts.map((text) => `clip: ${clipKey(null, text)}`))
+  })
+
+  it('liest den ganzen Satz mit der Browser-Stimme, sobald ein Baustein fehlt', async () => {
+    const { voice, heard } = setup({ available: [clipKey(null, 'Linker Zeigefinger.')] })
+    await voice.speak('Linker Zeigefinger. R.')
+    expect(heard).toEqual(['browser: Linker Zeigefinger. R.'])
   })
 })

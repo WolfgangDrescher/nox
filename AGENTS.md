@@ -58,6 +58,8 @@ Telling the player what is going on:
 
 - A locked level must say what opens it, as an instruction, and must be reachable with Tab. `lockOf` in `planner.js` is the single source for the reason. The blitz round needs more than the mission before it: every key it uses must be settled.
 - A mission only counts when played to the end; the pause says so before the player leaves.
+- Sideways moves are called right and left, never towards the middle or outwards.
+- The game cannot tell which finger presses a key. Fingers are taught by the tutorial (`type: "tutorial"`), by the roll call before every known mission and by the parents' display; a lesson that sends a finger away from the home row ends with the grip on both notches (F and J together).
 - A mechanic explained once in passing is forgotten. Introduce it with a guided step the player has to perform, as the impulse lesson does, and name the sound that will remind of it.
 
 ## Structure
@@ -75,6 +77,7 @@ Telling the player what is going on:
 - Any change to a spoken text, a practice word or `scripts/voice.config.json` makes clips stale, and the Action then fails at `voice:check`. Mention such changes in your report, with the number of affected clips from `npm run voice -- --dry-run`.
 - The mood of a line is set on the line in `story.json` (`mood`), and so is a speaker other than the narrator (`voice`).
 - Only fixed sentences become clips. A text with a value from play in it (`{score}`) is spoken by the device voice. If a number has to be in a clip, write it out in the text and add a test that ties it to the value in `mechanics.json`.
+- Finger, path and key are separate sentences (`path` in `story.json`: "Linker Zeigefinger.", "Eine Reihe nach oben.", then the letter). Each is one clip, played in a row, so a new key costs no new recording. Keep every announcement that names a finger or a path built from these parts; never write a key's path into a fixed sentence.
 - In menus, on the workshop page and in the pause the screen reader speaks, so texts there need no clips.
 - Every level with `requires` needs its own `unlocked` sentence in `story.json`.
 

@@ -68,6 +68,11 @@ const targets = computed(() => {
     distance: target.distance,
   }))
 })
+// Finger für die nächste verlangte Taste, zum Mitschauen und Korrigieren
+const finger = computed(() => {
+  const char = targets.value[0]?.upcoming[0]
+  return char && game.value ? game.value.story.fingerOf(char).replace('.', '') : null
+})
 </script>
 
 <template>
@@ -82,6 +87,7 @@ const targets = computed(() => {
           <span v-if="target.distance !== null" class="distance">Abstand {{ target.distance }} %</span>
         </span>
       </div>
+      <div><span class="label">Finger</span> {{ finger ?? '–' }}</div>
       <div>
         <span class="label">Gedrückt</span>
         <span :class="run.pressedCorrect ? 'right' : 'wrong'">

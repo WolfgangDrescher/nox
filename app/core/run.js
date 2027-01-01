@@ -12,6 +12,7 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
   const { blitz: blitzRules, enemies: enemyRules, impulse: impulseRules } = mechanics
   const anchorCodes = layout.anchors.map(layout.codeOf)
   const isBlitz = plan.level.type === 'blitz'
+  const isTutorial = plan.level.type === 'tutorial'
   const alreadySaid = new Set(plan.said)
 
   const state = {
@@ -615,13 +616,14 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
       },
     },
 
+    // Ohne Welle davor (Mission 0, Appell) nennt der Schritt seine eigene Ansage und bleibt ohne Leerklang
     reload: {
       enter() {
         local.wrong = 0
-        sfx('empty')
-        say(step.explain ? 'reloadFirst' : 'reloadHint')
+        if (!step.slot) sfx('empty')
+        say(step.slot ?? (step.explain ? 'reloadFirst' : 'reloadHint'))
       },
-      prompt() { say('reloadHint') },
+      prompt() { say(step.hint ?? 'reloadHint') },
       key(key, now) {
         if (chordPressed(key.code)) {
           state.shield = Math.min(shieldRules.max, state.shield + shieldRules.reloadRegen)
@@ -633,6 +635,48 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
         sfx('dry')
         local.wrong += 1
         if (local.wrong % 3 === 0) this.prompt()
+      },
+    },
+
+    // Eine einzelne Taste ohne Gegner und Zeitdruck; back: danach der Griff auf beide Kerben
+    press: {
+      enter() {
+        Object.assign(local, { wrong: 0, phase: 'key' })
+        view.text = step.char
+        if (step.slot) say(step.slot, { char: step.char })
+        if (!step.toneless) tone(step.char, 'target')
+      },
+      prompt() {
+        if (local.phase === 'back') return say('crewBack')
+        say(step.slot ?? 'rollKey', { char: step.char })
+        if (!step.toneless) tone(step.char, 'target')
+      },
+      key(key, now) {
+        if (local.phase === 'back') return this.back(key, now)
+        const correct = key.char === step.char
+        showPress(key, correct)
+        if (!correct) {
+          sfx('error')
+          tone(step.char, 'hint', timing.hintDelay)
+          local.wrong += 1
+          return spokenHint(local.wrong, key.char, step.char)
+        }
+        tone(step.char, 'hit')
+        sfx('zap', step.char)
+        state.hits += 1
+        if (!step.back) return advanceAfter(now, timing.afterTargetMs)
+        local.phase = 'back'
+        say('crewBack')
+      },
+      back(key, now) {
+        if (chordPressed(key.code)) {
+          sfx('reload')
+          return advanceAfter(now, timing.afterTargetMs)
+        }
+        if (anchorCodes.includes(key.code)) return
+        sfx('dry')
+        local.wrong += 1
+        if (local.wrong % 3 === 0) say('crewGripHint')
       },
     },
 
@@ -708,8 +752,9 @@ export function createRun({ plan, learner, layout, mechanics, rng }) {
     end: {
       enter() {
         state.done = true
-        const ratio = isBlitz ? state.cleanTargets / Math.max(1, state.targets) : state.score / Math.max(1, state.par)
-        const [grade] = grades[plan.level.type].find(([, threshold]) => ratio >= threshold)
+        // Mission 0 hat keine Wertung und zählt immer voll
+        const ratio = isTutorial ? 1 : isBlitz ? state.cleanTargets / Math.max(1, state.targets) : state.score / Math.max(1, state.par)
+        const grade = isTutorial ? null : grades[plan.level.type].find(([, threshold]) => ratio >= threshold)[0]
         emit({
           type: 'end',
           result: {

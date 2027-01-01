@@ -1,6 +1,6 @@
 // Baut aus Lehrplan, Mechanik und Spielstand den Ablauf eines Runs und kennt die Freischaltungen.
 
-import { isIntroduced, unsettledKeys } from './learner.js'
+import { isIntroduced, isSettled, keyWeakness, unsettledKeys } from './learner.js'
 
 export function allLevels(mechanics) {
   return mechanics.stages.flatMap((stage) => stage.levels.map((level) => ({ ...level, stage: stage.id, world: stage.world })))
@@ -8,13 +8,16 @@ export function allLevels(mechanics) {
 
 export const findLevel = (mechanics, id) => allLevels(mechanics).find((level) => level.id === id)
 
+// Level mit Lehrplan; Mission 0 zeigt nur die Finger und hat keinen
+const lessons = (mechanics) => allLevels(mechanics).filter((level) => level.curriculum)
+
 const keysOf = (curriculum, id) => curriculum.levels[id].keyGroups.flat()
 
 // Tasten aller früheren Lehrplan-Abschnitte, ohne die des Levels selbst
 export function keysBefore({ curriculum, mechanics }, levelId) {
   const level = findLevel(mechanics, levelId)
   const earlier = []
-  for (const other of allLevels(mechanics)) {
+  for (const other of lessons(mechanics)) {
     if (other.curriculum === level.curriculum) break
     if (!earlier.includes(other.curriculum)) earlier.push(other.curriculum)
   }
@@ -31,7 +34,7 @@ export const isTypeable = (text, chars) => [...text].every((char) => chars.inclu
 // Lehrplan-Abschnitte bis einschließlich des Levels, jeder nur einmal
 export function curriculaUpTo(mechanics, levelId) {
   const ids = []
-  for (const level of allLevels(mechanics)) {
+  for (const level of lessons(mechanics)) {
     if (!ids.includes(level.curriculum)) ids.push(level.curriculum)
     if (level.id === levelId) break
   }
@@ -127,6 +130,31 @@ function finaleSteps(content, level, save) {
   return [...intro, { kind: 'wave', finale: true, maxActive: finale.maxActive, speed: finale.speed, spawns: withHunters(spawns, level.fastEvery) }]
 }
 
+const grip = (slot, hint = slot) => ({ kind: 'reload', slot, hint })
+
+// Mission 0: jeder Finger mit seinen Tasten, nach jedem Ausflug der Griff auf die Kerben, am Ende die Musterung
+function tutorialSteps(level) {
+  const steps = [{ ...grip('crewGrip', 'crewGripHint'), explain: true }, say('crewStance')]
+  level.crew.forEach(({ finger, keys: [home, ...others] }, index) => {
+    steps.push(say('crewIntro', { finger }), { kind: 'press', char: home })
+    steps.push(...others.map((char) => ({ kind: 'press', char, slot: 'crewKey', back: true })))
+    if (index + 1 === level.halfAfter) steps.push(say('crewHalf'))
+  })
+  steps.push(say('musterIntro'), ...level.muster.map((char) => ({ kind: 'press', char, slot: 'muster', toneless: true })))
+  return steps
+}
+
+// Appell vor einer bekannten Mission: der Griff, dann die unsichersten Tasten mit ihrem Finger.
+// Sitzen alle Tasten, bleibt nur der Griff.
+function rollCallSteps(content, level, save) {
+  const keys = keysOf(content.curriculum, level.curriculum)
+  const intro = save.flags['said:rollCallFirst'] ? [] : [{ ...say('rollCallFirst'), once: true }]
+  if (level.type === 'blitz' || isSettled(save.learner, keys)) return [grip('rollCall')]
+  const weakest = [...keys].sort((a, b) => keyWeakness(save.learner, b) - keyWeakness(save.learner, a)).slice(0, content.mechanics.rollCall.maxKeys)
+  const called = keys.filter((char) => weakest.includes(char))
+  return [...intro, grip('rollCall'), ...called.map((char) => ({ kind: 'press', char, slot: 'rollKey' })), say('rollCallDone')]
+}
+
 function missionSteps(content, level, save) {
   const explained = []
   const sayOnce = (slot) => {
@@ -135,7 +163,7 @@ function missionSteps(content, level, save) {
     return [{ ...say(slot), once: true }]
   }
   const isFirstRun = keysOf(content.curriculum, level.curriculum).some((char) => !isIntroduced(save.learner, char))
-  const steps = isFirstRun ? firstRunSteps(content, level, save, sayOnce) : replaySteps(content, level)
+  const steps = isFirstRun ? firstRunSteps(content, level, save, sayOnce) : [...rollCallSteps(content, level, save), ...replaySteps(content, level)]
   if (steps.at(-1).kind !== 'reload') steps.push({ kind: 'reload' })
   return [...steps, ...finaleSteps(content, level, save)]
 }
@@ -147,10 +175,11 @@ export function planRun(content, levelId, save) {
   if (!save.flags.checked) steps.push(say('checkIntro'), { kind: 'sideTest' }, { kind: 'echoTest' })
   if (isNew) steps.push(...scene(content.texts, level.id, 'before'))
 
-  if (level.type === 'blitz') steps.push({ kind: 'blitz', keys: keysUpTo(content, level.id), seconds: level.seconds })
+  if (level.type === 'tutorial') steps.push(...tutorialSteps(level))
+  else if (level.type === 'blitz') steps.push(...rollCallSteps(content, level, save), { kind: 'blitz', keys: keysUpTo(content, level.id), seconds: level.seconds })
   else steps.push(...missionSteps(content, level, save))
 
-  const firstReload = steps.find((step) => step.kind === 'reload')
+  const firstReload = steps.find((step) => step.kind === 'reload' && !step.slot)
   if (firstReload && !save.flags.reloadTaught) firstReload.explain = true
   steps.push({ kind: 'end' })
   const said = Object.keys(save.flags).filter((name) => name.startsWith('said:')).map((name) => name.slice(5))

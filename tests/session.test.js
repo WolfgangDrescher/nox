@@ -6,8 +6,12 @@ import { allLevels, availableLevels, recommendedLevel, planRun } from '../app/co
 const LETTER = /^[a-zäöü]$/
 const WORD = /^[a-zäöüß]{2,}$/
 const SPELLED = /^[a-zäöü](, [a-zäöü])+$/
-const TEACH = /(zwei) Treffer\. Feuer mit ([A-ZÄÖÜ]), jetzt\.$/
-const TIMES = { zwei: 2 }
+// Eigene Einführung («Feuer mit F, jetzt.») oder die aus Bausteinen («K. Die Sonde braucht zwei Treffer. Feuer, jetzt.»)
+const TEACH = /(?:zwei Treffer\. Feuer mit ([A-ZÄÖÜ]), jetzt\.|([A-ZÄÖÜ])\. Die Sonde braucht zwei Treffer\. Feuer, jetzt\.)$/
+const TEACH_PRESSES = 2
+const GRIPS = ['crewGrip', 'crewGripHint', 'crewBack', 'rollCall'].map((slot) => texts.lines[slot])
+const LETTERS = content.mechanics.stages[0].levels[0].crew.flatMap((member) => member.keys)
+const MUSTERED = new Map(LETTERS.map((char) => [story.line('muster', { char }), char]))
 // Länger als das Einsammeln des Schrotts und alle Sätze des Abspanns
 const OUTRO_MS = 12000
 const CHANGES_TARGETS = ['kill', 'error', 'impulse']
@@ -64,9 +68,13 @@ async function playByEar(game, begin, { slipEvery = 0, outroMs = OUTRO_MS } = {}
       await game.wait(350)
       await game.press(SPACE)
     }
+    else if (GRIPS.includes(text)) {
+      await game.wait(200)
+      await game.chord(keyOf('f'), keyOf('j'))
+    } else if (MUSTERED.has(text) && !isStale(index)) await type([MUSTERED.get(text)])
     else if (TEACH.test(text)) {
-      const [, times, letter] = text.match(TEACH)
-      await type(Array(TIMES[times]).fill(letter.toLowerCase()))
+      const [, own, built] = text.match(TEACH)
+      await type(Array(TEACH_PRESSES).fill((own ?? built).toLowerCase()))
     } else if (WORD.test(text)) {
       if (resaidWord === text) resaidWord = null
       else if (!isStale(index)) await type([...text])
@@ -100,7 +108,7 @@ const trainedSave = () => {
 describe('Durchlauf nur nach Gehör', () => {
   it('führt vom ersten Start durch Systemcheck, Einführung, Wörter und Abspann', async () => {
     const game = createTestGame()
-    await playByEar(game, () => game.session.start(recommendedLevel(content, game.save)))
+    await playByEar(game, () => game.session.start('s1l1'))
 
     const said = game.said()
     expect(said[0]).toBe(texts.lines.checkIntro)
@@ -144,7 +152,8 @@ describe('Durchlauf nur nach Gehör', () => {
     const game = createTestGame({ save: trainedSave() })
     await playByEar(game, () => game.session.start('s1l1'))
     const said = game.said()
-    expect(texts.lines.chatter).toContain(said[0])
+    expect(said[0]).toBe(texts.lines.rollCall)
+    expect(texts.lines.chatter).toContain(said[1])
     expect(said).toContain(texts.lines.finaleAgain)
     for (const part of ['before', 'finale', 'after']) expect(said).not.toContain(sceneTexts('s1l1', part)[0])
     expect(said.some((text) => TEACH.test(text))).toBe(false)
@@ -183,7 +192,7 @@ describe('Mission 2', () => {
     expect(game.said()).toContain(texts.levels.s1l2.unlocked)
     expect(game.heard.filter((entry) => entry.name === 'unlock').length).toBe(1)
     expect(game.said().at(-1)).toBe('Enter: Mission 2: Notstrom. Escape: Menü.')
-    expect(availableLevels(content, createDefaultSave()).map((level) => level.id)).toEqual(['s1l1'])
+    expect(availableLevels(content, createDefaultSave()).map((level) => level.id)).toEqual(['s1l0', 's1l1'])
   })
 
   it('führt E ein, mischt alte und neue Wörter und schickt Jäger', async () => {
@@ -308,7 +317,7 @@ describe('Sitzung', () => {
     const record = game.save.records.s1l1.score
     const before = game.said().length
     await playByEar(game, () => game.press(ENTER))
-    expect(texts.lines.chatter).toContain(game.said()[before])
+    expect(game.said()[before]).toBe(texts.lines.rollCall)
     expect(game.said().some((text) => text.includes('Neuer Rekord.') || text.includes(`Dein Rekord steht bei ${record}.`))).toBe(true)
   })
 
@@ -383,6 +392,80 @@ describe('Sitzung', () => {
   })
 })
 
+describe('Tutorial', () => {
+  it('stellt jeden Finger vor, verlangt nach jedem Ausflug den Griff auf die Kerben und endet mit der Musterung', async () => {
+    const game = createTestGame()
+    await playByEar(game, () => game.session.start('s1l0'))
+    const said = game.said()
+    for (const finger of Object.keys(texts.crew)) expect(said).toContain(texts.crew[finger])
+    expect(said).toContain('Eine Reihe nach oben. Eine Taste nach rechts. T.')
+    expect(said.filter((text) => text === texts.lines.crewBack).length).toBe(LETTERS.length - Object.keys(texts.crew).length)
+    expect(said).toContain('Rechter Ringfinger. Eine Reihe nach oben.')
+    expect(said).toContain(texts.lines.crewEnd)
+    expect(said.at(-1)).toBe('Enter: Mission 1: Nachtschicht. Escape: Menü.')
+    expect(game.heard.filter((entry) => entry.type === 'tone' && entry.role === 'hit').length).toBe(LETTERS.length + content.mechanics.stages[0].levels[0].muster.length)
+  })
+
+  it('zahlt festen Schrott, wertet nichts, lehrt das Nachladen und führt keine Taste als gelernt', async () => {
+    const game = createTestGame()
+    await playByEar(game, () => game.session.start('s1l0'))
+    expect(game.save.scrap).toBe(content.mechanics.stages[0].levels[0].scrap)
+    expect(game.save.records.s1l0).toBeUndefined()
+    expect(game.save.history).toEqual([])
+    expect(game.save.flags.reloadTaught).toBe(true)
+    expect(game.save.progress.done.s1l0).toBe(true)
+    expect(Object.keys(game.save.learner.keys)).toEqual([])
+    expect(planRun(content, 's1l1', game.save).steps.some((step) => step.explain)).toBe(false)
+  })
+
+  it('nennt bei falschen Tasten erst die Richtung und dann Finger, Weg und Taste', async () => {
+    const save = createDefaultSave()
+    save.flags.checked = true
+    const game = createTestGame({ save })
+    game.session.start('s1l0')
+    await game.wait(400)
+    await game.chord(keyOf('f'), keyOf('j'))
+    for (let index = 0; index < 40 && !game.said().includes(texts.crew.L2); index++) await game.press(ENTER)
+    await game.wait(400)
+    await game.press(keyOf('f'))
+    await game.wait(600)
+    expect(game.said().at(-1)).toBe('Eine Reihe nach oben. R.')
+    for (const wrong of 'ggg') await game.press(keyOf(wrong))
+    expect(game.said().slice(-2)).toEqual([story.line('hintDirection', { from: 'g', to: 'r' }), 'Linker Zeigefinger. Eine Reihe nach oben. R.'])
+    expect(game.heard.some((entry) => entry.name === 'collapse')).toBe(false)
+  })
+})
+
+describe('Appell', () => {
+  const shaky = () => {
+    const save = trainedSave()
+    for (const char of 'sl') save.learner.keys[char] = { samples: 30, accuracy: 0.6, reactionMs: 900, introduced: true }
+    return save
+  }
+
+  it('ruft vor einer bekannten Mission nach dem Griff die unsichersten Tasten mit ihrem Finger auf', () => {
+    const { steps } = planRun(content, 's1l1', shaky())
+    const call = steps.slice(0, steps.findIndex((step) => step.kind === 'wave'))
+    expect(call.map((step) => step.slot)).toEqual(['rollCallFirst', 'rollCall', ...Array(8).fill('rollKey'), 'rollCallDone'])
+    expect(call.filter((step) => step.kind === 'press').map((step) => step.char)).toEqual([...'fjdkaslö'])
+    expect(story.line('rollKey', { char: 's' })).toBe('Linker Ringfinger. S.')
+  })
+
+  it('schrumpft auf den Griff, sobald alle Tasten der Mission sitzen, und bleibt in der Blitzrunde beim Griff', () => {
+    const slots = (id, save) => planRun(content, id, save).steps.filter((step) => ['reload', 'press'].includes(step.kind) && step.slot).map((step) => step.slot)
+    expect(slots('s1l1', trainedSave())).toEqual(['rollCall'])
+    expect(slots('s1l1b', shaky())).toEqual(['rollCall'])
+    expect(slots('s1l1', createDefaultSave())).toEqual([])
+  })
+
+  it('lässt sich nach Gehör spielen und kostet weder Schild noch Punkte', async () => {
+    const game = createTestGame({ save: shaky() })
+    await playByEar(game, () => game.session.start('s1l1'))
+    expect(game.said()).toContain('Linker Ringfinger. S.')
+    expect(game.said()).toContain(texts.lines.rollCallDone)
+  })
+})
+
 describe('Ablaufplan', () => {
   it('führt neue Tasten im Gefecht ein und lässt in jeder Welle nur tippbare Ziele zu', () => {
     const { steps } = planRun(content, 's1l1', createDefaultSave())
@@ -409,13 +492,16 @@ describe('Ablaufplan', () => {
     expect(slots(first)).toContain('finale')
     expect(slots(again)).toEqual(['finaleAgain'])
     expect([first.taunts, again.taunts]).toEqual([false, true])
-    expect(again.steps[0]).toMatchObject({ kind: 'wave', chatter: true })
+    expect(again.steps.slice(0, 2)).toMatchObject([{ kind: 'reload', slot: 'rollCall' }, { kind: 'wave', chatter: true }])
   })
 
   it('empfiehlt die erste offene Mission und danach die zuletzt freigeschaltete', () => {
     const save = createDefaultSave()
-    expect(recommendedLevel(content, save)).toBe('s1l1')
-    expect(availableLevels(content, save).map((level) => level.id)).toEqual(['s1l1'])
-    expect(recommendedLevel(content, trainedSave())).toBe('s1l1b')
+    expect(recommendedLevel(content, save)).toBe('s1l0')
+    expect(availableLevels(content, save).map((level) => level.id)).toEqual(['s1l0', 's1l1'])
+    expect(recommendedLevel(content, trainedSave())).toBe('s1l0')
+    const shown = trainedSave()
+    shown.progress.done.s1l0 = true
+    expect(recommendedLevel(content, shown)).toBe('s1l1b')
   })
 })

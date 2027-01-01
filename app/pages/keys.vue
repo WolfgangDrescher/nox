@@ -27,7 +27,7 @@ function quizKeys() {
   const { curriculum, mechanics } = game.content
   const taught = Object.values(curriculum.levels).flatMap((level) => level.keyGroups.flat())
   const known = taught.filter((char) => isIntroduced(game.save.learner, char))
-  return known.length >= MIN_QUIZ_KEYS ? known : curriculum.levels[mechanics.stages[0].levels[0].curriculum].keyGroups.flat()
+  return known.length >= MIN_QUIZ_KEYS ? known : curriculum.levels[mechanics.stages[0].levels.find((level) => level.curriculum).curriculum].keyGroups.flat()
 }
 
 function onDown(input) {
@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
       <table class="controls">
         <tbody>
           <tr><th>Buchstabentaste</th><td>Ton und Buchstabe anhören</td></tr>
-          <tr><th>Leertaste</th><td>Buchstaben aus oder an</td></tr>
+          <tr><th>Leertaste</th><td>Ansage wechseln: Buchstabe mit Finger, nur Buchstabe, nur Ton</td></tr>
           <tr><th>Enter</th><td>Ratespiel starten oder beenden</td></tr>
           <tr><th>Rücktaste</th><td>letzten Ton nochmal</td></tr>
           <tr><th>Tab</th><td>Bedienung ansagen</td></tr>

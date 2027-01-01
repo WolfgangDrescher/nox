@@ -3,7 +3,7 @@
 
 import { recordRun } from './stats.js'
 import { createRun } from './run.js'
-import { planRun, availableLevels, allLevels } from './planner.js'
+import { planRun, availableLevels, allLevels, recommendedLevel } from './planner.js'
 import { adjustDifficulty, weakestKeys } from './learner.js'
 
 const NOTICE_PAUSE_MS = 5000
@@ -121,8 +121,9 @@ export function createSession({ content, layout, story, save, persist, audio, vo
 
   function finish(result) {
     const { id, type } = plan.level
+    const isTutorial = type === 'tutorial'
     const record = save.records[id]
-    const isRecord = !record || result.score > record.score
+    const isRecord = !isTutorial && (!record || result.score > record.score)
     const firstTime = !save.progress.done[id]
     const titleBefore = story.titleOf(save.xp)
 
@@ -131,14 +132,14 @@ export function createSession({ content, layout, story, save, persist, audio, vo
     const scrap = scrapOf(plan.level, result)
     save.xp += scrap
     save.scrap += scrap
-    recordRun(save, id, result, today())
+    if (!isTutorial) recordRun(save, id, result, today())
     if (type === 'mission') adjustDifficulty(save.learner, result)
     countPlaytime()
     persist()
 
     const unlocked = availableLevels(content, save).filter((level) => !openBefore.includes(level.id))
-    const nextId = unlocked[0]?.id ?? id
-    const summary = [story.line(type === 'blitz' ? 'blitzEnd' : 'missionEnd', result)]
+    const nextId = unlocked[0]?.id ?? (isTutorial ? recommendedLevel(content, save) : id)
+    const summary = [story.line(isTutorial ? 'crewEnd' : type === 'blitz' ? 'blitzEnd' : 'missionEnd', result)]
     if (result.collapses) summary.push(story.line('collapses', result))
     if (result.impulseUnused) summary.push(story.line('impulseUnused'))
     const narrated = (text, lead = null) => ({ text, voice: null, lead })
@@ -149,7 +150,7 @@ export function createSession({ content, layout, story, save, persist, audio, vo
       lines[0].lead = { sounds: [{ name: 'fanfare', delay: 0 }], ms: fanfareRules.ms }
     }
     lines.push(narrated(story.line('scrap', { scrap, balance: save.scrap }), countUp(scrap, isRecord && record ? record.score / result.score : null)))
-    lines.push(narrated(isRecord ? story.line('recordNew') : story.line('recordOld', { record: record.score })))
+    if (!isTutorial) lines.push(narrated(isRecord ? story.line('recordNew') : story.line('recordOld', { record: record.score })))
     if (firstTime) lines.push(...story.scene(id, 'after'))
     const title = story.titleOf(save.xp)
     if (title.rank !== titleBefore.rank || title.stage !== titleBefore.stage) {

@@ -8,15 +8,19 @@ export function createStory(texts, layout) {
   const letter = (char) => texts.letters[char] ?? char
   const letterInSentence = (char) => texts.letters[char] ?? char.toUpperCase()
 
-  function path(char) {
-    const { finger, rows, inward, isAnchor } = layout.pathTo(char)
-    const moves = []
-    if (rows) moves.push(texts.path.rows[rows])
-    if (inward > 0) moves.push(texts.path.inward[inward])
-    if (inward < 0) moves.push(texts.path.outward[-inward])
-    if (!moves.length) moves.push(isAnchor ? texts.path.anchor : texts.path.rest)
-    return `${texts.path.fingers[finger]}, ${moves.join(', ')}`
+  // Finger, Weg und Taste sind eigene Sätze: So reichen wenige Aufnahmen für die ganze Tastatur
+  const fingerOf = (char) => texts.path.fingers[layout.pathTo(char).finger]
+  const keyName = (char) => `${letterInSentence(char)}.`
+
+  function moves(char) {
+    const { rows, columns } = layout.pathTo(char)
+    const parts = []
+    if (rows) parts.push(texts.path.rows[rows])
+    if (columns) parts.push((columns > 0 ? texts.path.right : texts.path.left)[Math.abs(columns)])
+    return parts
   }
+
+  const path = (char) => [fingerOf(char), ...moves(char)].join(' ')
 
   function direction(fromChar, toChar) {
     const { otherHand, rows, columns } = layout.direction(fromChar, toChar)
@@ -58,7 +62,12 @@ export function createStory(texts, layout) {
     hintDirection: ({ from, to }) => direction(from, to),
     exploreReveal: ({ char }) => fill(texts.lines.exploreReveal, { letter: letterInSentence(char) }),
     resumeAt: ({ char }) => fill(texts.lines.resumeAt, { letter: letterInSentence(char) }),
-    hintLetter: ({ char }) => fill(texts.lines.hintLetter, { letter: letterInSentence(char), path: path(char) }),
+    hintLetter: ({ char }) => `${path(char)} ${keyName(char)}`,
+    exploreKey: ({ char }) => `${keyName(char)} ${fingerOf(char)}`,
+    rollKey: ({ char }) => `${fingerOf(char)} ${keyName(char)}`,
+    crewKey: ({ char }) => [...moves(char), keyName(char)].join(' '),
+    muster: ({ char }) => path(char),
+    crewIntro: ({ finger }) => texts.crew[finger],
     teach: ({ char, presses }) =>
       fill(texts.teach[char] ?? texts.teach.default, { letter: letterInSentence(char), path: path(char), times: texts.times[presses] }),
   }
@@ -83,6 +92,7 @@ export function createStory(texts, layout) {
     titleOf,
     titleText,
     path,
+    fingerOf,
     direction,
   }
 }

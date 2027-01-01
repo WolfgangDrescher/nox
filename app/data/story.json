@@ -39,6 +39,17 @@
     }
   },
   "levels": {
+    "s1l0": {
+      "name": "Tutorial: Die Mannschaft",
+      "place": "Raumstation, Tutorial",
+      "before": [
+        "Bevor hier geschossen wird, stelle ich dir die Mannschaft vor. Acht Kanoniere, und keiner davon ist ganz normal."
+      ],
+      "finale": [],
+      "after": [
+        "Die Mannschaft steht. Acht Kanoniere, dreißig Geschütze, und du kennst jedes. Jetzt fehlt nur noch jemand, auf den man schießen kann."
+      ]
+    },
     "s1l1": {
       "name": "Mission 1: Nachtschicht",
       "place": "Raumstation, Mission eins",
@@ -159,7 +170,6 @@
     "reloadHint": "Nachladen: F und J gleichzeitig.",
     "shieldDown": "Schild zusammengebrochen. Drück beide Kerben gleichzeitig, dann fährt er wieder hoch. So lange halten die Sonden still.",
     "anchorReminder": "Kurz sortieren: Zeigefinger zurück auf die Kerben.",
-    "hintLetter": "Die Taste {letter}: {path}.",
     "resumeAt": "Weiter mit {letter}, los.",
     "numpad": "Der Ziffernblock ist an, deine rechten Tasten liefern gerade Zahlen. Drück die Taste Einfügen Num, dann geht es weiter.",
     "foreign": "Das kam nicht von der Tastatur. Hier zählen nur ihre Tasten.",
@@ -194,15 +204,26 @@
     ],
     "statusCharged": "{place}. Rang {rank}. Combo mal {combo}. Schild {shield} Prozent. {score} Punkte. Rekord {record}. Impuls geladen.",
     "fastIntro": "Achtung, ein Jäger. Jäger fliegen schneller an als Sonden. Du erkennst sie am Zischen.",
-    "exploreIntro": "Tonlabor. Jede Taste hat ihren eigenen Ton, und der bleibt immer gleich. Drück eine Taste, dann hörst du ihren Ton und ihren Buchstaben. Leertaste: Buchstaben aus oder an. Enter: Ratespiel. Rücktaste: nochmal. Escape: Menü.",
+    "exploreIntro": "Tonlabor. Jede Taste hat ihren eigenen Ton, und der bleibt immer gleich. Drück eine Taste, dann hörst du ihren Ton, ihren Buchstaben und den Finger, der sie bedient. Leertaste: weniger Ansage. Enter: Ratespiel. Rücktaste: nochmal. Escape: Menü.",
     "exploreLettersOn": "Töne mit Buchstaben.",
     "exploreLettersOff": "Nur Töne.",
     "exploreQuizOn": "Ratespiel. Ich spiele einen Ton, du drückst die Taste dazu. Rücktaste: Ton nochmal. Enter: beenden.",
     "exploreQuizOff": "Ratespiel beendet. {right} von {total} beim ersten Versuch.",
-    "exploreReveal": "Gesucht ist die Taste {letter}, probier sie."
+    "exploreReveal": "Gesucht ist die Taste {letter}, probier sie.",
+    "crewGrip": "Erst der Griff. Leg beide Zeigefinger auf die Tasten mit den Kerben und drück F und J zusammen. So lädst du nach. Merk dir den Griff, du brauchst ihn nach jeder Welle.",
+    "crewGripHint": "Beide Kerben zusammen: F und J.",
+    "crewStance": "Die anderen Finger legst du daneben, jeden auf eine eigene Taste. Das ist die Grundstellung. Von dort rückt jeder Kanonier aus, und dorthin kommt er zurück.",
+    "crewBack": "Und zurück, nachladen.",
+    "crewHalf": "Die Hälfte der Mannschaft kennst du. Hände kurz ausschütteln, dann zurück auf die Kerben.",
+    "musterIntro": "Zum Schluss die Musterung. Ich rufe nur noch den Kanonier und seinen Weg. Welches Geschütz das ist, weißt du selbst.",
+    "crewEnd": "Musterung bestanden.",
+    "rollCallFirst": "Vor jedem Einsatz ist Appell. Erst der Griff auf beide Kerben, dann rufe ich die Kanoniere auf, und jeder feuert einmal.",
+    "rollCall": "Appell. Beide Kerben.",
+    "rollCallDone": "Alle da. Es geht los.",
+    "exploreFingersOn": "Töne mit Buchstaben und Fingern."
   },
   "teach": {
-    "default": "Neue Sonde, neues Geschütz. {path}, dort liegt die Taste {letter}. Die Sonde braucht {times}. Feuer mit {letter}, jetzt.",
+    "default": "Neue Sonde, neues Geschütz. {path} {letter}. Die Sonde braucht {times}. Feuer, jetzt.",
     "f": "Kontakt links! Zwei Tasten haben eine kleine Kerbe. Leg die Zeigefinger darauf. Der linke ist F, dein erstes Geschütz. Die Sonde braucht {times}. Feuer mit F, jetzt.",
     "j": "Kontakt rechts! Unter dem rechten Zeigefinger, auch mit Kerbe, liegt J. Wieder {times}. Feuer mit J, jetzt.",
     "d": "Die nächste kommt weiter links. Lass die Zeigefinger auf den Kerben und leg die anderen Finger daneben, jeden auf eine eigene Taste. Unter dem linken Mittelfinger liegt D. Die Sonde braucht {times}. Feuer mit D, jetzt.",
@@ -226,29 +247,26 @@
   },
   "path": {
     "fingers": {
-      "L5": "Linker kleiner Finger",
-      "L4": "Linker Ringfinger",
-      "L3": "Linker Mittelfinger",
-      "L2": "Linker Zeigefinger",
-      "R2": "Rechter Zeigefinger",
-      "R3": "Rechter Mittelfinger",
-      "R4": "Rechter Ringfinger",
-      "R5": "Rechter kleiner Finger"
+      "L5": "Linker kleiner Finger.",
+      "L4": "Linker Ringfinger.",
+      "L3": "Linker Mittelfinger.",
+      "L2": "Linker Zeigefinger.",
+      "R2": "Rechter Zeigefinger.",
+      "R3": "Rechter Mittelfinger.",
+      "R4": "Rechter Ringfinger.",
+      "R5": "Rechter kleiner Finger."
     },
-    "rest": "liegt schon drauf",
-    "anchor": "auf der Kerbe",
     "rows": {
-      "1": "eine Reihe nach oben",
-      "2": "zwei Reihen nach oben",
-      "-1": "eine Reihe nach unten"
+      "1": "Eine Reihe nach oben.",
+      "2": "Zwei Reihen nach oben.",
+      "-1": "Eine Reihe nach unten."
     },
-    "inward": {
-      "1": "eine Taste zur Mitte",
-      "2": "zwei Tasten zur Mitte"
+    "right": {
+      "1": "Eine Taste nach rechts.",
+      "2": "Zwei Tasten nach rechts."
     },
-    "outward": {
-      "1": "eine Taste nach außen",
-      "2": "zwei Tasten nach außen"
+    "left": {
+      "1": "Eine Taste nach links."
     }
   },
   "direction": {
@@ -286,5 +304,15 @@
       "tauntImpact"
     ]
   },
-  "exploreArea": "Tonlabor"
+  "exploreArea": "Tonlabor",
+  "crew": {
+    "L2": "Der linke Zeigefinger. Hält sich für den Chef und hat sich darum gleich sechs Geschütze unter den Nagel gerissen. Sein Platz ist F.",
+    "R2": "Der rechte Zeigefinger. Macht dem linken alles nach, nur spiegelverkehrt, und behauptet, er sei zuerst da gewesen. Sein Platz ist J.",
+    "L3": "Der linke Mittelfinger. Der Längste der Mannschaft und ziemlich faul: drei Geschütze, mehr rührt er nicht an. Eins davon ist allerdings das E. Und das E ist ständig dran. Sein Platz ist D.",
+    "R3": "Der rechte Mittelfinger. Hat im Moment nur zwei Geschütze und langweilt sich. Das dritte bekommt er später. Sein Platz ist K.",
+    "L4": "Der linke Ringfinger. Kann sich kaum allein bewegen und zieht immer den Nachbarn mit. Hab Geduld mit ihm. Sein Platz ist S.",
+    "R4": "Der rechte Ringfinger. Genauso unbeholfen wie sein Bruder links, aber er gibt es nicht zu. Sein Platz ist L.",
+    "L5": "Der linke kleine Finger. Sitzt ganz am Rand und hat zwei Geschütze, die fast nie jemand braucht: das Q und das Ypsilon. Er wartet seit Jahren auf seinen Einsatz. Sein Platz ist A.",
+    "R5": "Der rechte kleine Finger. Der Kleinste, und ausgerechnet ihm haben sie alle Umlaute, das Eszett und das P aufgehalst. Er beschwert sich täglich. Sein Platz ist Ö."
+  }
 }

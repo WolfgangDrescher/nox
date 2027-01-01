@@ -46,6 +46,18 @@ Beim Abspielen blendet das Spiel jeden Clip kurz ein und aus, auch beim Abbreche
 
 Die Seite «Klänge» im Hauptmenü spielt jedes Geräusch des Spiels einzeln ab und erklärt, wann es kommt. Ein Wort erklingt im Spiel als schnelle Tonfolge seiner Tasten; erst nach einem Fehler hilft der einzelne Ton der nächsten Taste. Die Liste steht in `app/data/soundGuide.json`; ein Test stellt sicher, dass kein Geräusch des Spiels darin fehlt.
 
+## Finger
+
+Welcher Finger welche Taste bedient, steht in `app/data/layout.json`. Das Spiel sagt es an drei Stellen:
+
+- Das Tutorial «Die Mannschaft» (`type: "tutorial"` in `mechanics.json`) stellt die acht Finger als Kanoniere vor und geht mit jedem seine Tasten durch, ohne Gegner, Schild und Wertung. Nach jeder Taste ausserhalb der Grundreihe verlangt es den Griff auf beide Kerben, am Ende ruft eine Musterung acht Tasten nur über Finger und Weg auf. Es wird empfohlen, solange es nicht gespielt ist, und sperrt nichts.
+- Vor jeder schon bekannten Mission steht ein Appell: der Griff auf die Kerben, dann die unsichersten Tasten der Mission mit ihrem Finger, höchstens `rollCall.maxKeys`. Sitzen alle Tasten, bleibt nur der Griff, ebenso vor der Blitzrunde.
+- Nach dem dritten Fehler auf derselben Taste, bei einer neuen Taste und im Tonlabor.
+
+Das Spiel kann nicht erkennen, welcher Finger drückt. Die Anzeige für Eltern zeigt darum den Finger für die nächste Taste.
+
+Alle diese Ansagen sind aus wenigen Sätzen zusammengesetzt: acht Finger («Linker Zeigefinger.»), die Wege («Eine Reihe nach oben.», «Eine Taste nach rechts.») und der Buchstabe. Jeder Baustein ist ein eigener Clip, ein Satz aus nur einem Buchstaben («R.») nutzt den Clip des Buchstabens. Eine neue Taste kostet so keine neue Aufnahme.
+
 ## Schrott, Titel und Werkstatt
 
 Jeder Durchgang bringt Schrott. Er wird am Ende hörbar eingesammelt (Münzklimpern, das mit der Menge länger dauert, am Ende klingelt die Kasse; mit jeder Taste überspringbar), danach nennt Nox Menge und Guthaben. Während des Gefechts klingt nichts nach Punkten.

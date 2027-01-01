@@ -5,6 +5,94 @@
       "world": "station",
       "levels": [
         {
+          "id": "s1l0",
+          "type": "tutorial",
+          "scrap": 2000,
+          "crew": [
+            {
+              "finger": "L2",
+              "keys": [
+                "f",
+                "r",
+                "v",
+                "g",
+                "t",
+                "b"
+              ]
+            },
+            {
+              "finger": "R2",
+              "keys": [
+                "j",
+                "u",
+                "m",
+                "h",
+                "z",
+                "n"
+              ]
+            },
+            {
+              "finger": "L3",
+              "keys": [
+                "d",
+                "e",
+                "c"
+              ]
+            },
+            {
+              "finger": "R3",
+              "keys": [
+                "k",
+                "i"
+              ]
+            },
+            {
+              "finger": "L4",
+              "keys": [
+                "s",
+                "w",
+                "x"
+              ]
+            },
+            {
+              "finger": "R4",
+              "keys": [
+                "l",
+                "o"
+              ]
+            },
+            {
+              "finger": "L5",
+              "keys": [
+                "a",
+                "q",
+                "y"
+              ]
+            },
+            {
+              "finger": "R5",
+              "keys": [
+                "ö",
+                "p",
+                "ä",
+                "ü",
+                "ß"
+              ]
+            }
+          ],
+          "halfAfter": 4,
+          "muster": [
+            "o",
+            "x",
+            "t",
+            "i",
+            "q",
+            "n",
+            "ü",
+            "c"
+          ]
+        },
+        {
           "id": "s1l1",
           "type": "mission",
           "curriculum": "s1l1",
@@ -205,5 +293,8 @@
       "A"
     ],
     "ms": 1800
+  },
+  "rollCall": {
+    "maxKeys": 8
   }
 }

@@ -16,13 +16,8 @@ export function createLayout(data) {
   function pathTo(char) {
     const key = byChar.get(char)
     const homeColumn = data.homeColumnByFinger[key.finger]
-    const towardsCenter = key.hand === 'L' ? 1 : -1
-    return {
-      finger: key.finger,
-      rows: key.level,
-      inward: (key.column - homeColumn) * towardsCenter,
-      isAnchor: data.anchors.includes(char),
-    }
+    // columns: Tasten nach rechts (positiv) oder links von der Heimtaste des Fingers
+    return { finger: key.finger, rows: key.level, columns: key.column - homeColumn }
   }
 
   function direction(fromChar, toChar) {

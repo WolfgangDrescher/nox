@@ -9,7 +9,7 @@ import { midiOfKey, frequencyOfMidi, panOfColumn } from '../app/core/tuning.js'
 
 describe('Lehrplan', () => {
   it('verlangt in jedem Wort nur freigeschaltete Tasten', () => {
-    for (const level of allLevels(mechanics)) {
+    for (const level of allLevels(mechanics).filter((entry) => entry.curriculum)) {
       const unlocked = keysUpTo(content, level.id)
       const { words, bursts } = curriculum.levels[level.curriculum]
       for (const text of [...words, ...bursts]) {
@@ -47,12 +47,13 @@ describe('Story-Daten', () => {
   })
 
   it('beschreiben den Weg zu einer Taste vom Finger aus', () => {
-    expect(story.path('f')).toBe('Linker Zeigefinger, auf der Kerbe')
-    expect(story.path('ö')).toBe('Rechter kleiner Finger, liegt schon drauf')
-    expect(story.path('e')).toBe('Linker Mittelfinger, eine Reihe nach oben')
-    expect(story.path('g')).toBe('Linker Zeigefinger, eine Taste zur Mitte')
-    expect(story.path('z')).toBe('Rechter Zeigefinger, eine Reihe nach oben, eine Taste zur Mitte')
-    expect(story.path('ä')).toBe('Rechter kleiner Finger, eine Taste nach außen')
+    expect(story.path('f')).toBe('Linker Zeigefinger.')
+    expect(story.path('e')).toBe('Linker Mittelfinger. Eine Reihe nach oben.')
+    expect(story.path('g')).toBe('Linker Zeigefinger. Eine Taste nach rechts.')
+    expect(story.path('z')).toBe('Rechter Zeigefinger. Eine Reihe nach oben. Eine Taste nach links.')
+    expect(story.path('ä')).toBe('Rechter kleiner Finger. Eine Taste nach rechts.')
+    expect(story.path('ß')).toBe('Rechter kleiner Finger. Zwei Reihen nach oben. Eine Taste nach rechts.')
+    expect(story.line('hintLetter', { char: 'ß' })).toBe('Rechter kleiner Finger. Zwei Reihen nach oben. Eine Taste nach rechts. Eszett.')
   })
 
   it('sagen, in welcher Richtung die richtige Taste liegt', () => {
@@ -65,6 +66,26 @@ describe('Story-Daten', () => {
   it('buchstabieren Silbenstöße und sprechen Wörter am Stück', () => {
     expect(story.line('word', { text: 'jö', spell: true })).toBe('j, ö')
     expect(story.line('word', { text: 'kajak', spell: false })).toBe('kajak')
+  })
+})
+
+describe('Mannschaft im Tutorial', () => {
+  const { crew, muster } = allLevels(mechanics).find((level) => level.type === 'tutorial')
+  const letters = layout.rows.flatMap((row) => row.keys.map(([, char]) => char)).filter((char) => /\p{L}/u.test(char))
+
+  it('teilt jedem Finger genau seine Buchstaben zu, die Heimtaste zuerst, und lässt keinen aus', () => {
+    expect(crew.flatMap((member) => member.keys).sort()).toEqual([...letters].sort())
+    for (const { finger, keys } of crew) {
+      for (const char of keys) expect(layout.pathTo(char).finger, char).toBe(finger)
+      expect(layout.pathTo(keys[0])).toMatchObject({ rows: 0, columns: 0 })
+      expect(texts.crew[finger]).toContain(`Sein Platz ist ${keys[0].toUpperCase()}.`)
+    }
+  })
+
+  it('mustert nur Tasten außerhalb der Grundreihe, jede mit eigenem Weg', () => {
+    const paths = muster.map((char) => story.line('muster', { char }))
+    expect(new Set(paths).size).toBe(muster.length)
+    for (const char of muster) expect(layout.pathTo(char).rows !== 0 || layout.pathTo(char).columns !== 0, char).toBe(true)
   })
 })
 
