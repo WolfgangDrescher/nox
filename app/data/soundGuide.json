@@ -102,7 +102,8 @@
             { "at": 1.45, "sfx": "scrapDone" }
           ]
         },
-        { "name": "Freigeschaltet", "when": "Eine neue Mission ist offen: eine schwere Schleuse fährt auf. Danach sagt Nox, welche es ist.", "play": [{ "sfx": "unlock" }] }
+        { "name": "Freigeschaltet", "when": "Eine neue Mission ist offen: eine schwere Schleuse fährt auf. Danach sagt Nox, welche es ist.", "play": [{ "sfx": "unlock" }] },
+        { "name": "Siegesfanfare", "when": "Nur mit dem Artikel aus der Werkstatt: ein Ta-daa nach einer Mission mit Wertung S oder A. Hier klingt die erzeugte Fassung, im Spiel die Aufnahme.", "play": [{ "sfx": "fanfare" }] }
       ]
     }
   ]

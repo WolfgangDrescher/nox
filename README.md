@@ -53,13 +53,27 @@ Schrott ist nicht die Punktzahl. Punkte wachsen mit der Länge: Ein Satz bringt 
 
 Mit allem je gesammelten Schrott steigt der Titel. Eine Stufe kostet als Wachposten einen guten Durchgang (5000 Kilo), dann 8000, 11 000, 16 000 und als Kommandant 20 000. Bei acht Missionen, jede etwa dreimal gespielt, kommt man ungefähr beim Piloten an; der käseüberbackene Kommandant (280 000 Kilo) ist das Ziel für die Übungsrunden danach. Die fünf Ränge aus `app/data/story.json` haben je fünf Stufen mit demselben Beiwort (`rankStages`): Funker, brauchbarer, gefürchteter, superheftiger, käseüberbackener Funker. Ein Kauf kostet keinen Titel.
 
-In der Werkstatt (Hauptmenü) lässt sich Schrott gegen Klänge tauschen. Die Artikel stehen in `app/data/workshop.json`. Alles wird im Browser erzeugt, Sprachclips braucht die Werkstatt keine. Ein Artikel darf die Menümusik ändern, nie die Tastentöne und nie die Schwierigkeit. Gekauftes bleibt und lässt sich aus- und einschalten.
+In der Werkstatt (Hauptmenü) lässt sich Schrott gegen Klänge tauschen. Die Artikel stehen in `app/data/workshop.json`, ihre Klangdaten unter `skins` in `app/data/sound.json`. Die Klänge werden im Browser erzeugt. Ein Geräusch lässt sich durch kurze Aufnahmen aus `public/sfx/` ersetzen (siehe unten); Sprachclips braucht die Werkstatt keine. Ein Artikel darf Geräusche und die Menümusik ändern, nie die Tastentöne und nie die Schwierigkeit; ein Test prüft das. Gekauftes bleibt und lässt sich aus- und einschalten.
 
-Preisstaffel: Gerechnet wird mit rund 5000 Kilo Schrott je Durchgang einer Mission. Der erste Artikel ist mit den vorhandenen Missionen nach einem Durchgang erreichbar. Spätere Artikel kommen mit neuen Missionen dazu und werden nach derselben Regel teurer, damit es auch bei acht und mehr Missionen immer ein nahes und ein fernes Ziel gibt:
+Aufnahmen: Eine MP3-Datei in `public/sfx/` wirkt, sobald ihr Name in `app/data/sound.json` beim Artikel unter `samples` steht. Mehrere Dateien wechseln zufällig ab, `level` regelt die Lautstärke. Fehlt eine Datei oder ist die Liste leer, klingt das erzeugte Geräusch.
+
+```json
+"samples": { "impulse": { "files": ["fart.mp3"], "level": 0.7 } }
+```
+
+Nur eigene Aufnahmen oder solche mit offener Lizenz, am besten CC0. Herkunft und Lizenz jeder Datei:
+
+| Datei | Quelle | Lizenz |
+| --- | --- | --- |
+| `fart.mp3` | Freesound, Klang 840755 (Stille am Rand gekürzt, Pegel angepasst) | noch eintragen |
+| `duck.mp3` | Freesound, Klang 442820 (erster Laut, Pegel angepasst) | noch eintragen |
+| `fanfare.mp3` | `win.mp3` aus dem Patch «nox-neue-klaenge» (Stille am Ende gekürzt) | noch eintragen |
+
+Preisstaffel: Gerechnet wird mit rund 5000 Kilo Schrott je Durchgang einer Mission. Die vier ersten Artikel sind mit den vorhandenen Missionen erreichbar, der günstigste nach einem Durchgang, alle zusammen nach etwa zehn. Spätere Artikel kommen mit neuen Missionen dazu und werden nach derselben Regel teurer, damit es auch bei acht und mehr Missionen immer ein nahes und ein fernes Ziel gibt:
 
 | Stufe | kommt mit | Preis je Artikel | entspricht |
 | --- | --- | --- | --- |
-| 1 | Missionen 1 und 2 (jetzt) | 4000 | 1 Durchgang |
+| 1 | Missionen 1 und 2 (jetzt) | 4000, 10 000, 15 000, 20 000 | 1, 2, 3 und 4 Durchgänge |
 | 2 | Missionen 3 und 4 | 15 000 bis 40 000 | 3 bis 8 Durchgänge |
 | 3 | Missionen 5 und 6 | 30 000 bis 60 000 | 6 bis 12 Durchgänge |
 | 4 | Missionen 7, 8 und später | 50 000 bis 100 000 | 10 bis 20 Durchgänge |
@@ -107,7 +121,7 @@ app/core/         Spielkern als frameworkfreie ES-Module, ohne Browser testbar
 app/data/         Inhalte als Daten
   curriculum.json Lehrplan: Tastengruppen, Wörter, Silbenstösse
   mechanics.json  Stages, Levels, Gegner, Schild, Combo, Impuls, Wertung, Blitzrunde
-  sound.json      Tonbelegungen (wählbar in den Einstellungen), Klangwelten, Geräusche, Musik
+  sound.json      Tonbelegungen (wählbar in den Einstellungen), Klangwelten, Geräusche, Musik, Klänge der Werkstatt
   story.json      sämtliche Texte, Szenen, Figuren mit Stimmlage, Namen, Ränge
   layout.json     deutsche ISO-Tastatur mit Fingerzuordnung
   workshop.json   Artikel der Werkstatt mit Preis und Kostprobe

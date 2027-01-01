@@ -54,7 +54,7 @@ onMounted(() => heading.value.focus())
       Nach jeder Mission sammelt die Station den Schrott der abgeschossenen Sonden ein. Mit dem gesammelten Schrott
       steigt der Titel, vom Wachposten bis zum käseüberbackenen Kommandanten. In der Werkstatt im Hauptmenü lässt sich
       Schrott gegen neue Klänge tauschen. Nichts davon macht das Spiel leichter. Gekauftes lässt sich dort jederzeit
-      ausschalten.
+      ausschalten, auch die Furzgeräusche.
     </p>
     <p>
       Eine gesperrte Mission sagt im Hauptmenü, was sie öffnet. Die Blitzrunde öffnet sich erst, wenn alle ihre Tasten

@@ -71,7 +71,7 @@ function createGame() {
 
     applySettings() {
       voice.configure(created.save.settings)
-      created.audio?.configure(created.save.settings)
+      created.audio?.configure(created.save.settings, created.save.workshop.active)
     },
 
     replaceSave(save) {
@@ -89,7 +89,7 @@ function createGame() {
     unlock() {
       if (!created.audio) {
         const context = new AudioContext({ latencyHint: 'interactive' })
-        created.audio = createAudio(context, sound, layout)
+        created.audio = createAudio(context, sound, layout, { sampleUrl: (file) => `${useRuntimeConfig().app.baseURL}sfx/${file}` })
         logCalls('audio', created.audio, ['keyTone', 'sfx', 'signal'])
         created.session = createSession({
           content: created.content,

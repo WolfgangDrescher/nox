@@ -46,8 +46,8 @@ Offline and data:
 
 Rewards:
 
-- Workshop items only make the game nicer, never easier. They may change the menu music, never the key tones, never the difficulty, and learning missions are never sold.
-- Workshop items are described as data (`app/data/workshop.json`, `music` in `sound.json`), are generated in the browser and need no voice clips: the screen reader speaks on that page.
+- Workshop items only make the game nicer, never easier. They may change noises and the menu music, never the key tones, never the difficulty, and learning missions are never sold. A test checks that skins only replace sound effects.
+- Workshop items are described as data (`app/data/workshop.json`, `skins` and `music` in `sound.json`) and need no voice clips: the screen reader speaks on that page. Sounds are generated in the browser; a short recording in `public/sfx/` may replace one (`samples` on the skin), own or openly licensed, with its source noted in the README. Agents do not add recordings themselves.
 - Titles depend on all scrap ever collected, the balance only on what is left. Buying never costs a title. Titles are earned, not sold.
 - Title stages are one-word adjectives in `rankStages`, the same for every rank, and their order is fixed by the owner.
 - Prices follow the ladder in the README (about 5000 scrap per mission run): there is always a near goal and a far one. When missions are added, add items in the next tier rather than raising existing prices.

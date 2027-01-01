@@ -9,6 +9,45 @@
         "music": "full",
         "seconds": 8
       }
+    },
+    {
+      "id": "duck",
+      "name": "Ente",
+      "description": "Wenn die Combo reißt, quakt eine Ente.",
+      "price": 10000,
+      "preview": {
+        "play": [
+          {
+            "sfx": "comboBreak"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fart",
+      "name": "Furz-Impuls",
+      "description": "Der geladene Impuls entlädt sich als gewaltiger Furz, der alles wegbläst, was gerade anfliegt.",
+      "price": 15000,
+      "preview": {
+        "play": [
+          {
+            "sfx": "impulse"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fanfare",
+      "name": "Siegesfanfare",
+      "description": "Nach einer Mission mit Wertung S oder A spielen die Posaunen der Station ein Ta-daa, bevor Nox das Ergebnis nennt.",
+      "price": 20000,
+      "preview": {
+        "play": [
+          {
+            "sfx": "fanfare"
+          }
+        ]
+      }
     }
   ]
 }

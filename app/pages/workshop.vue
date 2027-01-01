@@ -54,18 +54,24 @@ function stopPreview() {
   game.value?.audio?.stopMusic()
 }
 
-// Kostprobe: spielt die Musik des Artikels ein paar Sekunden, auch wenn die Musik sonst aus ist
+// Kostprobe: Der Artikel gilt nur für diese Klänge als eingeschaltet, danach wieder der Spielstand
 function preview(item) {
   game.value.unlock()
-  const { audio, save } = game.value
+  const { audio, save, content } = game.value
   stopPreview()
   audio.silence()
-  audio.configure({ ...save.settings, musicVolume: save.settings.musicVolume || PREVIEW_MUSIC_VOLUME })
-  audio.startMusic('menu', sound.music.menu.arrangements[item.preview.music])
-  previewTimer = setTimeout(() => {
-    audio.stopMusic()
-    game.value.applySettings()
-  }, item.preview.seconds * 1000)
+  audio.setWorld(content.mechanics.stages[0].world)
+  audio.configure({ ...save.settings, musicVolume: save.settings.musicVolume || PREVIEW_MUSIC_VOLUME }, [item.id])
+  if (item.preview.music) {
+    audio.startMusic('menu', sound.music.menu.arrangements[item.preview.music])
+    previewTimer = setTimeout(() => {
+      audio.stopMusic()
+      game.value.applySettings()
+    }, item.preview.seconds * 1000)
+    return
+  }
+  for (const step of item.preview.play) audio.sfx(step.sfx, null, step.at ?? 0)
+  game.value.applySettings()
 }
 
 function settle(text) {

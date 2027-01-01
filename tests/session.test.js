@@ -359,6 +359,21 @@ describe('Sitzung', () => {
     expect(names.indexOf(line)).toBeGreaterThan(names.lastIndexOf('scrapTick'))
   })
 
+  it('spielt die Fanfare vor dem Ergebnis, wenn der Artikel eingeschaltet und die Wertung gut ist', async () => {
+    const heardWith = async (active) => {
+      const save = trainedSave()
+      save.workshop = { owned: ['fanfare'], active }
+      const game = createTestGame({ save })
+      await playByEar(game, () => game.session.start('s1l1'))
+      return { game, names: game.heard.map((entry) => entry.name ?? entry.text) }
+    }
+    const { game, names } = await heardWith(['fanfare'])
+    expect(content.mechanics.fanfare.grades).toContain(game.save.history.at(-1).grade)
+    expect(names).toContain('fanfare')
+    expect(names.indexOf('fanfare')).toBeLessThan(names.findIndex((name) => /^Mission beendet/.test(name)))
+    expect((await heardWith([])).names).not.toContain('fanfare')
+  })
+
   it('überspringt das Hochzählen mit einem Tastendruck und sagt die Menge sofort', async () => {
     const game = createTestGame({ save: trainedSave() })
     await playByEar(game, () => game.session.start('s1l1'), { outroMs: 400 })

@@ -27,7 +27,7 @@ export function createSession({ content, layout, story, save, persist, audio, vo
   let openBefore = []
 
   const gameNow = () => now() - pausedTotalMs
-  const { scrap: scrapRules } = content.mechanics
+  const { scrap: scrapRules, fanfare: fanfareRules } = content.mechanics
   const levelText = () => story.level(plan.level.id)
 
   function view() {
@@ -92,7 +92,7 @@ export function createSession({ content, layout, story, save, persist, audio, vo
         }
       } else if (effect.type === 'setting') {
         save.settings[effect.name] = effect.toggle ? !save.settings[effect.name] : effect.value
-        audio.configure(save.settings)
+        audio.configure(save.settings, save.workshop.active)
         persist()
       } else if (effect.type === 'flag') {
         save.flags[effect.name] = effect.value
@@ -144,6 +144,10 @@ export function createSession({ content, layout, story, save, persist, audio, vo
     const narrated = (text, lead = null) => ({ text, voice: null, lead })
     // Jeder Satz einzeln, damit die mit Aufnahme auch als Aufnahme kommen
     const lines = summary.map((text) => narrated(text))
+    // Die Fanfare aus der Werkstatt geht dem Ergebnis voraus, nur nach einer guten Wertung
+    if (save.workshop.active.includes(fanfareRules.item) && fanfareRules.grades.includes(result.grade)) {
+      lines[0].lead = { sounds: [{ name: 'fanfare', delay: 0 }], ms: fanfareRules.ms }
+    }
     lines.push(narrated(story.line('scrap', { scrap, balance: save.scrap }), countUp(scrap, isRecord && record ? record.score / result.score : null)))
     lines.push(narrated(isRecord ? story.line('recordNew') : story.line('recordOld', { record: record.score })))
     if (firstTime) lines.push(...story.scene(id, 'after'))

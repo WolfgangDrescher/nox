@@ -702,7 +702,106 @@
         "decay": 0.06,
         "level": 0.2
       }
+    ],
+    "fanfare": [
+      {
+        "tone": 67,
+        "partials": [
+          1,
+          0.6,
+          0.4,
+          0.25
+        ],
+        "attack": 0.02,
+        "decay": 0.16,
+        "level": 0.3
+      },
+      {
+        "tone": 67,
+        "partials": [
+          1,
+          0.6,
+          0.4,
+          0.25
+        ],
+        "at": 0.22,
+        "attack": 0.03,
+        "decay": 0.9,
+        "level": 0.2
+      },
+      {
+        "tone": 71,
+        "partials": [
+          1,
+          0.6,
+          0.4,
+          0.25
+        ],
+        "at": 0.22,
+        "attack": 0.03,
+        "decay": 0.9,
+        "level": 0.2
+      },
+      {
+        "tone": 74,
+        "partials": [
+          1,
+          0.6,
+          0.4,
+          0.25
+        ],
+        "at": 0.22,
+        "attack": 0.03,
+        "decay": 0.9,
+        "level": 0.2
+      },
+      {
+        "tone": 79,
+        "partials": [
+          1,
+          0.6,
+          0.4,
+          0.25
+        ],
+        "at": 0.22,
+        "attack": 0.03,
+        "decay": 0.9,
+        "level": 0.2
+      }
     ]
+  },
+  "skins": {
+    "fart": {
+      "samples": {
+        "impulse": {
+          "files": [
+            "fart.mp3"
+          ],
+          "level": 0.7
+        }
+      }
+    },
+    "fullMusic": {},
+    "fanfare": {
+      "samples": {
+        "fanfare": {
+          "files": [
+            "fanfare.mp3"
+          ],
+          "level": 0.5
+        }
+      }
+    },
+    "duck": {
+      "samples": {
+        "comboBreak": {
+          "files": [
+            "duck.mp3"
+          ],
+          "level": 0.5
+        }
+      }
+    }
   },
   "music": {
     "menu": {

@@ -197,5 +197,13 @@
     "urgentDistance": 0.35,
     "lessonHintAfterKeys": 3,
     "lessonResumeMs": 1500
+  },
+  "fanfare": {
+    "item": "fanfare",
+    "grades": [
+      "S",
+      "A"
+    ],
+    "ms": 1800
   }
 }

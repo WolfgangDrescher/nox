@@ -6,7 +6,8 @@ const SILENCE_FADE = 0.04
 const MUSIC_LOOKAHEAD = 0.3
 const MUSIC_TICK_MS = 80
 
-export function createAudio(context, sound, layout) {
+// sampleUrl: Adresse einer Aufnahme aus public/sfx; ohne sie klingen alle Geräusche erzeugt
+export function createAudio(context, sound, layout, { sampleUrl = null } = {}) {
   const { tuning, stereo } = sound
   const master = context.createGain()
   const bus = context.createGain()
@@ -30,6 +31,9 @@ export function createAudio(context, sound, layout) {
   let swapSides = false
   let world = null
   let ambience = null
+  let skins = []
+  // Geladene Aufnahmen je Dateiname; eine fehlende Datei bleibt ohne Eintrag
+  const samples = new Map()
   let music = null
   let musicVolume = 0
   // Laufende und vorgemerkte Klänge, damit silence() sie abbrechen kann
@@ -143,8 +147,43 @@ export function createAudio(context, sound, layout) {
     }
   }
 
+  // Letzter eingeschalteter Artikel aus der Werkstatt, der diesen Teil des Klangs ersetzt
+  const skinned = (part) => skins.map((id) => sound.skins[id]?.[part]).filter(Boolean).at(-1)
+
+  function loadSamples() {
+    if (!sampleUrl) return
+    // Alle Aufnahmen gleich laden, damit auch die Kostprobe in der Werkstatt sie schon hat
+    const entries = Object.values(sound.skins).flatMap((skin) => Object.values(skin.samples ?? {}))
+    for (const file of entries.flatMap((entry) => entry.files)) {
+      if (samples.has(file)) continue
+      samples.set(file, null)
+      fetch(sampleUrl(file))
+        .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(file))))
+        .then((data) => context.decodeAudioData(data))
+        .then((buffer) => samples.set(file, buffer))
+        .catch(() => {})
+    }
+  }
+
+  // Eine Aufnahme ersetzt das erzeugte Geräusch, sobald sie geladen ist; mehrere wechseln zufällig ab
+  function playSample(name, pan, start) {
+    const entry = skinned('samples')?.[name]
+    const buffers = (entry?.files ?? []).map((file) => samples.get(file)).filter(Boolean)
+    if (!buffers.length) return false
+    const source = context.createBufferSource()
+    source.buffer = buffers[Math.floor(Math.random() * buffers.length)]
+    const gain = output(pan)
+    gain.gain.value = entry.level
+    source.connect(gain)
+    track(source, gain)
+    source.start(start)
+    return true
+  }
+
   function sfx(name, char = null, delay = 0) {
-    playLayers(sound.sfx[name], panOfChar(char), context.currentTime + delay)
+    const start = context.currentTime + delay
+    if (playSample(name, panOfChar(char), start)) return
+    playLayers(skinned('sfx')?.[name] ?? sound.sfx[name], panOfChar(char), start)
   }
 
   function stopMusic() {
@@ -216,7 +255,9 @@ export function createAudio(context, sound, layout) {
     ambience.start()
   }
 
-  function configure(settings) {
+  function configure(settings, activeSkins = []) {
+    skins = activeSkins
+    loadSamples()
     musicVolume = settings.musicVolume * settings.soundVolume
     if (music) musicBus.gain.setTargetAtTime(musicVolume, context.currentTime, 0.1)
     master.gain.value = settings.soundVolume
