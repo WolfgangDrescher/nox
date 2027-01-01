@@ -296,6 +296,23 @@
           "text": "Er hat recht. Unter uns zählt etwas, ganz langsam, rückwärts. Wir sind noch nicht fertig hier."
         }
       ]
+    },
+    "s1l6b": {
+      "name": "Blitzrunde: Funkenflug",
+      "unlocked": "Die Blitzrunde Funkenflug ist offen. Alle Buchstaben, so schnell du kannst.",
+      "place": "Vor der Stadt aus Licht, Blitzrunde",
+      "before": [
+        "Die Stadt schießt uns Funken hinterher, aus jedem Turm einen Schwarm. Jeder Funke klingt wie seine Taste.",
+        "Jetzt brauchst du alle drei Reihen. Triff sie, bevor sie einschlagen."
+      ],
+      "finale": [],
+      "after": [
+        "Wir sind außer Reichweite.",
+        {
+          "mood": "uneasy",
+          "text": "Aber unter uns zählt es weiter. Die Zahl wird kleiner."
+        }
+      ]
     }
   },
   "lines": {

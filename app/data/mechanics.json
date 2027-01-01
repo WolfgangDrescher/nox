@@ -289,6 +289,14 @@
             "speed": 1.25
           },
           "scrap": 6500
+        },
+        {
+          "id": "s1l6b",
+          "type": "blitz",
+          "curriculum": "s1l6",
+          "requires": "s1l6",
+          "seconds": 50,
+          "scrap": 4000
         }
       ]
     }
