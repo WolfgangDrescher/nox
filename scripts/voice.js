@@ -3,7 +3,7 @@
 // Der Schlüssel steht als ELEVENLABS_API_KEY in der Umgebung oder in .env.
 
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { CLIP_DIR, DATES_FILE, MANIFEST_FILE, clipDates, clipFile, clipStatus, gitDates, previewClips, readConfig, readDates, statusMessage } from './voiceClips.js'
+import { CLIP_DIR, DATES_FILE, MANIFEST_FILE, buildTime, clipDates, clipFile, clipStatus, gitDates, previewClips, readConfig, readDates, statusMessage } from './voiceClips.js'
 
 const API = process.env.ELEVENLABS_URL ?? 'https://api.elevenlabs.io'
 const RETRIES = 4
@@ -51,16 +51,17 @@ async function renderClip(clip) {
   writeFileSync(clipFile(clip.key), Buffer.from(await response.arrayBuffer()))
 }
 
-// rebuilt: Schlüssel der in diesem Lauf gebauten Clips, sie bekommen das heutige Datum
+// rebuilt: Schlüssel der in diesem Lauf gebauten Clips, sie bekommen die Zeit dieses Laufs
 function writeManifest(clips, rebuilt = []) {
   const sorted = Object.fromEntries(clips.map((clip) => [clip.key, clip.source]).sort(([a], [b]) => a.localeCompare(b)))
   writeFileSync(MANIFEST_FILE, `${JSON.stringify({ clips: sorted }, null, 2)}\n`)
   writeDates(Object.keys(sorted), rebuilt)
 }
 
+const startedAt = buildTime()
+
 function writeDates(keys, rebuilt = []) {
-  const today = new Date().toISOString().slice(0, 10)
-  const dates = clipDates(readDates(), keys, rebuilt, today, gitDates)
+  const dates = clipDates(readDates(), keys, rebuilt, startedAt, gitDates)
   writeFileSync(DATES_FILE, `${JSON.stringify({ clips: dates }, null, 2)}\n`)
 }
 
@@ -116,7 +117,7 @@ function adopt() {
   console.log(`${found.length} vorhandene Dateien übernommen, ${status.open.length - found.length} Clips bleiben offen.`)
 }
 
-// Trägt fehlende Daten der vorhandenen Clips aus der Git-Geschichte nach, ohne etwas zu bauen
+// Trägt fehlende Baulauf-Zeiten der vorhandenen Clips aus der Git-Geschichte nach, ohne etwas zu bauen
 function fillDates() {
   const { current } = clipStatus(config)
   writeDates(current.map((clip) => clip.key))

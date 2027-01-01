@@ -4,7 +4,7 @@ import { clipKey, listClips } from '../app/core/clips.js'
 import voiceConfig from '../scripts/voice.config.json'
 import layoutData from '../app/data/layout.json'
 import { content, story } from './helpers.js'
-import { clipDates } from '../scripts/voiceClips.js'
+import { buildTime, clipDates } from '../scripts/voiceClips.js'
 import voiceManifest from '../app/data/voice.json'
 import voiceDates from '../app/data/voiceDates.json'
 
@@ -132,13 +132,27 @@ describe('Stimmungen', () => {
 describe('Daten der Sprachclips', () => {
   const known = { a: { created: '2026-01-01', changed: '2026-02-01' } }
 
-  it('behält bekannte Daten, setzt neu Gebautes auf heute und holt Fehlendes aus der Git-Geschichte', () => {
-    const fromGit = (key) => (key === 'b' ? { created: '2026-03-01', changed: '2026-03-02' } : null)
-    expect(clipDates(known, ['c', 'a', 'b'], ['a', 'c'], '2026-05-05', fromGit)).toEqual({
-      a: { created: '2026-01-01', changed: '2026-05-05' },
-      b: { created: '2026-03-01', changed: '2026-03-02' },
-      c: { created: '2026-05-05', changed: '2026-05-05' },
+  it('behält bekannte Zeiten, gibt neu Gebautem die Zeit des Laufs und holt Fehlendes aus der Git-Geschichte', () => {
+    const timed = { a: { created: '2026-01-01T08:00', changed: '2026-02-01T09:30' }, d: { created: '2026-01-01T08:00', changed: '2026-02-01T09:30' } }
+    const fromGit = (key) => (key === 'b' ? { created: '2026-03-01T10:00', changed: '2026-03-02T11:00' } : null)
+    expect(clipDates(timed, ['c', 'a', 'b', 'd'], ['c', 'd'], '2026-05-05T12:00', fromGit)).toEqual({
+      a: { created: '2026-01-01T08:00', changed: '2026-02-01T09:30' },
+      b: { created: '2026-03-01T10:00', changed: '2026-03-02T11:00' },
+      c: { created: '2026-05-05T12:00', changed: '2026-05-05T12:00' },
+      d: { created: '2026-01-01T08:00', changed: '2026-05-05T12:00' },
     })
+  })
+
+  it('ersetzt alte Einträge ohne Uhrzeit aus der Git-Geschichte und behält sie, wenn Git nichts weiß', () => {
+    const fromGit = (key) => (key === 'a' ? { created: '2026-01-01T08:00', changed: '2026-02-01T09:30' } : null)
+    expect(clipDates({ ...known, b: known.a }, ['a', 'b'], [], '2026-05-05T12:00', fromGit)).toEqual({
+      a: { created: '2026-01-01T08:00', changed: '2026-02-01T09:30' },
+      b: known.a,
+    })
+  })
+
+  it('schreibt die Zeit eines Laufs in Ortszeit auf die Minute', () => {
+    expect(buildTime(new Date(2027, 0, 1, 21, 5, 40))).toBe('2027-01-01T21:05')
   })
 
   it('lässt entfernte Clips weg', () => {

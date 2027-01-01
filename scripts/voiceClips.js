@@ -53,22 +53,31 @@ export function previewClips(wanted, config = readConfig(), pick = null) {
 
 export const readDates = () => (existsSync(DATES_FILE) ? JSON.parse(readFileSync(DATES_FILE, 'utf8')).clips : {})
 
+// Zeitpunkt eines Baulaufs in Ortszeit auf die Minute; alle Clips eines Laufs tragen denselben
+export function buildTime(now = new Date()) {
+  const pad = (value) => String(value).padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`
+}
+
 // Erster und letzter Commit der Datei; null ohne Git oder für eine noch nie eingecheckte Datei
 export function gitDates(key) {
   try {
-    const days = execFileSync('git', ['log', '--format=%as', '--', clipFile(key)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split('\n').filter(Boolean)
-    return days.length ? { created: days.at(-1), changed: days[0] } : null
+    const args = ['log', '--date=format-local:%Y-%m-%dT%H:%M', '--format=%ad', '--', clipFile(key)]
+    const times = execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split('\n').filter(Boolean)
+    return times.length ? { created: times.at(-1), changed: times[0] } : null
   } catch {
     return null
   }
 }
 
-// Seit wann es einen Clip gibt und wann er zuletzt gebaut wurde. Bekannte Daten bleiben,
-// ein neu gebauter Clip gilt als heute geändert, fehlende Daten kommen aus lookup oder sind heute.
-export function clipDates(previous, keys, rebuilt, today, lookup = () => null) {
+const hasTime = (entry) => entry?.changed.includes('T')
+
+// Seit wann es einen Clip gibt und in welchem Baulauf er zuletzt entstand. Bekannte Zeiten bleiben,
+// neu Gebautes bekommt now; Fehlendes und alte Einträge ohne Uhrzeit kommen aus lookup.
+export function clipDates(previous, keys, rebuilt, now, lookup = () => null) {
   return Object.fromEntries([...keys].sort((a, b) => a.localeCompare(b)).map((key) => {
-    const known = previous[key] ?? lookup(key) ?? { created: today, changed: today }
-    return [key, rebuilt.includes(key) ? { created: known.created, changed: today } : known]
+    const known = (hasTime(previous[key]) ? previous[key] : lookup(key) ?? previous[key]) ?? { created: now, changed: now }
+    return [key, rebuilt.includes(key) ? { created: known.created, changed: now } : known]
   }))
 }
 

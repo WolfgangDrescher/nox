@@ -28,7 +28,7 @@ const search = ref('')
 const speaker = ref(ALL)
 const mood = ref(ALL)
 const state = ref(ALL)
-const onlyNew = ref(false)
+const build = ref(ALL)
 const playingKey = ref(null)
 let audio = null
 
@@ -38,15 +38,20 @@ onBeforeUnmount(stop)
 
 const stateOf = (clip) => (!(clip.key in built.clips) ? 'missing' : built.clips[clip.key] === clip.source ? 'current' : 'stale')
 const dates = builtDates.clips
-// Neu ist, was im letzten Baulauf entstand
-const lastBuild = Object.values(dates).map((entry) => entry.changed).sort().at(-1)
+// Ein Baulauf ist ein Aufruf von npm run voice; neu ist, was im letzten entstand
+const runs = [...new Set(Object.values(dates).map((entry) => entry.changed))].sort().reverse()
+const lastBuild = runs[0]
 const clips = clipRequests({ texts, curriculum, mechanics, layout }, config).map((clip) => ({
   ...clip,
   state: stateOf(clip),
   changed: dates[clip.key]?.changed,
   isNew: dates[clip.key]?.changed === lastBuild,
 }))
-const day = (date) => (date ? date.split('-').reverse().join('.') : '–')
+const time = (stamp) => {
+  if (!stamp) return '–'
+  const [date, clock] = stamp.split('T')
+  return [date.split('-').reverse().join('.'), clock].filter(Boolean).join(', ')
+}
 
 const options = (label, values, name = (value) => value) => [
   { value: ALL, label },
@@ -55,6 +60,8 @@ const options = (label, values, name = (value) => value) => [
 const speakers = options('Alle Stimmen', clips.map((clip) => clip.speaker))
 const moods = options('Alle Stimmungen', clips.map((clip) => clip.mood ?? 'none'), (value) => (value === 'none' ? 'ohne' : value))
 const states = options('Jeder Stand', Object.keys(STATES), (value) => STATES[value])
+const countOf = (run) => clips.filter((clip) => clip.changed === run).length
+const builds = options('Jeder Baulauf', runs, (run) => `${time(run)} (${countOf(run)} Clips)`)
 
 const shown = computed(() => {
   const wanted = search.value.trim().toLowerCase()
@@ -62,7 +69,7 @@ const shown = computed(() => {
     (speaker.value === ALL || clip.speaker === speaker.value)
     && (mood.value === ALL || (clip.mood ?? 'none') === mood.value)
     && (state.value === ALL || clip.state === state.value)
-    && (!onlyNew.value || clip.isNew)
+    && (build.value === ALL || clip.changed === build.value)
     && (!wanted || `${clip.text} ${clip.say} ${clip.key}`.toLowerCase().includes(wanted)))
 })
 
@@ -101,7 +108,7 @@ function toggle(clip) {
       <UFormField label="Stimme"><USelect v-model="speaker" :items="speakers" class="w-44" /></UFormField>
       <UFormField label="Stimmung"><USelect v-model="mood" :items="moods" class="w-44" /></UFormField>
       <UFormField label="Stand"><USelect v-model="state" :items="states" class="w-44" /></UFormField>
-      <USwitch v-model="onlyNew" :label="`Nur neue (gebaut am ${day(lastBuild)})`" class="pb-1.5" />
+      <UFormField label="Baulauf"><USelect v-model="build" :items="builds" class="w-64" /></UFormField>
     </div>
     <p role="status">{{ shown.length }} von {{ clips.length }} Clips</p>
 
@@ -142,7 +149,7 @@ function toggle(clip) {
           <UBadge v-if="row.original.isNew" color="info" variant="subtle">neu</UBadge>
         </div>
       </template>
-      <template #changed-cell="{ row }">{{ day(row.original.changed) }}</template>
+      <template #changed-cell="{ row }">{{ time(row.original.changed) }}</template>
       <template #empty>Kein Clip passt zu Suche und Filtern.</template>
     </UTable>
   </UContainer>
