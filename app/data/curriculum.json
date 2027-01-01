@@ -66,6 +66,10 @@
       "keyGroups": [
         [
           "e"
+        ],
+        [
+          "g",
+          "h"
         ]
       ],
       "words": [
@@ -111,7 +115,15 @@
         "dekade",
         "seeaal",
         "fassade",
-        "eselfell"
+        "eselfell",
+        "geh",
+        "hals",
+        "held",
+        "hase",
+        "glas",
+        "egal",
+        "halle",
+        "segel"
       ],
       "bursts": []
     }

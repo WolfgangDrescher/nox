@@ -117,11 +117,12 @@
     },
     "s1l2": {
       "name": "Mission 2: Notstrom",
-      "unlocked": "Mission 2 ist offen. Dort wartet eine neue Taste.",
+      "unlocked": "Mission 2 ist offen. Dort warten neue Tasten.",
       "place": "Raumstation, Mission zwei",
       "before": [
         "Die Station läuft auf Notstrom. Die halbe Konsole ist dunkel, nur die mittlere Tastenreihe hat noch Saft. Und der Riss, durch den Erebos verschwunden ist, steht immer noch offen.",
         "Ich leite den letzten Strom um und wecke eine Taste in der oberen Reihe. Mehr schaffe ich nicht auf einmal.",
+        "Dazu zwei Geschütze mitten in der Grundreihe, die ich dir bisher verschwiegen habe. Die Zeigefinger kennen sie schon.",
         {
           "mood": "uneasy",
           "text": "Du wirst sie brauchen. Aus dem Riss kommt etwas zurück."

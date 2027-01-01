@@ -195,12 +195,14 @@ describe('Mission 2', () => {
     expect(availableLevels(content, createDefaultSave()).map((level) => level.id)).toEqual(['s1l0', 's1l1'])
   })
 
-  it('führt E ein, mischt alte und neue Wörter und schickt Jäger', async () => {
+  it('führt E, G und H ein, mischt alte und neue Wörter und schickt Jäger', async () => {
     const game = createTestGame({ save: afterMissionOne() })
     await playByEar(game, () => game.session.start('s1l2'))
     const said = game.said()
     for (const part of ['before', 'finale', 'after']) expect(said).toEqual(expect.arrayContaining(sceneTexts('s1l2', part)))
     expect(said).toContain(story.line('teach', { char: 'e', presses: 2 }))
+    expect(said).toContain('Neue Sonde, neues Geschütz. Linker Zeigefinger. Eine Taste nach rechts. G. Die Sonde braucht zwei Treffer. Feuer, jetzt.')
+    expect(said).toContain('Neue Sonde, neues Geschütz. Rechter Zeigefinger. Eine Taste nach links. H. Die Sonde braucht zwei Treffer. Feuer, jetzt.')
     expect(said).toContain(texts.lines.fastIntro)
     expect(game.heard.some((entry) => entry.name === 'spawnFast')).toBe(true)
     const words = said.filter((text) => WORD.test(text))
@@ -210,14 +212,19 @@ describe('Mission 2', () => {
     expect(game.save.progress.done.s1l2).toBe(true)
   })
 
-  it('plant beim ersten Mal nur E als neue Taste und beim Wiederholen keine', () => {
+  it('plant beim ersten Mal E, G und H als neue Tasten und beim Wiederholen keine', () => {
     const spawnsOf = (plan) => plan.steps.flatMap((step) => step.spawns ?? [])
     const first = spawnsOf(planRun(content, 's1l2', afterMissionOne()))
-    expect(first.filter((spawn) => spawn.type === 'teach').map((spawn) => spawn.char)).toEqual(['e'])
+    expect(first.filter((spawn) => spawn.type === 'teach').map((spawn) => spawn.char)).toEqual(['e', 'g', 'h'])
     expect(first.some((spawn) => spawn.fast)).toBe(true)
     expect(first.filter((spawn) => spawn.type === 'drone').every((spawn) => spawn.keys.includes('e'))).toBe(true)
     const save = afterMissionOne()
     save.learner.keys.e = { samples: 30, accuracy: 0.95, reactionMs: 450, introduced: true }
+    save.progress.done.s1l2 = true
+    const late = planRun(content, 's1l2', save)
+    expect(spawnsOf(late).filter((spawn) => spawn.type === 'teach').map((spawn) => spawn.char)).toEqual(['g', 'h'])
+    expect(late.steps.some((step) => step.slot === 'before')).toBe(false)
+    for (const char of 'gh') save.learner.keys[char] = { samples: 30, accuracy: 0.95, reactionMs: 450, introduced: true }
     expect(spawnsOf(planRun(content, 's1l2', save)).some((spawn) => spawn.type === 'teach')).toBe(false)
     expect(spawnsOf(planRun(content, 's1l1', save)).some((spawn) => spawn.fast)).toBe(false)
   })

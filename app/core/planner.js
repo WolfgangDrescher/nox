@@ -163,9 +163,12 @@ function missionSteps(content, level, save) {
     return [{ ...say(slot), once: true }]
   }
   const isFirstRun = keysOf(content.curriculum, level.curriculum).some((char) => !isIntroduced(save.learner, char))
+  // Tasten früherer Missionen, die erst später dazukamen, holt die Mission als Erstes nach
+  const missed = keysBefore(content, level.id).filter((char) => !isIntroduced(save.learner, char))
+  const catchUp = missed.length ? [{ kind: 'wave', spawns: missed.map((char) => ({ type: 'teach', char, presses: level.firstRun.pressesPerNewKey })) }] : []
   const steps = isFirstRun ? firstRunSteps(content, level, save, sayOnce) : [...rollCallSteps(content, level, save), ...replaySteps(content, level)]
   if (steps.at(-1).kind !== 'reload') steps.push({ kind: 'reload' })
-  return [...steps, ...finaleSteps(content, level, save)]
+  return [...catchUp, ...steps, ...finaleSteps(content, level, save)]
 }
 
 export function planRun(content, levelId, save) {
