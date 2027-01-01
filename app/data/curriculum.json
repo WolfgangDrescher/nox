@@ -197,6 +197,37 @@
         "quiz"
       ],
       "bursts": []
+    },
+    "s1l5": {
+      "keyGroups": [
+        [
+          "v",
+          "n"
+        ],
+        [
+          "b",
+          "m"
+        ]
+      ],
+      "words": [
+        "von",
+        "vor",
+        "nah",
+        "neu",
+        "nase",
+        "vogel",
+        "vater",
+        "nein",
+        "bad",
+        "bus",
+        "mut",
+        "mond",
+        "baum",
+        "bombe",
+        "blume",
+        "nebel"
+      ],
+      "bursts": []
     }
   }
 }

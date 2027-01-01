@@ -220,6 +220,34 @@
         },
         "Um dort hineinzukommen, brauche ich die untere Tastenreihe. Die wecke ich als Nächstes."
       ]
+    },
+    "s1l5": {
+      "name": "Mission 5: Stadt aus Licht",
+      "unlocked": "Mission 5 ist offen. Dort wacht die untere Reihe auf.",
+      "place": "Vor der Stadt aus Licht, Mission fünf",
+      "before": [
+        "Die Heizung ist aus. Dafür laufen jetzt vier Geschütze in der unteren Reihe, wieder zuerst die der Zeigefinger.",
+        "Vor uns liegt der äußere Ring der Stadt. Unser Kern sendet noch, ganz leise, ich höre ihn unter den anderen heraus.",
+        {
+          "mood": "uneasy",
+          "text": "Die Stadt hat uns gehört. Aus den Türmen steigen Schwärme auf."
+        }
+      ],
+      "finale": [
+        "Die Schwärme ziehen sich zurück, alle zur selben Stelle.",
+        {
+          "mood": "uneasy",
+          "text": "Sie bauen sich zusammen. Zu einer Mauer, quer über den ganzen Ring."
+        },
+        {
+          "mood": "urgent",
+          "text": "Da müssen wir durch. Schieß ein Loch hinein."
+        }
+      ],
+      "after": [
+        "Die Mauer hat ein Loch, und wir sind hindurch. Der Ring ist durchbrochen.",
+        "Unser Kern hängt im nächsten Turm. Für das letzte Stück brauche ich die letzten Geschütze der unteren Reihe."
+      ]
     }
   },
   "lines": {
