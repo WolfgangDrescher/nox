@@ -90,7 +90,8 @@
       "title": "Mission",
       "sounds": [
         { "name": "Mission beginnt", "when": "Am Anfang jeder Mission und jeder Blitzrunde.", "play": [{ "sfx": "start" }] },
-        { "name": "Finale", "when": "Die letzte, schwerste Welle einer Mission beginnt.", "play": [{ "sfx": "finale" }] }
+        { "name": "Finale", "when": "Die letzte, schwerste Welle einer Mission beginnt.", "play": [{ "sfx": "finale" }] },
+        { "name": "Freigeschaltet", "when": "Eine neue Mission ist offen: eine schwere Schleuse fährt auf. Danach sagt Nox, welche es ist.", "play": [{ "sfx": "unlock" }] }
       ]
     }
   ]

@@ -440,11 +440,42 @@
       }
     ],
     "chargedIdle": [
-      {"noise": "bandpass", "freq": [700, 2600], "q": 3, "attack": 0.18, "decay": 0.1, "level": 0.14}
+      {
+        "noise": "bandpass",
+        "freq": [
+          700,
+          2600
+        ],
+        "q": 3,
+        "attack": 0.18,
+        "decay": 0.1,
+        "level": 0.14
+      }
     ],
     "chargedUrgent": [
-      {"noise": "bandpass", "freq": [700, 4200], "q": 3, "attack": 0.09, "decay": 0.05, "level": 0.3},
-      {"noise": "bandpass", "freq": [700, 4200], "q": 3, "at": 0.16, "attack": 0.09, "decay": 0.05, "level": 0.3}
+      {
+        "noise": "bandpass",
+        "freq": [
+          700,
+          4200
+        ],
+        "q": 3,
+        "attack": 0.09,
+        "decay": 0.05,
+        "level": 0.3
+      },
+      {
+        "noise": "bandpass",
+        "freq": [
+          700,
+          4200
+        ],
+        "q": 3,
+        "at": 0.16,
+        "attack": 0.09,
+        "decay": 0.05,
+        "level": 0.3
+      }
     ],
     "charged": [
       {
@@ -531,6 +562,43 @@
         "attack": 0.01,
         "decay": 0.4,
         "level": 0.6
+      }
+    ],
+    "unlock": [
+      {
+        "noise": "lowpass",
+        "freq": [
+          420,
+          140
+        ],
+        "q": 0.8,
+        "attack": 0.02,
+        "decay": 0.5,
+        "level": 0.8
+      },
+      {
+        "noise": "bandpass",
+        "freq": [
+          500,
+          1400
+        ],
+        "q": 2,
+        "at": 0.08,
+        "attack": 0.25,
+        "decay": 0.2,
+        "level": 0.2
+      },
+      {
+        "noise": "highpass",
+        "freq": [
+          5000,
+          7000
+        ],
+        "q": 0.7,
+        "at": 0.5,
+        "attack": 0.001,
+        "decay": 0.06,
+        "level": 0.2
       }
     ]
   },

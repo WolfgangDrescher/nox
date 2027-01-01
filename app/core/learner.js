@@ -93,6 +93,7 @@ function reaches(state, chars, samples, accuracy) {
 }
 
 export const isSettled = (state, chars) => reaches(state, chars, SETTLED_SAMPLES, SETTLED_ACCURACY)
+export const unsettledKeys = (state, chars) => chars.filter((char) => !isSettled(state, [char]))
 export const isSure = (state, char) => reaches(state, [char], SURE_SAMPLES, SURE_ACCURACY)
 
 export function weakestKeys(state, count) {

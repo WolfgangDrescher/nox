@@ -49,6 +49,12 @@ onMounted(() => heading.value.focus())
       <li>Leertaste: den Impuls abfeuern, sobald er geladen ist</li>
     </ul>
 
+    <h2>Gesperrte Missionen</h2>
+    <p>
+      Eine gesperrte Mission sagt im Hauptmenü, was sie öffnet. Die Blitzrunde öffnet sich erst, wenn alle ihre Tasten
+      sicher sitzen. Eine Mission zählt nur, wenn sie zu Ende gespielt wurde.
+    </p>
+
     <h2>Wenn etwas nicht klappt</h2>
     <ul>
       <li>

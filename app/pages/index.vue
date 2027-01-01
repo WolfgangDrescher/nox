@@ -1,13 +1,15 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import texts from '~/data/story.json'
-import { allLevels, availableLevels, recommendedLevel } from '~/core/planner.js'
+import { allLevels, lockOf, recommendedLevel } from '~/core/planner.js'
 
 useHead({ title: `Hauptmenü – ${texts.title}` })
 
 const game = shallowRef(null)
+const route = useRoute()
 const startButton = ref(null)
 const hasVoice = ref(true)
+const lockNote = ref('')
 const { canInstall, install } = useInstall()
 
 const menu = computed(() => {
@@ -15,19 +17,27 @@ const menu = computed(() => {
   if (!current) return null
   void current.revision.value
   const { content, save, story } = current
-  const open = availableLevels(content, save).map((level) => level.id)
   const recommended = recommendedLevel(content, save)
+  const letters = (chars) => chars.map((char) => char.toUpperCase()).join(', ')
+  // Als Auftrag formuliert: was zu tun ist, damit sich das Level öffnet
+  const lockText = (lock) => (lock.requires
+    ? `Spiele ${story.level(lock.requires).name} bis zum Ende, dann öffnet sie sich.`
+    : `Diese Tasten sitzen noch nicht sicher: ${letters(lock.keys)}. Spiele ${story.level(lock.practice).name} weiter, dann öffnet sie sich.`)
   return {
     recommended,
     startLabel: `${save.flags.checked ? 'Weiterspielen' : 'Spiel starten'}: ${story.level(recommended).name}`,
     echoHeard: save.flags.echoHeard,
-    levels: allLevels(content.mechanics).map((level) => ({
-      id: level.id,
-      name: story.level(level.id).name,
-      // Im Dev-Modus sind alle Missionen offen, um direkt hineinzuspringen
-      open: import.meta.dev || open.includes(level.id),
-      record: save.records[level.id],
-    })),
+    levels: allLevels(content.mechanics).map((level) => {
+      // Im Dev-Modus sind alle Missionen offen, um direkt hineinzuspringen; ?locks zeigt die Sperren trotzdem
+      const lock = import.meta.dev && !('locks' in route.query) ? null : lockOf(content, save, level)
+      return {
+        id: level.id,
+        name: story.level(level.id).name,
+        lock: lock && lockText(lock),
+        isNew: Boolean(level.requires) && !save.progress.started[level.id],
+        record: save.records[level.id],
+      }
+    }),
   }
 })
 
@@ -37,6 +47,14 @@ const checkVoices = () => { hasVoice.value = game.value.voice.germanVoices().len
 function play(levelId) {
   game.value.unlock()
   navigateTo({ path: '/game', query: { mission: levelId } })
+}
+
+// Ein gesperrtes Level startet nicht: Es klingt verschlossen und sagt noch einmal, was es öffnet
+function knock(level) {
+  game.value.unlock()
+  game.value.audio.sfx('lock')
+  lockNote.value = ''
+  nextTick(() => { lockNote.value = `${level.name} ist noch gesperrt. ${level.lock}` })
 }
 
 onMounted(() => {
@@ -93,12 +111,15 @@ onBeforeUnmount(() => window.speechSynthesis?.removeEventListener('voiceschanged
       <h2>Missionen</h2>
       <ul class="space-y-2">
         <li v-for="level in menu.levels" :key="level.id">
-          <UButton v-if="level.open" color="neutral" variant="subtle" @click="play(level.id)">
-            {{ level.name }}{{ level.record ? `, Rekord ${level.record.score}, Wertung ${level.record.grade}` : '' }}
+          <UButton v-if="!level.lock" color="neutral" variant="subtle" @click="play(level.id)">
+            {{ level.name }}{{ level.isNew ? ', neu' : '' }}{{ level.record ? `, Rekord ${level.record.score}, Wertung ${level.record.grade}` : '' }}
           </UButton>
-          <span v-else class="text-dimmed">Gesperrt: {{ level.name }}</span>
+          <UButton v-else color="neutral" variant="ghost" aria-disabled="true" @click="knock(level)">
+            {{ level.name }}, gesperrt. {{ level.lock }}
+          </UButton>
         </li>
       </ul>
+      <p role="status" class="text-muted">{{ lockNote }}</p>
     </section>
 
     <section class="space-y-3">

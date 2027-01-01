@@ -12,6 +12,7 @@ const startButton = ref(null)
 const resumeButton = ref(null)
 const state = ref('waiting')
 const where = ref('')
+const countsAlready = ref(false)
 const liveSource = shallowRef(null)
 const live = computed(() => liveSource.value?.value ?? null)
 
@@ -49,6 +50,7 @@ function onEscape() {
 async function pause() {
   if (state.value !== 'running' || leaving) return
   game.session.pause()
+  countsAlready.value = game.session.isFinished()
   where.value = game.session.statusText()
   state.value = 'paused'
   await nextTick()
@@ -119,7 +121,7 @@ onBeforeUnmount(() => {
     <section v-if="state === 'paused'" class="space-y-3" aria-labelledby="pause-title">
       <h2 id="pause-title">Pause</h2>
       <p id="pause-where">{{ where }}</p>
-      <p id="pause-keys">Enter: weiterspielen. Escape: Hauptmenü.</p>
+      <p id="pause-keys">Enter: weiterspielen. Escape: Hauptmenü.{{ countsAlready ? '' : ' Wer jetzt ins Hauptmenü geht, bricht ab: Die Mission zählt erst, wenn sie zu Ende gespielt ist.' }}</p>
       <div class="flex flex-wrap gap-3">
         <UButton ref="resumeButton" size="xl" aria-describedby="pause-where pause-keys" @click="resume">Weiterspielen</UButton>
         <UButton size="xl" color="neutral" variant="subtle" @click="restart">Mission neu starten</UButton>

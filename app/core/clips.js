@@ -85,7 +85,7 @@ export function listClips({ texts, curriculum, mechanics, layout: layoutData }) 
   for (const level of gameLevels) {
     const { name } = texts.levels[level.id]
     add(NARRATOR, story.line('nextPrompt', { name }))
-    if (level.requires) add(NARRATOR, story.line('unlocked', { name }))
+    if (level.requires) add(NARRATOR, texts.levels[level.id].unlocked)
   }
   for (const level of Object.values(curriculum.levels)) {
     for (const word of level.words) add(NARRATOR, word)

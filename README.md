@@ -45,6 +45,10 @@ Beim Abspielen blendet das Spiel jeden Clip kurz ein und aus, auch beim Abbreche
 
 Die Seite «Klänge» im Hauptmenü spielt jedes Geräusch des Spiels einzeln ab und erklärt, wann es kommt. Ein Wort erklingt im Spiel als schnelle Tonfolge seiner Tasten; erst nach einem Fehler hilft der einzelne Ton der nächsten Taste. Die Liste steht in `app/data/soundGuide.json`; ein Test stellt sicher, dass kein Geräusch des Spiels darin fehlt.
 
+## Gesperrte Level
+
+Ein gesperrtes Level sagt im Menü, was es öffnet: die fehlende Mission oder die Tasten, die noch nicht sicher sitzen. Die Blitzrunde öffnet sich erst, wenn alle ihre Tasten sitzen. `npm run dev` zeigt alle Level offen; mit `?locks` an der Adresse gelten die Sperren auch dort.
+
 ## Statistik
 
 Die Seite «Statistik» im Hauptmenü zeigt Spielzeit, Trefferquote, Tempo, jede Taste, die langsamsten Übergänge, die Missionen und die letzten Durchgänge. Anschläge und Durchgänge werden erst seit Einführung der Seite gezählt, und nur für zu Ende gespielte Durchgänge.

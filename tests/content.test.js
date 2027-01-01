@@ -3,7 +3,8 @@ import soundGuide from '../app/data/soundGuide.json'
 import soundData from '../app/data/sound.json'
 import { describe, it, expect } from 'vitest'
 import { content, curriculum, mechanics, sound, texts, layout, story } from './helpers.js'
-import { allLevels, keysUpTo, keysBefore, isTypeable, wordPool } from '../app/core/planner.js'
+import { allLevels, keysUpTo, keysBefore, isTypeable, wordPool, lockOf } from '../app/core/planner.js'
+import { createDefaultSave } from '../app/core/storage.js'
 import { midiOfKey, frequencyOfMidi, panOfColumn } from '../app/core/tuning.js'
 
 describe('Lehrplan', () => {
@@ -146,5 +147,18 @@ describe('Impuls', () => {
   it('nennt in der Einführung die Zahl der Abschüsse, die ihn wirklich laden', () => {
     const word = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn'][mechanics.impulse.killsToCharge]
     for (const slot of ['impulseLesson', 'impulseLearned']) expect(texts.lines[slot]).toContain(`${word} Abschüssen`)
+  })
+})
+
+describe('Gesperrte Level', () => {
+  it('nennen, was sie öffnet: erst die fehlende Mission, dann die noch unsicheren Tasten', () => {
+    const save = createDefaultSave()
+    const blitz = allLevels(mechanics).find((level) => level.type === 'blitz')
+    expect(lockOf(content, save, blitz)).toEqual({ requires: 's1l1' })
+    save.progress.done.s1l1 = true
+    for (const char of 'fjdkasl') save.learner.keys[char] = { samples: 30, accuracy: 0.95, reactionMs: 450, introduced: true }
+    expect(lockOf(content, save, blitz)).toEqual({ keys: ['ö'], practice: 's1l1' })
+    save.learner.keys['ö'] = { samples: 30, accuracy: 0.95, reactionMs: 450, introduced: true }
+    expect(lockOf(content, save, blitz)).toBeNull()
   })
 })

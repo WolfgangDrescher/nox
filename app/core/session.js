@@ -23,9 +23,11 @@ export function createSession({ content, layout, story, save, persist, audio, vo
   let lastNoticeAt = -Infinity
   let outro = null
   let outroQuietSince = null
+  let outroLeadUntil = null
   let openBefore = []
 
   const gameNow = () => now() - pausedTotalMs
+  const { scrap: scrapRules } = content.mechanics
   const levelText = () => story.level(plan.level.id)
 
   function view() {
@@ -104,9 +106,11 @@ export function createSession({ content, layout, story, save, persist, audio, vo
     voice.cancel()
     openBefore = availableLevels(content, save).map((level) => level.id)
     plan = planRun(content, levelId, save)
+    save.progress.started[levelId] = true
     run = createRun({ plan, learner: save.learner, layout, mechanics: content.mechanics, rng })
     mode = 'run'
     outro = null
+    outroLeadUntil = null
     pendingSay = null
     countedUntil = gameNow()
     audio.setWorld(plan.level.world)
@@ -135,14 +139,13 @@ export function createSession({ content, layout, story, save, persist, audio, vo
     const summary = [story.line(type === 'blitz' ? 'blitzEnd' : 'missionEnd', result)]
     if (result.collapses) summary.push(story.line('collapses', result))
     if (result.impulseUnused) summary.push(story.line('impulseUnused'))
-    summary.push(isRecord ? story.line('recordNew') : story.line('recordOld', { record: record.score }))
-
-    const narrated = (text) => ({ text, voice: null })
+    const narrated = (text, lead = null) => ({ text, voice: null, lead })
     // Jeder Satz einzeln, damit die mit Aufnahme auch als Aufnahme kommen
-    const lines = summary.map(narrated)
+    const lines = summary.map((text) => narrated(text))
+    lines.push(narrated(isRecord ? story.line('recordNew') : story.line('recordOld', { record: record.score })))
     if (firstTime) lines.push(...story.scene(id, 'after'))
     if (story.rank(save.xp) !== rankBefore) lines.push(narrated(story.line('rankUp', { rank: story.rank(save.xp) })))
-    for (const level of unlocked) lines.push(narrated(story.line('unlocked', story.level(level.id))))
+    unlocked.forEach((level, index) => lines.push(narrated(story.level(level.id).unlocked, index === 0 ? { sounds: [{ name: 'unlock', delay: 0 }], ms: scrapRules.unlockMs } : null)))
     const allDone = allLevels(content.mechanics).every((level) => save.progress.done[level.id])
     if (firstTime && allDone) lines.push(narrated(story.line('toBeContinued')))
     lines.push(narrated(story.line('nextPrompt', story.level(nextId))))
@@ -152,8 +155,18 @@ export function createSession({ content, layout, story, save, persist, audio, vo
     speakOutro()
   }
 
+  // Zeilen mit Vorlauf spielen erst ihre Geräusche, der Satz folgt danach oder beim nächsten Tastendruck
   function speakOutro() {
-    lastSaid = outro.lines[outro.index]
+    const line = outro.lines[outro.index]
+    if (line.lead && !line.leadPlayed) {
+      line.leadPlayed = true
+      for (const sound of line.lead.sounds) audio.sfx(sound.name, null, sound.delay)
+      outroQuietSince = null
+      outroLeadUntil = now() + line.lead.ms
+      return
+    }
+    outroLeadUntil = null
+    lastSaid = line
     const spoken = outro
     outroQuietSince = null
     speak(lastSaid).then((reason) => {
@@ -162,6 +175,10 @@ export function createSession({ content, layout, story, save, persist, audio, vo
   }
 
   function skipOutroLine() {
+    if (outroLeadUntil !== null) {
+      audio.silence()
+      return speakOutro()
+    }
     if (outro.index >= outro.lines.length - 1) {
       outroQuietSince = now()
       return
@@ -173,6 +190,7 @@ export function createSession({ content, layout, story, save, persist, audio, vo
   // Bleibt es nach dem Abspann still, kommt der Hinweis auf Enter noch einmal
   function tick() {
     if (mode === 'run') apply(run.tick(gameNow()))
+    else if (mode === 'outro' && outroLeadUntil !== null) { if (now() >= outroLeadUntil) speakOutro() }
     else if (mode === 'outro' && outroQuietSince !== null && now() - outroQuietSince >= OUTRO_REPEAT_MS) speakOutro()
   }
 

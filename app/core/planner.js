@@ -1,6 +1,6 @@
 // Baut aus Lehrplan, Mechanik und Spielstand den Ablauf eines Runs und kennt die Freischaltungen.
 
-import { isIntroduced, isSettled } from './learner.js'
+import { isIntroduced, unsettledKeys } from './learner.js'
 
 export function allLevels(mechanics) {
   return mechanics.stages.flatMap((stage) => stage.levels.map((level) => ({ ...level, stage: stage.id, world: stage.world })))
@@ -53,13 +53,15 @@ export function wordPool(curriculum, curriculumId, chars) {
   ].filter((item) => isTypeable(item.text, chars))
 }
 
-export function availableLevels(content, save) {
-  return allLevels(content.mechanics).filter((level) => {
-    if (level.requires && !save.progress.done[level.requires]) return false
-    if (level.type === 'blitz') return isSettled(save.learner, keysUpTo(content, level.id))
-    return true
-  })
+// Was ein Level noch sperrt: die fehlende Mission, die noch unsicheren Tasten, oder null, wenn es offen ist
+export function lockOf(content, save, level) {
+  if (level.requires && !save.progress.done[level.requires]) return { requires: level.requires }
+  if (level.type !== 'blitz') return null
+  const keys = unsettledKeys(save.learner, keysUpTo(content, level.id))
+  return keys.length ? { keys, practice: level.requires } : null
 }
+
+export const availableLevels = (content, save) => allLevels(content.mechanics).filter((level) => !lockOf(content, save, level))
 
 export function recommendedLevel(content, save) {
   const open = availableLevels(content, save)

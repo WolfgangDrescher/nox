@@ -40,6 +40,12 @@ Offline and data:
 - No network requests at runtime: no web fonts, no icons from a server, no analytics.
 - The save lives under the single localStorage key `nox.save` with a version number. New fields get a reader in `app/core/storage.js` so that older, newer and damaged saves stay readable; a change of format needs a migration.
 
+Telling the player what is going on:
+
+- A locked level must say what opens it, as an instruction, and must be reachable with Tab. `lockOf` in `planner.js` is the single source for the reason. The blitz round needs more than the mission before it: every key it uses must be settled.
+- A mission only counts when played to the end; the pause says so before the player leaves.
+- A mechanic explained once in passing is forgotten. Introduce it with a guided step the player has to perform, as the impulse lesson does, and name the sound that will remind of it.
+
 ## Structure
 
 - `app/core/`: the game core as framework-free ES modules, testable without a browser. No Vue, and no DOM outside `audio.js`, `voice.js`, `clipPlayer.js`, `input.js` and `storage.js`. `run.js` is a state machine that emits effects; `session.js` carries them out.
@@ -54,6 +60,8 @@ Offline and data:
 - The API key lives only in the local `.env` and belongs neither in the repository nor in the GitHub Action.
 - Any change to a spoken text, a practice word or `scripts/voice.config.json` makes clips stale, and the Action then fails at `voice:check`. Mention such changes in your report, with the number of affected clips from `npm run voice -- --dry-run`.
 - The mood of a line is set on the line in `story.json` (`mood`), and so is a speaker other than the narrator (`voice`).
+- In menus and in the pause the screen reader speaks, so texts there need no clips.
+- Every level with `requires` needs its own `unlocked` sentence in `story.json`.
 
 ## Code style
 
@@ -62,6 +70,8 @@ Offline and data:
 - Comments short and precise, two lines at most. If code needs a long comment, its structure is usually wrong.
 - No comments in the `<template>` of Vue files.
 - Build the interface from Nuxt UI components; custom CSS only where no component fits.
+- Icons are collected into the bundle when the dev server starts. A newly used icon stays invisible until a restart, so a button must never consist of an icon alone: give it a border or text, or draw the symbol inline.
+- `npm run dev` shows every level unlocked. Add `?locks` to the address to see the real locks and their texts.
 
 ## Git
 

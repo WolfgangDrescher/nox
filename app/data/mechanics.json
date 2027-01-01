@@ -176,6 +176,9 @@
     "chatterMs": 12000,
     "fastFactor": 1.6
   },
+  "scrap": {
+    "unlockMs": 900
+  },
   "impulse": {
     "killsToCharge": 8,
     "remindEveryMs": 7000,

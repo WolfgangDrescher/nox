@@ -8,6 +8,8 @@ const WORD = /^[a-zäöüß]{2,}$/
 const SPELLED = /^[a-zäöü](, [a-zäöü])+$/
 const TEACH = /(zwei) Treffer\. Feuer mit ([A-ZÄÖÜ]), jetzt\.$/
 const TIMES = { zwei: 2 }
+// Länger als alle Geräusche und Sätze des Abspanns
+const OUTRO_MS = 12000
 const CHANGES_TARGETS = ['kill', 'error', 'impulse']
 const NEIGHBOUR = { a: 's', s: 'a', d: 's', f: 'd', j: 'k', k: 'j', l: 'k', ö: 'l' }
 
@@ -82,7 +84,7 @@ async function playByEar(game, begin, { slipEvery = 0 } = {}) {
     }
   }
   expect(game.session.mode()).toBe('outro')
-  await game.wait(3000)
+  await game.wait(OUTRO_MS)
 }
 
 const sceneTexts = (level, part) => story.scene(level, part).map((line) => line.text)
@@ -154,7 +156,7 @@ describe('Durchlauf nur nach Gehör', () => {
       await playByEar(game, () => game.session.start('s1l1'))
       expect(++missions).toBeLessThan(4)
     }
-    expect(game.said()).toContain('Neu freigeschaltet: Blitzrunde: Trümmerfeld.')
+    expect(game.said()).toContain(texts.levels.s1l1b.unlocked)
     expect(game.said().at(-1)).toBe('Enter: Blitzrunde: Trümmerfeld. Escape: Menü.')
 
     const before = game.said().length
@@ -177,7 +179,8 @@ describe('Mission 2', () => {
   it('wird nach Mission 1 frei und ist die nächste empfohlene Mission', async () => {
     const game = createTestGame()
     await playByEar(game, () => game.session.start('s1l1'))
-    expect(game.said()).toContain('Neu freigeschaltet: Mission 2: Notstrom.')
+    expect(game.said()).toContain(texts.levels.s1l2.unlocked)
+    expect(game.heard.filter((entry) => entry.name === 'unlock').length).toBe(1)
     expect(game.said().at(-1)).toBe('Enter: Mission 2: Notstrom. Escape: Menü.')
     expect(availableLevels(content, createDefaultSave()).map((level) => level.id)).toEqual(['s1l1'])
   })

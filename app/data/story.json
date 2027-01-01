@@ -81,6 +81,7 @@
     },
     "s1l1b": {
       "name": "Blitzrunde: Trümmerfeld",
+      "unlocked": "Die Blitzrunde ist offen. Dort gibt es nur Töne, so schnell du kannst.",
       "place": "Raumstation, Blitzrunde",
       "before": [
         "Erebos ist mit dem Kern durch den Riss verschwunden. Vor dem Riss hat er ein Trümmerfeld hinterlassen, damit ihm niemand folgt. Er kennt mich, er weiß, dass ich es trotzdem versuche.",
@@ -97,6 +98,7 @@
     },
     "s1l2": {
       "name": "Mission 2: Notstrom",
+      "unlocked": "Mission 2 ist offen. Dort wartet eine neue Taste.",
       "place": "Raumstation, Mission zwei",
       "before": [
         "Die Station läuft auf Notstrom. Die halbe Konsole ist dunkel, nur die mittlere Tastenreihe hat noch Saft. Und der Riss, durch den Erebos verschwunden ist, steht immer noch offen.",
@@ -161,7 +163,6 @@
     "recordNew": "Neuer Rekord.",
     "recordOld": "Dein Rekord steht bei {record}.",
     "rankUp": "Befördert. Du bist jetzt {rank}.",
-    "unlocked": "Neu freigeschaltet: {name}.",
     "toBeContinued": "Fortsetzung folgt.",
     "nextPrompt": "Enter: {name}. Escape: Menü.",
     "status": "{place}. Rang {rank}. Combo mal {combo}. Schild {shield} Prozent. {score} Punkte. Rekord {record}.",
