@@ -264,7 +264,7 @@
       "created": "2026-12-29",
       "changed": "2026-12-29"
     },
-    "nox-bis-dahin-wecke-ich-den-rest-der-oberen-84fe460e": {
+    "nox-bis-dahin-wecke-ich-den-rest-der-oberen-81dd9541": {
       "created": "2027-01-01",
       "changed": "2027-01-01"
     },
@@ -340,10 +340,6 @@
       "created": "2026-12-29",
       "changed": "2026-12-30"
     },
-    "nox-das-licht-im-frachtraum-ist-aus-dafuer-l-9919b535": {
-      "created": "2027-01-01",
-      "changed": "2027-01-01"
-    },
     "nox-das-sind-nester-hunderte-sonden-die-hier-4564088d": {
       "created": "2027-01-01",
       "changed": "2027-01-01"
@@ -409,6 +405,14 @@
       "changed": "2027-01-01"
     },
     "nox-der-navigationsspeicher-ist-eingelesen-i-52e7ee26": {
+      "created": "2027-01-01",
+      "changed": "2027-01-01"
+    },
+    "nox-der-putzroboter-hat-eine-steckdose-gefun-a7c8ec05": {
+      "created": "2027-01-01",
+      "changed": "2027-01-01"
+    },
+    "nox-der-putzroboter-hat-keinen-strom-mehr-er-c09863b4": {
       "created": "2027-01-01",
       "changed": "2027-01-01"
     },
@@ -480,17 +484,9 @@
       "created": "2027-01-01",
       "changed": "2027-01-01"
     },
-    "nox-die-heizung-ist-aus-dafuer-laufen-jetzt-6b6ef35d": {
-      "created": "2027-01-01",
-      "changed": "2027-01-01"
-    },
     "nox-die-jaeger-drehen-ab-9fc0ed21": {
       "created": "2026-12-30",
       "changed": "2026-12-30"
-    },
-    "nox-die-kaffeemaschine-ist-aus-dafuer-laeuft-e10ae344": {
-      "created": "2027-01-01",
-      "changed": "2027-01-01"
     },
     "nox-die-leertaste-das-ist-die-lange-taste-ga-7fac3cfb": {
       "created": "2026-12-30",
@@ -519,6 +515,10 @@
     "nox-die-obere-reihe-wacht-auf-linker-mittelf-949123c0": {
       "created": "2026-12-29",
       "changed": "2026-12-30"
+    },
+    "nox-die-schnarchdaempfer-sind-aus-jetzt-hoer-17c6facc": {
+      "created": "2027-01-01",
+      "changed": "2027-01-01"
     },
     "nox-die-schwaerme-ziehen-sich-zurueck-alle-z-c806fbfc": {
       "created": "2027-01-01",
