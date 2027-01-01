@@ -183,7 +183,7 @@
       "after": [
         "Die Nester sind leer, und der Riss wird wieder weit.",
         "Ein Stück weiter vorn wird es hell. Das muss der Ausgang sein.",
-        "Bis dahin wecke ich den Rest der oberen Reihe. Die Kaffeemaschine muss dafür dran glauben."
+        "Bis dahin wecke ich den Rest der oberen Reihe. Die Schnarchdämpfer in den Schlafkabinen müssen dafür dran glauben."
       ]
     },
     "s1l4": {
@@ -191,7 +191,7 @@
       "unlocked": "Mission 4 ist offen. Dort wacht der Rest der oberen Reihe auf.",
       "place": "Im Riss, Mission vier",
       "before": [
-        "Die Kaffeemaschine ist aus, dafür läuft jetzt die ganze obere Tastenreihe. Sag der Besatzung lieber nicht, wer das entschieden hat.",
+        "Die Schnarchdämpfer sind aus. Jetzt hört die ganze Besatzung, wie der Kapitän schnarcht. Dafür läuft die ganze obere Tastenreihe. Sag ihm lieber nicht, wer das entschieden hat.",
         "Der Ausgang ist nah. Ich höre schon, was dahinter liegt.",
         {
           "mood": "uneasy",
@@ -239,7 +239,7 @@
       "unlocked": "Mission 5 ist offen. Dort wacht die untere Reihe auf.",
       "place": "Vor der Stadt aus Licht, Mission fünf",
       "before": [
-        "Die Heizung ist aus. Dafür laufen jetzt vier Geschütze in der unteren Reihe, wieder zuerst die der Zeigefinger.",
+        "Der Putzroboter hat keinen Strom mehr. Er steht mitten im Gang und beschwert sich trotzdem. Dafür laufen jetzt vier Geschütze in der unteren Reihe, wieder zuerst die der Zeigefinger.",
         "Vor uns liegt der äußere Ring der Stadt. Unser Kern sendet noch, ganz leise, ich höre ihn unter den anderen heraus.",
         {
           "mood": "uneasy",
@@ -267,7 +267,7 @@
       "unlocked": "Mission 6 ist offen. Dort wachen die letzten Tasten der unteren Reihe auf.",
       "place": "Vor der Stadt aus Licht, Mission sechs",
       "before": [
-        "Das Licht im Frachtraum ist aus, dafür läuft die ganze untere Tastenreihe. Jetzt hast du alle Buchstaben von A bis Z.",
+        "Der Putzroboter hat eine Steckdose gefunden. Ich habe sie ihm wieder weggenommen. Er redet nicht mehr mit mir. Dafür läuft die ganze untere Tastenreihe. Jetzt hast du alle Buchstaben von A bis Z.",
         "Der Turm mit unserem Kern liegt direkt vor uns.",
         {
           "mood": "uneasy",
